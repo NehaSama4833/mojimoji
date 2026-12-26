@@ -1146,6 +1146,7 @@ function drawCaps(c, st, w, h) {
   else if (pos === 'll') { x0 = m; y0 = bot; align = 'left'; }
   else if (pos === 'lr') { x0 = w - m - boxW; y0 = bot; align = 'right'; }
   else if (pos === 'custom') { x0 = lp.x * w; y0 = lp.y * h; align = 'left'; }
+  if (S.trend === 'window' && pos === 'bottom') y0 = Math.min(h * 0.855, h - totalH - h * 0.02); // on the wall under the window, not on the dark glass
   lastCap = { li: vis.li, x0, y0, boxW, totalH };
   const placed = [];
   rows.forEach((r, ri) => {
@@ -1332,7 +1333,7 @@ function switchDip(t, w, h) {
 const bratC = document.createElement('canvas');
 function drawBrat(st, w, h) {
   const vis = visible(st); if (!vis || !vis.length) return;
-  const li = vis.li, m = Math.min(w, h), full = li % 2 === 0, side = m * 0.78, maxW = (full ? w * 0.84 : side * 0.86), text = vis.map(v => v.w.toLowerCase());
+  const li = vis.li, m = Math.min(w, h), full = li % 2 === 1, side = m * 0.78, maxW = (full ? w * 0.84 : side * 0.86), text = vis.map(v => v.w.toLowerCase());
   ctx.save(); ctx.fillStyle = '#8ace00';
   if (full) ctx.fillRect(0, 0, w, h); else ctx.fillRect((w - side) / 2, (h - side) / 2, side, side);
   let fs = m * 0.17 * S.size / 8, rows;
