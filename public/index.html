@@ -4251,7 +4251,7 @@ function moodsFor(line) {
 // the four choices. Each is drawn on a square 1000 wide
 const LINE_BG = [PINK, VIO, SUN, INK];
 // old-movie scenes for the line: first the ones whose words are in it, then the ones that suit its mood
-const MOOD_SCENE = { dead: ['drama', 'crying'], cry: ['crying', 'drama'], sweat: ['drama', 'awkward', 'stare'], think: ['stare', 'waiting'], palm: ['stare', 'crying'], sus: ['stare', 'awkward'], shock: ['stare', 'blast'], angry: ['blast', 'drama'], love: ['cute', 'awkward'], happy: ['dance', 'cute'], party: ['dance', 'cute'], laugh: ['dance', 'eating'], cool: ['stare', 'dance'], sleepy: ['waiting', 'drama'], rich: ['dance', 'eating'] };
+const MOOD_SCENE = { dead: ['tears', 'drama'], cry: ['crying', 'tears'], sweat: ['hurt', 'drama', 'awkward'], think: ['quiet', 'stare', 'judging'], palm: ['judging', 'stare'], sus: ['sideeye', 'peek', 'awkward'], shock: ['hurt', 'stare', 'blast'], angry: ['glare', 'blast'], love: ['tears', 'cute', 'quiet'], happy: ['hello', 'dance'], party: ['dance', 'hello'], laugh: ['smug', 'dance', 'eating'], cool: ['smug', 'stare'], sleepy: ['quiet', 'waiting'], rich: ['smug', 'dance'] };
 function scenesFor(line, hint) {
   const all = [...MY.values()].filter(m => m.stock); if (!all.length) return [];
   const t = ` ${plain(line)} `, hit = all.filter(m => [m.when, ...(m.also || [])].some(w => t.includes(` ${plain(w)} `)));
