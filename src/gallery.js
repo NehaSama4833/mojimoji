@@ -4,8 +4,9 @@
 // =====================================================================
 const RECIPES = {
   wordflash: { label: 'Pink word flash', style: 'wordflash', words: 1, cut: 1, look: 'night', need: 'Words and a song', how: 'Huge words hit one by one, right on the beat, in a flash of colour.', say: 'you|got|me|good', gap: 0.5, from: 0.05 },
-  brat: { label: 'Brat edit', style: 'brat', words: 1, cut: 1, need: 'Words and a song', how: 'Lime green, blurry lowercase letters, one word after another.', say: 'its giving|main character|energy', gap: 0.9, from: 0.1 },
+  brat: { label: 'Brat edit', style: 'brat', words: 1, cut: 1, need: 'Words and a song', how: 'Small soft lowercase words written straight on your video, one after another, with the song.', say: 'its giving|main character|energy', gap: 0.9, from: 0.1 },
   hardedit: { label: 'Hard edit', style: 'hardedit', words: 1, cut: 1, need: 'Words and a song', how: 'Zooms, shakes and white flashes on every beat, with bold words on top.', say: 'they|never|saw me|coming', gap: 0.45, from: 0.05 },
+  dream: { label: 'Flash edit (no words)', trend: 'dream', need: 'A video and a song', from: 0.9 },
   scrap: { label: 'Scrapbook', trend: 'scrap', need: 'Photos or a video', from: 0.9 },
   switch: { label: 'Before and after', trend: 'switch', need: 'Two photos or a video', from: 1.2, pics: [12, 6] },
   paper: { label: 'Cut-out letters', style: 'paper', words: 1, cut: 1, need: 'Words and a song', how: 'Your words in letters cut out of paper, like a ransom note.', say: 'main|character|energy', gap: 0.45, from: 0.2 },
@@ -26,7 +27,7 @@ const recipeOf = s => RECIPES[s.recipe] ? s.recipe : RECIPES[s.trend] ? s.trend 
 function applyRecipe(k) { // what a trend changes in your reel
   const R = RECIPES[k], T = TRENDS[k]; S.recipe = k; S.trend = R.trend || 'none'; S.stayEnd = !!R.style; S.hold = R.style ? 3 : 1.6; S.posAll = null; S.linePos = [];
   if (R.style) { S.style = R.style; S.pos = STYLE_POS[R.style]; S.posMine = false; } else if (RECIPES[S.style] && RECIPES[S.style].style) S.style = 'none';
-  if (!R.style) S.pos = k === 'scrap' ? 'top' : 'bottom'; if (R.look && S.look === 'clean' && GL) setLook(R.look); S.size = k === 'xmastree' ? 7 : 8;
+  if (!R.style) S.pos = k === 'scrap' ? 'top' : 'bottom'; if (k === 'scrap') S.style = 'paper'; if (R.look && S.look === 'clean' && GL) setLook(R.look); S.size = k === 'xmastree' ? 7 : 8;
   if (k === 'scrap') S.pace = 'calm'; else if (S.pace === 'calm') S.pace = 'normal'; return T;
 }
 function recipeCuts() { // how the video is cut for this trend

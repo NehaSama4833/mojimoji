@@ -133,7 +133,7 @@ $('qvideo').addEventListener('click', () => { S = startOver('vlog'); parse(); $(
 $('dtrend').addEventListener('click', () => { S = startOver('trend'); clearMedia(); clearSong(); parse(); show('trends'); });
 $('galback').addEventListener('click', () => show('start'));
 const startOver = door => (more = false, blankS({ door, style: door === 'vlog' ? 'karaoke' : 'none', lang: S.lang, tapLag: S.tapLag, snap: S.snap, script: S.script }));
-for (const id of ['fvlog', 'fmedia']) $(id).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addPicked(fs); });
+for (const id of ['fvlog', 'fmedia']) $(id).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; if (e.target.id === 'fmedia' && vw === 'set' && multi()) addMore(fs); else addPicked(fs); });
 async function addMedia(fs, fresh) {
   const trend = isTrend(), back = trend || vw === 'quick' ? vw : 'start', vids = fs.filter(isVid), vid = vids[0], ph = fs.filter(f => isImg(f) && !isVid(f));
   if (!vid && !trend) { status(ph.length ? 'A quick meme needs a video. For photos, go to Trends.' : 'Pick a video.'); return; }
@@ -214,13 +214,13 @@ function syncSet() { // what is in, and what is still missing
   $('seth').textContent = R.label; $('sethow').textContent = R.how || T.how; const one = /^A video/.test(R.need), ph = /hoto/.test(R.need);
   ideaShots(); syncFilm(); $('nmt').textContent = has ? S.forName : k === 'switch' ? 'Add 2 photos, or a video' : k === 'months' ? 'Add 12 photos, or a video' : one ? 'Add your video' : ph ? 'Add photos or a video' : 'Add a video or photos'; $('nms').textContent = has ? 'Tap to change it' : k === 'months' ? 'January first' : k === 'switch' ? 'The first is before, the second is after' : 'From your phone or computer'; $('nmedia').classList.toggle('ok', has);
   $('nss').textContent = songFile ? 'Tap to change it' : k === 'songgag' ? 'This trend needs one' : T && T.pair ? T.pair : 'A song, or a video with the song'; $('nsong').classList.toggle('ok', !!songFile);
-  $('nwt').textContent = R.words ? 'Your words, one line at a time' : 'Words on top, if you want some'; $('songwords').placeholder = (R.say || 'wait for it|there it is').replace('~', yearNow()).split('|').join('\n'); $('egtag').hidden = has; $('setgo').disabled = !has || (k === 'songgag' && !songFile); if (!has) live();
+  $('nwt').textContent = R.words ? 'Your words, one line at a time' : 'Words on top, if you want some'; $('songwords').placeholder = (R.say || 'wait for it|there it is').replace('~', yearNow()).split('|').join('\n'); $('egtag').hidden = has; $('setgo').disabled = !has || (k === 'songgag' && !songFile); syncPick(); if (!has) live();
 }
 $('setback').addEventListener('click', () => show('trends'));
 $('setgo').addEventListener('click', () => {
   const rows = $('songwords').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (rows.length) { S.capFrom = 'typed'; setLines(rows.map(r => ({ ws: r.split(/\s+/).map(w => ({ w })) }))); } else if (words.length) setLines([]);
-  makeReel();
+  makeReel().then(() => { if (words.length && songFile && vw === 'edit') status('Words not on the beat?', 'Match them', () => { setTab('cap'); startTap(null, 'word'); }); });
 });
 let making = false, skipNow = null;
 // ---- files dropped on the page, on a computer: they go where they belong, and the browser never opens them instead ----

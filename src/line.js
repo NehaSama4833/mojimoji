@@ -31,7 +31,25 @@ function moodsFor(line) {
 }
 // the four choices. Each is drawn on a square 1000 wide
 const LINE_BG = [PINK, VIO, SUN, INK];
+// old-movie scenes for the line: first the ones whose words are in it, then the ones that suit its mood
+const MOOD_SCENE = { dead: ['drama', 'crying'], cry: ['crying', 'drama'], sweat: ['drama', 'awkward', 'stare'], think: ['stare', 'waiting'], palm: ['stare', 'crying'], sus: ['stare', 'awkward'], shock: ['stare', 'blast'], angry: ['blast', 'drama'], love: ['cute', 'awkward'], happy: ['dance', 'cute'], party: ['dance', 'cute'], laugh: ['dance', 'eating'], cool: ['stare', 'dance'], sleepy: ['waiting', 'drama'], rich: ['dance', 'eating'] };
+function scenesFor(line, hint) {
+  const all = [...MY.values()].filter(m => m.stock); if (!all.length) return [];
+  const t = ` ${plain(line)} `, hit = all.filter(m => [m.when, ...(m.also || [])].some(w => t.includes(` ${plain(w)} `)));
+  const mood = hint.m.flatMap(x => MOOD_SCENE[x] || []).map(n => all.find(m => m.id === `scene-${n}`)).filter(Boolean);
+  let n = 0; for (const c of line) n = (n * 31 + c.codePointAt(0)) >>> 0;
+  return [...new Set([...hit, ...mood, ...all.map((_, i) => all[(n + i) % all.length])])].slice(0, 4);
+}
+function sceneArt(g, c, t) { // the classic meme: your line on white, the scene under it
+  const M = c.scene, at = M.frames.length > 1 ? Math.max(0, M.ends.findIndex(e => e > t % M.len)) : 0, img = M.frames[at];
+  g.save(); g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 1000);
+  let fs = 84, rows; for (;; fs -= 4) { g.font = `700 ${fs}px "Archivo Narrow", "Arial Narrow", sans-serif`; rows = ['']; for (const w of c.line.split(' ')) { const r = rows[rows.length - 1], x = r ? `${r} ${w}` : w; if (r && g.measureText(x).width > 920) rows.push(w); else rows[rows.length - 1] = x; } if (fs <= 36 || (rows.length <= 3 && rows.every(r => g.measureText(r).width <= 920))) break; }
+  const top = Math.max(200, rows.length * fs * 1.1 + 70);
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; rows.forEach((r, i) => g.fillText(r, 500, top / 2 + (i - (rows.length - 1) / 2) * fs * 1.1, 940));
+  drawCover(g, img, img.width, img.height, 0, top, 1000, 1000 - top); g.restore();
+}
 function lineArt(g, c, t, k) { // k: canvas pixels for one unit, for the shadows
+  if (c.scene) { sceneArt(g, c, t); return; }
   const face = (mood, x, y, s, e, text) => { g.save(); g.translate(x, y); g.scale(s, s); moji(g, mood, t, e, text); g.restore(); };
   const card = (name, x, y, text, s = 1) => { g.save(); g.translate(x, y); g.scale(s, s); CARDS[name].draw(g, 1.2, 60, { text, k, W: 1000, H: 1000 }); g.restore(); };
   const H = c.hint;
@@ -45,7 +63,7 @@ function linePicture(c, t, w, h) { // with its background; taller than wide: the
 }
 function drawLine(cvs, c, t) {
   const g = cvs.getContext('2d'), w = cvs.width, h = cvs.height, k = w / 1000;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = LINE_BG[c.n]; g.fillRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, (h - w) / 2); lineArt(g, c, t, k);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = c.scene ? INK : LINE_BG[c.n]; g.fillRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, (h - w) / 2); lineArt(g, c, t, k);
 }
 function lineSticker(c) { // no background: draw it with room around, cut to what was drawn, and fit that into 512 x 512
   const big = mk('canvas'); big.width = big.height = 1400; const g = big.getContext('2d', { willReadFrequently: true }); g.translate(200, 200); lineArt(g, c, 1.2, 1);
@@ -90,7 +108,7 @@ async function lineRecord(c) { // where mp4 can't be made: record the canvas whi
 }
 
 // ---- the screen ----
-let lineList = [], linePick = -1, lineVideo = null, lineTimer = 0, lineBusy = false;
+let ownScene = null, lineList = [], linePick = -1, lineVideo = null, lineTimer = 0, lineBusy = false;
 const lineCanvases = () => [...$('lgrid').querySelectorAll('canvas')];
 function lineTick() { // the faces move a little
   if (vw !== 'line' || !lineList.length) { clearInterval(lineTimer); lineTimer = 0; return; }
@@ -100,8 +118,8 @@ function lineStart() { if (lineList.length && !lineTimer && !stillQ.matches) lin
 async function makeLine() {
   const line = $('line').value.trim().replace(/\s+/g, ' '); if (!line) { status('Type one line first.'); $('line').focus(); return; }
   if (lineBusy) return; lineBusy = true; $('line').blur(); $('lgo').disabled = true;
-  await Promise.all([needWords(), document.fonts?.load('400 64px Anton').catch(() => {}), document.fonts?.load('700 40px "Archivo Narrow"').catch(() => {})]);
-  const hint = moodsFor(line); lineList = [0, 1, 2, 3].map(n => ({ n, line, hint })); linePick = -1; lineVideo = null;
+  await Promise.all([needWords(), document.fonts?.load('400 64px Anton').catch(() => {}), document.fonts?.load('700 40px "Archivo Narrow"').catch(() => {}), needScenes()]);
+  const hint = moodsFor(line), sc = scenesFor(line, hint); if (ownScene) sc.splice(0, 0, ownScene); lineList = [0, 1, 2, 3].map(n => ({ n, line, hint, scene: sc[n] })); linePick = -1; lineVideo = null;
   const box = $('lgrid'); box.textContent = '';
   lineList.forEach((c, i) => { const b = mk('button'), cvs = mk('canvas'); cvs.width = cvs.height = 360; b.setAttribute('aria-label', `Choice ${i + 1}: ${line}`); b.setAttribute('aria-pressed', 'false'); b.append(cvs); b.addEventListener('click', () => pickLine(i)); box.append(b); drawLine(cvs, c, 1.2); });
   $('lhint').hidden = false; $('lsave').hidden = true; lineBusy = false; $('lgo').disabled = false; lineStart();
@@ -128,6 +146,12 @@ async function saveLineVideo() {
   lineBusy = false;
 }
 $('lgo').addEventListener('click', makeLine);
+$('lown').addEventListener('click', () => $('flown').click());
+$('flown').addEventListener('change', async e => { // your own meme picture, GIF or clip goes first
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { ownScene = await makeMine(f, false); } catch (err) { console.warn('own meme', err); status('That file can\'t be opened here.'); }
+  busy(null); if (ownScene && $('line').value.trim()) await makeLine(); else if (ownScene) status('Got it. Now type your line.');
+});
 $('line').addEventListener('keydown', e => { if (e.key === 'Enter') makeLine(); });
 $('lpicture').addEventListener('click', () => saveStill(false));
 $('lsticker').addEventListener('click', () => saveStill(true));

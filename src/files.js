@@ -2,7 +2,7 @@
 // several videos in one reel, and the sound out of a video
 // =====================================================================
 // videos (and photos) become one video, in the order they were picked. Returns it with each part's length
-async function joinMany(files) {
+async function joinMany(files, most = 30) { // most: seconds taken from each video
   const cvs = mk('canvas'); cvs.width = 720; cvs.height = 1280; const g = cvs.getContext('2d');
   ensureAC(); await ac.resume(); const out = ac.createMediaStreamDestination(), type = MIMES.find(m => MediaRecorder.isTypeSupported(m));
   const rec = new MediaRecorder(new MediaStream([...cvs.captureStream(30).getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: type, videoBitsPerSecond: 6e6 }), parts = [], durs = [];
@@ -20,7 +20,7 @@ async function joinMany(files) {
         try { ac.createMediaElementSource(v).connect(out); await v.play(); } catch (e) { v.muted = true; await v.play(); }
         const draw = () => drawCover(g, v, v.videoWidth, v.videoHeight, 0, 0, 720, 1280); draw(); go();
         const t0 = performance.now(); let seen = 0, last = performance.now();
-        while (!v.ended && performance.now() - last < 6000) { draw(); if (v.currentTime > seen) { seen = v.currentTime; last = performance.now(); } busy(`Joining ${i + 1} of ${files.length}. Keep this screen open.`, (i + (isFinite(v.duration) ? v.currentTime / v.duration : 0.5)) / files.length); await sleep(30); }
+        while (!v.ended && v.currentTime < most && performance.now() - last < 6000) { draw(); if (v.currentTime > seen) { seen = v.currentTime; last = performance.now(); } busy(`Joining ${i + 1} of ${files.length}. Keep this screen open.`, (i + (isFinite(v.duration) ? v.currentTime / Math.min(most, v.duration) : 0.5)) / files.length); await sleep(30); }
         v.pause(); durs.push(r3((performance.now() - t0) / 1000));
       }
       rec.pause();
@@ -32,10 +32,10 @@ async function joinMany(files) {
 }
 async function addPicked(fs) {
   const list = fs.filter(f => isVid(f) || isImg(f)), vids = list.filter(isVid).length;
-  if (!vids || list.length < 2 || (!isTrend() && vids < 2)) { addMedia(fs); return; }
+  if (!vids || list.length < 2 || (!isTrend() && vids < 2)) return addMedia(fs);
   if (!window.MediaRecorder) { status('This phone can\'t join videos. Add one video.'); return; }
   let made = null; busy('Joining your videos…', 0);
-  try { made = await joinMany(isTrend() ? list : list.filter(isVid)); } catch (e) { console.warn('join failed', e); }
+  try { made = await joinMany(isTrend() ? list : list.filter(isVid), isTrend() ? (S.recipe === 'switch' ? 8 : 4) : 30); } catch (e) { console.warn('join failed', e); }
   busy(null); if (!made) { status('Those couldn\'t be joined. Add one video.'); return; }
   await addMedia([made.file], true); if (vFile !== made.file) return;
   if (isTrend()) { S.filmCuts = made.durs; persist(); recipeCuts(); rebuildTimeline(); geom(); sync(); } // a cut where each one ends

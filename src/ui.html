@@ -117,7 +117,7 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   </div>
   <div id="sfriend" hidden>
   <h1>For a friend</h1>
-  <div class="pills" id="fday" role="group" aria-label="The day"><button data-f="birthday">Birthday</button><button data-f="farewell">Farewell</button><button data-f="fest">Fest</button></div>
+  <div class="pills" id="fday" role="group" aria-label="The day"><button data-f="birthday">Birthday</button><button data-f="farewell">Farewell</button></div>
   <input type="text" id="fname" class="inp" maxlength="20" placeholder="Their name" aria-label="Their name" autocomplete="off">
   <b>How should it look?</b>
   <div class="pills" id="flook" role="group" aria-label="How it looks"><button data-f="scrap">Scrapbook</button><button data-f="months">Month by month</button><button data-f="wrapped">Recap cards</button></div>
@@ -129,6 +129,7 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <h1>From one line</h1>
   <input type="text" id="line" class="inp" maxlength="60" placeholder="me before viva" aria-label="Your line" autocomplete="off" enterkeyhint="go">
   <button class="big go" id="lgo">Show 4 memes</button>
+  <button class="big" id="lown">Use my own meme picture</button>
   <p id="lhint" hidden>Tap the one you like.</p>
   <div id="lgrid"></div>
   <div id="lsave" hidden><button class="big go" id="lpicture">Save picture</button><button class="big go" id="lsticker">Save sticker</button><button class="big go" id="lvideo">Save 3 second video</button></div>
@@ -275,12 +276,20 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 </section>
 
 <!-- a trend: what goes in? -->
+<style>
+#picked{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#picked div{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#222}
+#picked img,#picked video{width:100%;height:100%;object-fit:cover;display:block}#picked span{position:absolute;left:0;bottom:0;background:#000b;color:#fff;font-size:13px;padding:2px 6px;border-radius:0 8px 0 0}
+#picked button{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;background:#000b;color:#fff;font-size:22px;border-radius:0 0 0 12px}
+#curve{width:100%;height:auto;border-radius:10px;touch-action:none;cursor:grab}
+</style>
 <section class="panel" id="p-set" hidden>
   <div><h2 id="seth"></h2><p id="sethow" class="hint"></p></div>
+  <ol id="setsteps" class="box" hidden style="padding-left:34px;margin:0"></ol>
   <div id="setshots" class="box" hidden><b>Film these</b><ol style="padding-left:22px"></ol></div>
   <button class="need" id="nmedia" data-pick="fmedia"><svg class="i"><use href="#i-photo"/></svg><b id="nmt">Add a video or photos</b><span id="nms"></span><svg class="i"><use href="#i-ok"/></svg></button>
   <button id="filmgo" class="big">Film it now</button>
   <button class="need" id="nsong" data-pick="fsong"><svg class="i"><use href="#i-sound"/></svg><b class="songname">Add a song</b><span id="nss"></span><svg class="i"><use href="#i-ok"/></svg></button>
+  <div id="picked" hidden></div>
   <label class="f" for="songwords" id="nwords"><span id="nwt"></span><textarea id="songwords" spellcheck="false" placeholder="One line at a time"></textarea></label>
   <button id="setgo" class="go big">Make it</button>
   <button id="setback">Pick another trend</button>
@@ -368,7 +377,8 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
     <div data-for="reveal" class="f"><span>Zoom out at <b id="revealv"></b></span><input type="range" id="revealAt" min="0" max="10" step="0.05" aria-label="When to zoom out"></div>
     <div data-for="reveal" class="f"><span>Start close on</span><div class="seg" data-key="revealFocus"><button data-v="top">Top</button><button data-v="center">Middle</button><button data-v="bottom">Bottom</button></div></div>
     <div data-for="window" class="f"><span>Wall</span><div class="seg" data-key="wall"><button data-v="cream">Cream</button><button data-v="sage">Sage</button><button data-v="lilac">Lilac</button><button data-v="night">Night</button></div></div>
-    <div data-for="slowmo" class="f"><span>How slow it gets</span><div class="seg" data-key="slow"><button data-v="0.6">A bit</button><button data-v="0.4">Slow</button><button data-v="0.25">Very slow</button></div></div>
+    <div data-for="slowmo" class="f"><span>Speed curve. Drag the dots.</span><canvas id="curve" width="640" height="300" aria-label="Speed curve"></canvas><button id="curvereset">Put the curve back</button></div>
+    <div data-for="slowmo" class="f"><span>Ready-made</span><div class="seg" data-key="slow"><button data-v="0.6">A bit</button><button data-v="0.4">Slow</button><button data-v="0.25">Very slow</button></div></div>
     <div data-for="switch" class="f"><span>Switch at <b id="switchv"></b></span><input type="range" id="switchAt" min="0.5" max="15" step="0.05" aria-label="When to switch"></div>
     <div data-for="switch" class="f" id="afterRow"><span>The “after” part starts at <b id="afterv"></b></span><input type="range" id="afterAt" min="0" max="10" step="0.05" aria-label="Where the after part starts"></div>
     <label data-for="switch" class="check"><input type="checkbox" data-key="flash"> Lights go out right before the switch</label>
@@ -418,6 +428,9 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
     <div class="row"><button id="typedone" class="go">Done</button><button id="typeno">Cancel</button></div>
   </div>
   <div id="capsome" class="panel" hidden>
+    <div id="syncbox" class="box"><b>Match the words to your song</b><p class="hint">The song plays. Tap once each time you hear the next word.</p><div class="row"><button id="syncword" class="go">Tap every word</button><button id="syncline">Tap once per line</button></div>
+      <div class="f"><span>Drag a word to move it in time<span class="row"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></span></span><canvas id="tl"></canvas><div class="row"><button data-all="-0.05">All earlier</button><button data-all="0.05">All later</button></div></div>
+    </div>
     <label class="check" id="capshowrow"><input type="checkbox" id="capshow"> Show captions on the video</label>
     <div id="scriptrow" class="f"><span>Write Hindi in</span><div class="seg" data-key="script"><button data-v="latin">English letters</button><button data-v="deva">हिंदी letters</button></div></div>
     <div class="rowh"><p class="hint" id="capnote">Tap a caption to fix it.</p><button id="addline">Add one here</button></div>
@@ -449,7 +462,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
       <div class="f" data-typed><span>Speed while tapping</span><div class="seg" data-key="tapSpeed"><button data-v="1">Normal</button><button data-v="0.75">Slower</button><button data-v="0.5">Half</button></div></div>
       <label class="check" data-typed><input type="checkbox" data-key="snap"> Snap taps to the beat</label>
       <label class="f" data-typed><span>My taps land late by <b data-val="tapLag"></b></span><input type="range" data-key="tapLag" min="0" max="0.25" step="0.01"></label>
-      <div class="f"><span>Drag a word to move it in time<span class="row"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></span></span><canvas id="tl"></canvas><div class="row"><button data-all="-0.05">All earlier</button><button data-all="0.05">All later</button></div></div>
     </div></details>
   </div>
 </section>
@@ -582,4 +594,4 @@ dialog .row{justify-content:flex-end}
 </style>
 <div id="toast" role="status" hidden><span></span><button hidden></button></div>
 <dialog id="ask"><p id="asktext"></p><div class="row"><button id="askno">Cancel</button><button id="askyes" class="go"></button></div></dialog>
-<div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>
+<div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="flown" accept="image/*,video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>

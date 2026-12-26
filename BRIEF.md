@@ -30,6 +30,8 @@ mojimoji helps people make a funny reel or meme without knowing how to edit. It 
 | `friends.js` | "For a friend": the three days and their ready Hinglish words |
 | `scenes.js` | old-movie scene pack: GIFs listed in public/scenes/scenes.json |
 | `files.js` | joining several videos, and saving the sound out of a video |
+| `looks.js` | Brat words on the video, scrapbook dressing, the flash edit |
+| `pick.js` | adding several photos and videos, plain steps, the speed curve, matching words to a song |
 | `film.js` | "Film it now": shots per trend, countdown, recording, the camera-app way and joining |
 | `draw.js` | Our own character `moji(g, mood, t)`, joke cards `CARDS`, scenes and effects `FXS` |
 | `snd.js` | 16 sounds made in code |

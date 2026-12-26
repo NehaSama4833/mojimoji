@@ -51,7 +51,7 @@ const DEF = {
   zoom: 5, tapSpeed: 1,
   mode: 'asis', modeWas: '', cutLen: 15, pace: 'normal', aspect: '9:16', look: 'clean', strength: 1,
   mZoom: 0, mShake: 0, mGhost: 0, sparkles: false, stamp: false, seed: 1, shots: null, shotsKey: '',
-  style: 'none', trend: 'none', nestPace: 'normal', revealAt: null, revealFocus: 'center', wall: 'cream', slow: 0.4,
+  style: 'none', trend: 'none', nestPace: 'normal', revealAt: null, revealFocus: 'center', wall: 'cream', slow: 0.4, curve: [],
   switchAt: null, afterAt: null, switchKey: '', flash: true, gate: [],
   wfColor: 'pink', wfFlash: 'alt', wfStar: true, wfGlitch: true,
   capOff: false, minShots: 0, filmCuts: [],
@@ -63,7 +63,7 @@ const DEF = {
   songName: '', forKey: '', forName: '', made: false, door: 'vlog', recipe: '', stayEnd: false
 };
 let S = { ...DEF };
-const KEYS = { vlog: 'mojimoji-vlog', trend: 'mojimoji-trend' }, LISTS = ['times', 'linePos', 'gate', 'reacts', 'faceTrack', 'memeOff', 'memeAdd', 'filmCuts', 'vt', 'vd', 'conf', 'orig', 'talk'];
+const KEYS = { vlog: 'mojimoji-vlog', trend: 'mojimoji-trend' }, LISTS = ['times', 'linePos', 'gate', 'reacts', 'faceTrack', 'memeOff', 'memeAdd', 'filmCuts', 'curve', 'vt', 'vd', 'conf', 'orig', 'talk'];
 // every change is saved here, and the step before it is kept for Undo
 // (moving one slider counts as one step)
 let undoList = [], lastSnap = '', lastPush = 0, lastWhat = '', undoHold = false;
@@ -158,7 +158,7 @@ function usePhotos() {
   if (!pics.length) return false;
   if (!vOK) return true;
   if (S.trend === 'switch') return pics.length >= 2;
-  return ['nest', 'scrap', 'months'].includes(S.trend);
+  return ['nest', 'scrap', 'months', 'dream'].includes(S.trend);
 }
 function nestPics() { return pics.length ? pics : (stillsKey === srcKey ? stills : []); }
 function picOf(sh) { const L = sh.nest ? nestPics() : pics; return L.length ? L[sh.pic % L.length] : null; }
@@ -192,7 +192,7 @@ function photoShots() {
 }
 function nestShots() {
   const per = +beatLen({ slow: 1.7, normal: 1.15, fast: 0.75 }[S.nestPace] || 1.15).toFixed(3);
-  return nestPics().map((p, k) => ({ pic: k, nest: 1, src: 0, out: +(k * per).toFixed(3), dur: per, z: 1, cx: .5, cy: .5, push: 1 }));
+  const L = nestPics(); if (!L.length) return []; return Array.from({ length: Math.max(6, L.length) }, (_, k) => ({ pic: k % L.length, nest: 1, src: 0, out: +(k * per).toFixed(3), dur: per, z: 1, cx: .5, cy: .5, push: 1 }));
 }
 // filmed here: a cut where each of your shots ends
 function filmShots() {
@@ -613,7 +613,7 @@ function nestDraw(g, p, x0, y0, pw, ph, w, h) { // only the part that is on scre
 }
 function composeNest(t, w, h) {
   const g = sizeTo(nestC, w, h), L = nestPics(), N = L.length, per = shots[0].dur;
-  const x = clamp(t / per, 0, N), k = Math.min(N - 1, Math.floor(x)), f = x - k;
+  const x = clamp(t / per, 0, shots.length), k = Math.min(shots.length - 1, Math.floor(x)), f = x - k;
   const s0 = Math.pow(1 / NEST_IN, 0.6 * f + 0.4 * f * f * (3 - 2 * f));
   g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
   for (let d = 0; d < 5; d++) {
@@ -650,18 +650,19 @@ function doodle(g, kind, x, y, r, col) {
 }
 function scrapPage(i, w, h) {
   const fr = grabFrame(w, h), m = Math.min(w, h);
-  ctx.drawImage(paper(w, h), 0, 0, w, h);
-  const pw = w * 0.68, ph = h * 0.68, b = m * 0.028, bb = m * 0.1;
-  const rot = (i % 2 ? 1 : -1) * (1.6 + (i * 7 % 3) * 0.6) * Math.PI / 180;
+  funkPage(i, w, h);
+  const pw = w * 0.68, ph = h * 0.64, b = m * 0.028, bb = m * 0.1;
+  const rot = (i % 2 ? 1 : -1) * (3.5 + (i * 7 % 3) * 1.2) * Math.PI / 180;
   ctx.save(); ctx.translate(w / 2, h * 0.55); ctx.rotate(rot);
   ctx.shadowColor = 'rgba(60,40,20,.35)'; ctx.shadowBlur = m * 0.03; ctx.shadowOffsetY = m * 0.008;
   ctx.fillStyle = '#fbfaf6'; ctx.fillRect(-pw / 2 - b, -ph / 2 - b, pw + 2 * b, ph + b + bb);
   ctx.shadowColor = 'transparent';
   ctx.drawImage(fr, 0, 0, w, h, -pw / 2, -ph / 2, pw, ph);
-  ctx.fillStyle = 'rgba(232,214,170,.8)';
-  for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * pw * 0.42, -ph / 2 - b * 0.4); ctx.rotate(sx * -0.5); ctx.fillRect(-m * 0.07, -m * 0.022, m * 0.14, m * 0.044); ctx.restore(); }
+  for (const sx of [-1, 1]) tape(sx * pw * 0.42, -ph / 2 - b * 0.4, sx * -0.6, m, FUNK[(i + (sx > 0 ? 2 : 3)) % FUNK.length][0]);
   doodle(ctx, i % 3, (i % 2 ? -1 : 1) * pw * 0.4, ph / 2 + bb * 0.5, bb * 0.28, ['#e0412b', '#3b5bdb', '#2b8a3e', '#c2255c'][i % 4]);
   ctx.restore();
+  const st = STICK[i % STICK.length], wob = k => Math.sin(frameNo / 6 + k * 2) * 0.14;
+  [[0.14, 0.19], [0.87, 0.3], [0.11, 0.8], [0.86, 0.9]].forEach(([x, y], k) => sticker(st[k], w * x, h * y, m * (k % 2 ? 0.13 : 0.17), (k % 2 ? 0.25 : -0.25) + wob(k)));
 }
 const FLIP_D = 0.5;
 function scrapFlip(t, i, sh, w, h) {
@@ -729,25 +730,6 @@ function switchDip(t, w, h) {
   let a = 0;
   if (t < D) a = clamp((t - (D - 0.16)) / 0.13, 0, 1); else if (t < D + 0.12) a = 0.7 * (1 - (t - D) / 0.12);
   if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.fillRect(0, 0, w, h); }
-}
-
-// brat edit: flat lime, small blurry lowercase letters squeezed thin. Every other line sits in a lime box on your video
-const bratC = document.createElement('canvas');
-function drawBrat(st, w, h) {
-  const vis = visible(st); if (!vis || !vis.length) return;
-  const li = vis.li, m = Math.min(w, h), full = li % 2 === 1, side = m * 0.78, maxW = (full ? w * 0.84 : side * 0.86), text = vis.map(v => v.w.toLowerCase());
-  ctx.save(); ctx.fillStyle = '#8ace00';
-  if (full) ctx.fillRect(0, 0, w, h); else ctx.fillRect((w - side) / 2, (h - side) / 2, side, side);
-  let fs = m * 0.17 * S.size / 8, rows;
-  for (; ; fs *= 0.92) { // as big as it fits
-    ctx.font = `400 ${fs}px Arial, "Helvetica Neue", sans-serif`; rows = ['']; for (const s of text) { const t = rows[rows.length - 1] ? `${rows[rows.length - 1]} ${s}` : s; if (ctx.measureText(t).width * 0.8 > maxW && rows[rows.length - 1]) rows.push(s); else rows[rows.length - 1] = t; }
-    if (fs < m * 0.05 || (rows.length * fs * 1.05 <= side * 0.8 && rows.every(r => ctx.measureText(r).width * 0.8 <= maxW))) break;
-  }
-  const g = sizeTo(bratC, w, h); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(0.8, 0, 0, 1, w * 0.1, 0); // squeezed thin, around the middle
-  g.font = ctx.font; g.fillStyle = '#0b0c09'; g.textAlign = 'center'; g.textBaseline = 'middle'; rows.forEach((r, i) => g.fillText(r, w / 2, h / 2 + (i - (rows.length - 1) / 2) * fs * 1.05));
-  ctx.filter = `blur(${Math.max(0.6, fs * 0.022)}px)`; ctx.drawImage(bratC, 0, 0); ctx.filter = 'none';
-  lastCap = { li, x0: (w - maxW) / 2, y0: h / 2 - rows.length * fs * 0.55, boxW: maxW, totalH: rows.length * fs * 1.1 };
-  ctx.restore();
 }
 
 // recap cards: each caption line becomes a bold colour card with the video in it
@@ -1219,6 +1201,7 @@ function renderAt(t, A, B, mixB, full, bShot) {
   }
   if (T === 'scrap') { scrapPage(i, w, h); scrapFlip(t, i, sh, w, h); }
   else if (T === 'window') windowPage(w, h);
+  else if (T === 'dream') dreamFx(t, w, h);
   else if (T === 'months') monthLabel(t, i, sh, w, h);
   else if (T === 'switch') switchDip(t, w, h);
   memeFreeze(t, w, h); memeUnder(t, w, h);

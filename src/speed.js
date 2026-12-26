@@ -18,7 +18,7 @@ function outAt(sh, s) { // a moment of the video -> the moment of the edit where
   const want = s - sh.src; if (!sh.cu) return sh.out + want / spOf(sh); let a = 0, b = sh.dur;
   for (let i = 0; i < 26; i++) { const m = (a + b) / 2; if (srcOff(sh, m) < want) a = m; else b = m; } return sh.out + (a + b) / 2;
 }
-const slowest = () => [0.6, 0.4, 0.25].includes(+S.slow) ? +S.slow : 0.4, cuFor = (last, lo = slowest()) => [lo, lo < 0.3 ? 2.6 : lo < 0.5 ? 2.2 : 1.8, 0.25, last ? 0 : 0.25];
+const slowest = () => [0.6, 0.4, 0.25].includes(+S.slow) ? +S.slow : 0.4, cuFor = last => { const q = curveNow(); return [q[0], q[1], q[2], last ? 0 : q[3]]; };
 function slowPer(L) { // how long one clip is: 1, 2, 4, 8 or 16 beats, whichever is nearest to about two seconds
   const want = { calm: 3, normal: 2, fast: 1.2 }[S.pace] || 2, { P0 } = songBeats(L); let best = P0 * 4; for (const n of [1, 2, 4, 8, 16]) if (Math.abs(Math.log(P0 * n / want)) < Math.abs(Math.log(best / want))) best = P0 * n; return best;
 }

@@ -3,6 +3,7 @@
 // =====================================================================
 // what to film for each trend. months needs 12 photos, so it isn't filmed
 const FILM = {
+  dream: ['Sing or move to your song, close to the camera'],
   brat: ['Look at the camera', 'Walk like you own it', 'Your best side'],
   wordflash: ['Your face, close up', 'Something around you', 'You, walking'], hardedit: ['You, looking serious', 'Your hands doing something', 'Walk up to the camera'],
   scrap: ['Your room or your desk', 'What you ate', 'You, or your people'], switch: ['Before: how it was', 'After: how it is now'], paper: ['Your face', 'Something you love', 'Wave bye'],

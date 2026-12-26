@@ -247,9 +247,10 @@ $('pHalf').addEventListener('click', () => sides(li => li < Math.ceil(nLines / 2
 // words on a vlog are subtitles; words on a trend can look any way
 const STYLES = { karaoke: 'Karaoke', ...Object.fromEntries(Object.entries(SUBS).map(([k, x]) => [k, x.label])), none: 'Simple', typewriter: 'Typewriter', wordflash: 'Pink flash', brat: 'Brat', paper: 'Cut-out letters', negative: 'Negative' };
 const LOOK_LIST = { vlog: ['karaoke', 'pop', 'box', 'punch', 'bar', 'label', 'none', 'comic', 'neon', 'hand', 'typewriter', 'movie', 'chat'], trend: ['none', 'wordflash', 'brat', 'paper', 'negative', 'typewriter', 'pop', 'comic', 'neon', 'hand'] };
-const STYLE_POS = { none: 'bottom', karaoke: 'bottom', wordflash: 'center', brat: 'center', typewriter: 'center', paper: 'center', negative: 'center', hardedit: 'center', wrapped: 'bottom', xmastree: 'center', ...Object.fromEntries(Object.keys(SUBS).map(k => [k, 'bottom'])) };
+const STYLE_POS = { none: 'bottom', karaoke: 'bottom', wordflash: 'center', brat: 'bottom', typewriter: 'center', paper: 'center', negative: 'center', hardedit: 'center', wrapped: 'bottom', xmastree: 'center', ...Object.fromEntries(Object.keys(SUBS).map(k => [k, 'bottom'])) };
 const TRENDS = {
   none: { label: 'None', how: '', pair: '' },
+  dream: { label: 'Flash edit', how: 'Zooms, double pictures and warm flashes on every beat. No words.', pair: 'The song you are lip syncing to' },
   reveal: { label: 'Zoom-out reveal', how: 'Starts close up, then pulls back to show everything. It zooms out when your second caption starts.', pair: 'Good with a voiceover, or a song with a pause before the beat.' },
   scrap: { label: 'Scrapbook', how: 'Your clips sit on scrapbook pages that flip. Uses your photos if you add some.', pair: 'Good with “Superfriend” by SOFY.' },
   nest: { label: 'Photo in a photo', how: 'Zooms through pictures that sit inside each other. Uses your photos, or 8 moments from your video.', pair: 'Good with “vintage vuitton” by earfzilla.' },
@@ -317,7 +318,7 @@ const SHOWN = { tapLag: v => `${v.toFixed(2)} s`, hold: v => `${v.toFixed(1)} s`
 function showTitle() { if (P.playing) return; if (S.titleFor !== 'all' && P.t > 2.4) seekOut(0.6); else redraw(); }
 const fromStart = () => { rebuildTimeline(); geom(); seekOut(0); sync(); }, recut = () => S.mode === 'auto' && videoCuts() ? autoCut(false) : fromStart(), nothing = () => {};
 const AFTER = {
-  aspect: () => { geom(); redraw(); thumbs(); }, faceFrame: () => { redraw(); thumbs(); }, mode: () => { S.modeWas = ''; refreshTrend(); }, nestPace: fromStart, slow: fromStart, cutLen: recut, pace: recut,
+  aspect: () => { geom(); redraw(); thumbs(); }, faceFrame: () => { redraw(); thumbs(); }, mode: () => { S.modeWas = ''; refreshTrend(); }, nestPace: fromStart, slow: () => { S.curve = []; drawCurve(); fromStart(); }, cutLen: recut, pace: recut,
   sparkles: () => { buildSparks(); redraw(); }, memeLevel: async () => { if (S.memeLevel !== 'off') await needWords(); renderMemes(); redraw(); }, memeSound: () => renderMemes(),
   script: switchLetters, kColor: showCaption, wfColor: showCaption, wfFlash: showCaption, negMode: showCaption, twStyle: showCaption, treeBg: showCaption, heFlash: nothing, wfStar: showCaption, cutRepeats: () => refreshTrend(), duck: nothing, titleStyle: showTitle, titlePos: showTitle, titleFor: showTitle,
   reactMemes: () => { if (S.reactMemes && S.reactKey !== srcKey) scanNow(); else { renderMemes(); redraw(); } },
@@ -343,6 +344,7 @@ $('switchAt').addEventListener('input', e => {
 $('afterAt').addEventListener('input', e => { if (P.playing) pause(); S.afterAt = Math.round(+e.target.value * 100) / 100; persist('after'); rebuildTimeline(); seekOut((shots[1] ? shots[1].out : 0) + 0.02); sync(); });
 
 function sync() { // make every control show what is true now
+  if (S.recipe === 'slowmo') drawCurve();
   $('capshow').checked = !S.capOff; $('capshowrow').hidden = isTrend();
   for (const el of document.querySelectorAll('[data-key]')) {
     const v = S[el.dataset.key];

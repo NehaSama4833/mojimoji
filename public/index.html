@@ -117,7 +117,7 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   </div>
   <div id="sfriend" hidden>
   <h1>For a friend</h1>
-  <div class="pills" id="fday" role="group" aria-label="The day"><button data-f="birthday">Birthday</button><button data-f="farewell">Farewell</button><button data-f="fest">Fest</button></div>
+  <div class="pills" id="fday" role="group" aria-label="The day"><button data-f="birthday">Birthday</button><button data-f="farewell">Farewell</button></div>
   <input type="text" id="fname" class="inp" maxlength="20" placeholder="Their name" aria-label="Their name" autocomplete="off">
   <b>How should it look?</b>
   <div class="pills" id="flook" role="group" aria-label="How it looks"><button data-f="scrap">Scrapbook</button><button data-f="months">Month by month</button><button data-f="wrapped">Recap cards</button></div>
@@ -129,6 +129,7 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <h1>From one line</h1>
   <input type="text" id="line" class="inp" maxlength="60" placeholder="me before viva" aria-label="Your line" autocomplete="off" enterkeyhint="go">
   <button class="big go" id="lgo">Show 4 memes</button>
+  <button class="big" id="lown">Use my own meme picture</button>
   <p id="lhint" hidden>Tap the one you like.</p>
   <div id="lgrid"></div>
   <div id="lsave" hidden><button class="big go" id="lpicture">Save picture</button><button class="big go" id="lsticker">Save sticker</button><button class="big go" id="lvideo">Save 3 second video</button></div>
@@ -275,12 +276,20 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 </section>
 
 <!-- a trend: what goes in? -->
+<style>
+#picked{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#picked div{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#222}
+#picked img,#picked video{width:100%;height:100%;object-fit:cover;display:block}#picked span{position:absolute;left:0;bottom:0;background:#000b;color:#fff;font-size:13px;padding:2px 6px;border-radius:0 8px 0 0}
+#picked button{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;background:#000b;color:#fff;font-size:22px;border-radius:0 0 0 12px}
+#curve{width:100%;height:auto;border-radius:10px;touch-action:none;cursor:grab}
+</style>
 <section class="panel" id="p-set" hidden>
   <div><h2 id="seth"></h2><p id="sethow" class="hint"></p></div>
+  <ol id="setsteps" class="box" hidden style="padding-left:34px;margin:0"></ol>
   <div id="setshots" class="box" hidden><b>Film these</b><ol style="padding-left:22px"></ol></div>
   <button class="need" id="nmedia" data-pick="fmedia"><svg class="i"><use href="#i-photo"/></svg><b id="nmt">Add a video or photos</b><span id="nms"></span><svg class="i"><use href="#i-ok"/></svg></button>
   <button id="filmgo" class="big">Film it now</button>
   <button class="need" id="nsong" data-pick="fsong"><svg class="i"><use href="#i-sound"/></svg><b class="songname">Add a song</b><span id="nss"></span><svg class="i"><use href="#i-ok"/></svg></button>
+  <div id="picked" hidden></div>
   <label class="f" for="songwords" id="nwords"><span id="nwt"></span><textarea id="songwords" spellcheck="false" placeholder="One line at a time"></textarea></label>
   <button id="setgo" class="go big">Make it</button>
   <button id="setback">Pick another trend</button>
@@ -368,7 +377,8 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
     <div data-for="reveal" class="f"><span>Zoom out at <b id="revealv"></b></span><input type="range" id="revealAt" min="0" max="10" step="0.05" aria-label="When to zoom out"></div>
     <div data-for="reveal" class="f"><span>Start close on</span><div class="seg" data-key="revealFocus"><button data-v="top">Top</button><button data-v="center">Middle</button><button data-v="bottom">Bottom</button></div></div>
     <div data-for="window" class="f"><span>Wall</span><div class="seg" data-key="wall"><button data-v="cream">Cream</button><button data-v="sage">Sage</button><button data-v="lilac">Lilac</button><button data-v="night">Night</button></div></div>
-    <div data-for="slowmo" class="f"><span>How slow it gets</span><div class="seg" data-key="slow"><button data-v="0.6">A bit</button><button data-v="0.4">Slow</button><button data-v="0.25">Very slow</button></div></div>
+    <div data-for="slowmo" class="f"><span>Speed curve. Drag the dots.</span><canvas id="curve" width="640" height="300" aria-label="Speed curve"></canvas><button id="curvereset">Put the curve back</button></div>
+    <div data-for="slowmo" class="f"><span>Ready-made</span><div class="seg" data-key="slow"><button data-v="0.6">A bit</button><button data-v="0.4">Slow</button><button data-v="0.25">Very slow</button></div></div>
     <div data-for="switch" class="f"><span>Switch at <b id="switchv"></b></span><input type="range" id="switchAt" min="0.5" max="15" step="0.05" aria-label="When to switch"></div>
     <div data-for="switch" class="f" id="afterRow"><span>The “after” part starts at <b id="afterv"></b></span><input type="range" id="afterAt" min="0" max="10" step="0.05" aria-label="Where the after part starts"></div>
     <label data-for="switch" class="check"><input type="checkbox" data-key="flash"> Lights go out right before the switch</label>
@@ -418,6 +428,9 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
     <div class="row"><button id="typedone" class="go">Done</button><button id="typeno">Cancel</button></div>
   </div>
   <div id="capsome" class="panel" hidden>
+    <div id="syncbox" class="box"><b>Match the words to your song</b><p class="hint">The song plays. Tap once each time you hear the next word.</p><div class="row"><button id="syncword" class="go">Tap every word</button><button id="syncline">Tap once per line</button></div>
+      <div class="f"><span>Drag a word to move it in time<span class="row"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></span></span><canvas id="tl"></canvas><div class="row"><button data-all="-0.05">All earlier</button><button data-all="0.05">All later</button></div></div>
+    </div>
     <label class="check" id="capshowrow"><input type="checkbox" id="capshow"> Show captions on the video</label>
     <div id="scriptrow" class="f"><span>Write Hindi in</span><div class="seg" data-key="script"><button data-v="latin">English letters</button><button data-v="deva">हिंदी letters</button></div></div>
     <div class="rowh"><p class="hint" id="capnote">Tap a caption to fix it.</p><button id="addline">Add one here</button></div>
@@ -449,7 +462,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
       <div class="f" data-typed><span>Speed while tapping</span><div class="seg" data-key="tapSpeed"><button data-v="1">Normal</button><button data-v="0.75">Slower</button><button data-v="0.5">Half</button></div></div>
       <label class="check" data-typed><input type="checkbox" data-key="snap"> Snap taps to the beat</label>
       <label class="f" data-typed><span>My taps land late by <b data-val="tapLag"></b></span><input type="range" data-key="tapLag" min="0" max="0.25" step="0.01"></label>
-      <div class="f"><span>Drag a word to move it in time<span class="row"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></span></span><canvas id="tl"></canvas><div class="row"><button data-all="-0.05">All earlier</button><button data-all="0.05">All later</button></div></div>
     </div></details>
   </div>
 </section>
@@ -582,7 +594,7 @@ dialog .row{justify-content:flex-end}
 </style>
 <div id="toast" role="status" hidden><span></span><button hidden></button></div>
 <dialog id="ask"><p id="asktext"></p><div class="row"><button id="askno">Cancel</button><button id="askyes" class="go"></button></div></dialog>
-<div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>
+<div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="flown" accept="image/*,video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>
 
 <script>
 // when this page runs inside Claude, "Save" goes through Claude's own download
@@ -649,7 +661,7 @@ const DEF = {
   zoom: 5, tapSpeed: 1,
   mode: 'asis', modeWas: '', cutLen: 15, pace: 'normal', aspect: '9:16', look: 'clean', strength: 1,
   mZoom: 0, mShake: 0, mGhost: 0, sparkles: false, stamp: false, seed: 1, shots: null, shotsKey: '',
-  style: 'none', trend: 'none', nestPace: 'normal', revealAt: null, revealFocus: 'center', wall: 'cream', slow: 0.4,
+  style: 'none', trend: 'none', nestPace: 'normal', revealAt: null, revealFocus: 'center', wall: 'cream', slow: 0.4, curve: [],
   switchAt: null, afterAt: null, switchKey: '', flash: true, gate: [],
   wfColor: 'pink', wfFlash: 'alt', wfStar: true, wfGlitch: true,
   capOff: false, minShots: 0, filmCuts: [],
@@ -661,7 +673,7 @@ const DEF = {
   songName: '', forKey: '', forName: '', made: false, door: 'vlog', recipe: '', stayEnd: false
 };
 let S = { ...DEF };
-const KEYS = { vlog: 'mojimoji-vlog', trend: 'mojimoji-trend' }, LISTS = ['times', 'linePos', 'gate', 'reacts', 'faceTrack', 'memeOff', 'memeAdd', 'filmCuts', 'vt', 'vd', 'conf', 'orig', 'talk'];
+const KEYS = { vlog: 'mojimoji-vlog', trend: 'mojimoji-trend' }, LISTS = ['times', 'linePos', 'gate', 'reacts', 'faceTrack', 'memeOff', 'memeAdd', 'filmCuts', 'curve', 'vt', 'vd', 'conf', 'orig', 'talk'];
 // every change is saved here, and the step before it is kept for Undo
 // (moving one slider counts as one step)
 let undoList = [], lastSnap = '', lastPush = 0, lastWhat = '', undoHold = false;
@@ -756,7 +768,7 @@ function usePhotos() {
   if (!pics.length) return false;
   if (!vOK) return true;
   if (S.trend === 'switch') return pics.length >= 2;
-  return ['nest', 'scrap', 'months'].includes(S.trend);
+  return ['nest', 'scrap', 'months', 'dream'].includes(S.trend);
 }
 function nestPics() { return pics.length ? pics : (stillsKey === srcKey ? stills : []); }
 function picOf(sh) { const L = sh.nest ? nestPics() : pics; return L.length ? L[sh.pic % L.length] : null; }
@@ -790,7 +802,7 @@ function photoShots() {
 }
 function nestShots() {
   const per = +beatLen({ slow: 1.7, normal: 1.15, fast: 0.75 }[S.nestPace] || 1.15).toFixed(3);
-  return nestPics().map((p, k) => ({ pic: k, nest: 1, src: 0, out: +(k * per).toFixed(3), dur: per, z: 1, cx: .5, cy: .5, push: 1 }));
+  const L = nestPics(); if (!L.length) return []; return Array.from({ length: Math.max(6, L.length) }, (_, k) => ({ pic: k % L.length, nest: 1, src: 0, out: +(k * per).toFixed(3), dur: per, z: 1, cx: .5, cy: .5, push: 1 }));
 }
 // filmed here: a cut where each of your shots ends
 function filmShots() {
@@ -1211,7 +1223,7 @@ function nestDraw(g, p, x0, y0, pw, ph, w, h) { // only the part that is on scre
 }
 function composeNest(t, w, h) {
   const g = sizeTo(nestC, w, h), L = nestPics(), N = L.length, per = shots[0].dur;
-  const x = clamp(t / per, 0, N), k = Math.min(N - 1, Math.floor(x)), f = x - k;
+  const x = clamp(t / per, 0, shots.length), k = Math.min(shots.length - 1, Math.floor(x)), f = x - k;
   const s0 = Math.pow(1 / NEST_IN, 0.6 * f + 0.4 * f * f * (3 - 2 * f));
   g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
   for (let d = 0; d < 5; d++) {
@@ -1248,18 +1260,19 @@ function doodle(g, kind, x, y, r, col) {
 }
 function scrapPage(i, w, h) {
   const fr = grabFrame(w, h), m = Math.min(w, h);
-  ctx.drawImage(paper(w, h), 0, 0, w, h);
-  const pw = w * 0.68, ph = h * 0.68, b = m * 0.028, bb = m * 0.1;
-  const rot = (i % 2 ? 1 : -1) * (1.6 + (i * 7 % 3) * 0.6) * Math.PI / 180;
+  funkPage(i, w, h);
+  const pw = w * 0.68, ph = h * 0.64, b = m * 0.028, bb = m * 0.1;
+  const rot = (i % 2 ? 1 : -1) * (3.5 + (i * 7 % 3) * 1.2) * Math.PI / 180;
   ctx.save(); ctx.translate(w / 2, h * 0.55); ctx.rotate(rot);
   ctx.shadowColor = 'rgba(60,40,20,.35)'; ctx.shadowBlur = m * 0.03; ctx.shadowOffsetY = m * 0.008;
   ctx.fillStyle = '#fbfaf6'; ctx.fillRect(-pw / 2 - b, -ph / 2 - b, pw + 2 * b, ph + b + bb);
   ctx.shadowColor = 'transparent';
   ctx.drawImage(fr, 0, 0, w, h, -pw / 2, -ph / 2, pw, ph);
-  ctx.fillStyle = 'rgba(232,214,170,.8)';
-  for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * pw * 0.42, -ph / 2 - b * 0.4); ctx.rotate(sx * -0.5); ctx.fillRect(-m * 0.07, -m * 0.022, m * 0.14, m * 0.044); ctx.restore(); }
+  for (const sx of [-1, 1]) tape(sx * pw * 0.42, -ph / 2 - b * 0.4, sx * -0.6, m, FUNK[(i + (sx > 0 ? 2 : 3)) % FUNK.length][0]);
   doodle(ctx, i % 3, (i % 2 ? -1 : 1) * pw * 0.4, ph / 2 + bb * 0.5, bb * 0.28, ['#e0412b', '#3b5bdb', '#2b8a3e', '#c2255c'][i % 4]);
   ctx.restore();
+  const st = STICK[i % STICK.length], wob = k => Math.sin(frameNo / 6 + k * 2) * 0.14;
+  [[0.14, 0.19], [0.87, 0.3], [0.11, 0.8], [0.86, 0.9]].forEach(([x, y], k) => sticker(st[k], w * x, h * y, m * (k % 2 ? 0.13 : 0.17), (k % 2 ? 0.25 : -0.25) + wob(k)));
 }
 const FLIP_D = 0.5;
 function scrapFlip(t, i, sh, w, h) {
@@ -1327,25 +1340,6 @@ function switchDip(t, w, h) {
   let a = 0;
   if (t < D) a = clamp((t - (D - 0.16)) / 0.13, 0, 1); else if (t < D + 0.12) a = 0.7 * (1 - (t - D) / 0.12);
   if (a > 0) { ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.fillRect(0, 0, w, h); }
-}
-
-// brat edit: flat lime, small blurry lowercase letters squeezed thin. Every other line sits in a lime box on your video
-const bratC = document.createElement('canvas');
-function drawBrat(st, w, h) {
-  const vis = visible(st); if (!vis || !vis.length) return;
-  const li = vis.li, m = Math.min(w, h), full = li % 2 === 1, side = m * 0.78, maxW = (full ? w * 0.84 : side * 0.86), text = vis.map(v => v.w.toLowerCase());
-  ctx.save(); ctx.fillStyle = '#8ace00';
-  if (full) ctx.fillRect(0, 0, w, h); else ctx.fillRect((w - side) / 2, (h - side) / 2, side, side);
-  let fs = m * 0.17 * S.size / 8, rows;
-  for (; ; fs *= 0.92) { // as big as it fits
-    ctx.font = `400 ${fs}px Arial, "Helvetica Neue", sans-serif`; rows = ['']; for (const s of text) { const t = rows[rows.length - 1] ? `${rows[rows.length - 1]} ${s}` : s; if (ctx.measureText(t).width * 0.8 > maxW && rows[rows.length - 1]) rows.push(s); else rows[rows.length - 1] = t; }
-    if (fs < m * 0.05 || (rows.length * fs * 1.05 <= side * 0.8 && rows.every(r => ctx.measureText(r).width * 0.8 <= maxW))) break;
-  }
-  const g = sizeTo(bratC, w, h); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(0.8, 0, 0, 1, w * 0.1, 0); // squeezed thin, around the middle
-  g.font = ctx.font; g.fillStyle = '#0b0c09'; g.textAlign = 'center'; g.textBaseline = 'middle'; rows.forEach((r, i) => g.fillText(r, w / 2, h / 2 + (i - (rows.length - 1) / 2) * fs * 1.05));
-  ctx.filter = `blur(${Math.max(0.6, fs * 0.022)}px)`; ctx.drawImage(bratC, 0, 0); ctx.filter = 'none';
-  lastCap = { li, x0: (w - maxW) / 2, y0: h / 2 - rows.length * fs * 0.55, boxW: maxW, totalH: rows.length * fs * 1.1 };
-  ctx.restore();
 }
 
 // recap cards: each caption line becomes a bold colour card with the video in it
@@ -1817,6 +1811,7 @@ function renderAt(t, A, B, mixB, full, bShot) {
   }
   if (T === 'scrap') { scrapPage(i, w, h); scrapFlip(t, i, sh, w, h); }
   else if (T === 'window') windowPage(w, h);
+  else if (T === 'dream') dreamFx(t, w, h);
   else if (T === 'months') monthLabel(t, i, sh, w, h);
   else if (T === 'switch') switchDip(t, w, h);
   memeFreeze(t, w, h); memeUnder(t, w, h);
@@ -2186,6 +2181,63 @@ async function autoCut(newSeed) {
 }
 
 // =====================================================================
+// brat: your video stays as it is, with small soft lowercase words written straight on it, spread across, one after another
+// =====================================================================
+const bratC = document.createElement('canvas');
+function drawBrat(st, w, h) {
+  const vis = visible(st); if (!vis || !vis.length) return;
+  const fs = Math.min(w, h) * 0.075 * S.size / 8, lh = fs * 1.18, boxW = w * 0.86;
+  const g = sizeTo(bratC, w, h); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.font = `400 ${fs}px Arial, "Helvetica Neue", sans-serif`;
+  const sp = g.measureText(' ').width, rows = [[]]; let used = 0;
+  for (const v of vis) { const s = v.w.toLowerCase(), wd = g.measureText(s).width; if (rows[rows.length - 1].length && used + sp + wd > boxW) { rows.push([]); used = 0; } used += (used ? sp : 0) + wd; rows[rows.length - 1].push({ s, wd, age: v.age }); }
+  const totalH = rows.length * lh, lp = placeOf(vis.li), custom = lp && typeof lp === 'object', x0 = custom ? lp.x * w : (w - boxW) / 2, y0 = custom ? lp.y * h : S.pos === 'top' ? h * 0.1 : S.pos === 'bottom' ? h * 0.82 - totalH : (h - totalH) / 2;
+  lastCap = { li: vis.li, x0, y0, boxW, totalH };
+  g.fillStyle = '#fff'; g.textBaseline = 'middle';
+  rows.forEach((r, i) => {
+    const sum = r.reduce((a, b) => a + b.wd, 0), gap = r.length > 1 ? Math.max(sp, (boxW - sum) / (r.length - 1)) : 0; let x = r.length > 1 ? x0 : x0 + (boxW - sum) / 2;
+    for (const it of r) { g.globalAlpha = clamp((it.age + 0.02) / 0.14, 0, 1); g.fillText(it.s, x, y0 + i * lh + lh / 2); x += it.wd + gap; }
+  });
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = fs * 0.22; ctx.filter = `blur(${Math.max(0.5, fs * 0.018)}px)`; ctx.drawImage(bratC, 0, 0); ctx.restore();
+}
+
+// =====================================================================
+// scrapbook dressing: bright paper pages, striped tape and stickers that wobble
+// =====================================================================
+const FUNK = [['#ff6fae', '#ffd3e6', 'dots'], ['#8ace00', '#e4ffb0', 'checks'], ['#ffd400', '#fff3a6', 'stripes'], ['#7c5cff', '#cfc2ff', 'dots'], ['#35c6f4', '#c9f0ff', 'checks'], ['#ff7a1a', '#ffd5ad', 'stripes']];
+const STICK = [['💖', '✨', '🎀', '🌸'], ['⭐', '🔥', '😎', '⚡'], ['🌈', '🍒', '🦋', '💫'], ['🪩', '💜', '✨', '🎧'], ['🫧', '🐚', '🌊', '💙'], ['🍕', '🧃', '🌼', '🧡']];
+function funkPage(i, w, h) {
+  const [c, light, kind] = FUNK[i % FUNK.length], m = Math.min(w, h), s = m * 0.11;
+  ctx.fillStyle = c; ctx.fillRect(0, 0, w, h); ctx.fillStyle = light; ctx.globalAlpha = 0.45;
+  if (kind === 'dots') for (let y = 0, r = 0; y < h + s; y += s, r++) for (let x = r % 2 ? s / 2 : 0; x < w + s; x += s) { ctx.beginPath(); ctx.arc(x, y, s * 0.17, 0, TAU); ctx.fill(); }
+  else if (kind === 'checks') for (let y = 0, r = 0; y < h; y += s, r++) for (let x = (r % 2) * s; x < w; x += s * 2) ctx.fillRect(x, y, s, s);
+  else { ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(-0.6); for (let x = -h; x < h; x += s * 1.6) ctx.fillRect(x, -h, s * 0.7, h * 2); ctx.restore(); }
+  ctx.globalAlpha = 1;
+}
+function tape(x, y, rot, m, col) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = 0.85; ctx.fillStyle = col; ctx.fillRect(-m * 0.1, -m * 0.028, m * 0.2, m * 0.056); ctx.fillStyle = 'rgba(255,255,255,.65)'; for (let k = -0.09; k < 0.08; k += 0.045) ctx.fillRect(m * k, -m * 0.028, m * 0.016, m * 0.056); ctx.restore(); }
+function sticker(e, x, y, size, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = size * 0.12; ctx.shadowOffsetY = size * 0.05; ctx.fillStyle = '#000'; ctx.fillText(e, 0, 0); ctx.restore(); }
+
+// =====================================================================
+// flash edit: no words. On every beat the picture punches in, doubles for a moment and flashes, in warm night colours
+// the video itself runs on uncut, so lips stay on the song
+// =====================================================================
+const dreamC = document.createElement('canvas');
+function dreamBeat(t) { // [how long ago the last hit was, which hit]
+  const beats = aOK ? hardBeats() : [];
+  if (beats.length > 3) { let n = -1; for (const b of beats) if (b.t <= t + 1e-4) n++; else break; if (n >= 0) return [t - beats[n].t, n]; }
+  return [t % 1.15, Math.floor(t / 1.15)];
+}
+function dreamFx(t, w, h) {
+  const [u, n] = dreamBeat(t), g = sizeTo(dreamC, w, h); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.drawImage(cv, 0, 0);
+  const zoom = (z, dx, dy, a) => { ctx.globalAlpha = a; ctx.drawImage(dreamC, (w - w * z) / 2 + dx * w, (h - h * z) / 2 + dy * h, w * z, h * z); ctx.globalAlpha = 1; };
+  const punch = Math.exp(-u / 0.16), base = [1, 1.12, 1.04, 1.2][n % 4];
+  zoom(base + 0.1 * punch + 0.015 * Math.min(u, 2), 0, 0, 1);
+  if (u < 0.35) zoom(base + 0.22, (n % 2 ? 1 : -1) * 0.04 * (1 - u / 0.35), 0, 0.4 * (1 - u / 0.35)); // the double picture
+  ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,135,70,.75)'; ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,225,190,${u < 0.12 ? 0.55 * (1 - u / 0.12) : 0})`; ctx.fillRect(0, 0, w, h); ctx.restore();
+  const v = ctx.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.7); v.addColorStop(0, 'rgba(20,5,30,0)'); v.addColorStop(1, 'rgba(20,5,30,.6)'); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+}
+
+// =====================================================================
 // the speed curve of the slow motion trend. Every clip comes in fast, sinks into slow motion around its best moment, and speeds
 // up again into the next cut. Clips last 4 beats, so slowing down takes the first beat and speeding up the last one.
 // sh.cu = [slowest speed, fastest speed, part of the clip for slowing down, part for speeding up]
@@ -2205,7 +2257,7 @@ function outAt(sh, s) { // a moment of the video -> the moment of the edit where
   const want = s - sh.src; if (!sh.cu) return sh.out + want / spOf(sh); let a = 0, b = sh.dur;
   for (let i = 0; i < 26; i++) { const m = (a + b) / 2; if (srcOff(sh, m) < want) a = m; else b = m; } return sh.out + (a + b) / 2;
 }
-const slowest = () => [0.6, 0.4, 0.25].includes(+S.slow) ? +S.slow : 0.4, cuFor = (last, lo = slowest()) => [lo, lo < 0.3 ? 2.6 : lo < 0.5 ? 2.2 : 1.8, 0.25, last ? 0 : 0.25];
+const slowest = () => [0.6, 0.4, 0.25].includes(+S.slow) ? +S.slow : 0.4, cuFor = last => { const q = curveNow(); return [q[0], q[1], q[2], last ? 0 : q[3]]; };
 function slowPer(L) { // how long one clip is: 1, 2, 4, 8 or 16 beats, whichever is nearest to about two seconds
   const want = { calm: 3, normal: 2, fast: 1.2 }[S.pace] || 2, { P0 } = songBeats(L); let best = P0 * 4; for (const n of [1, 2, 4, 8, 16]) if (Math.abs(Math.log(P0 * n / want)) < Math.abs(Math.log(best / want))) best = P0 * n; return best;
 }
@@ -2790,7 +2842,7 @@ $('qvideo').addEventListener('click', () => { S = startOver('vlog'); parse(); $(
 $('dtrend').addEventListener('click', () => { S = startOver('trend'); clearMedia(); clearSong(); parse(); show('trends'); });
 $('galback').addEventListener('click', () => show('start'));
 const startOver = door => (more = false, blankS({ door, style: door === 'vlog' ? 'karaoke' : 'none', lang: S.lang, tapLag: S.tapLag, snap: S.snap, script: S.script }));
-for (const id of ['fvlog', 'fmedia']) $(id).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addPicked(fs); });
+for (const id of ['fvlog', 'fmedia']) $(id).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; if (e.target.id === 'fmedia' && vw === 'set' && multi()) addMore(fs); else addPicked(fs); });
 async function addMedia(fs, fresh) {
   const trend = isTrend(), back = trend || vw === 'quick' ? vw : 'start', vids = fs.filter(isVid), vid = vids[0], ph = fs.filter(f => isImg(f) && !isVid(f));
   if (!vid && !trend) { status(ph.length ? 'A quick meme needs a video. For photos, go to Trends.' : 'Pick a video.'); return; }
@@ -2871,13 +2923,13 @@ function syncSet() { // what is in, and what is still missing
   $('seth').textContent = R.label; $('sethow').textContent = R.how || T.how; const one = /^A video/.test(R.need), ph = /hoto/.test(R.need);
   ideaShots(); syncFilm(); $('nmt').textContent = has ? S.forName : k === 'switch' ? 'Add 2 photos, or a video' : k === 'months' ? 'Add 12 photos, or a video' : one ? 'Add your video' : ph ? 'Add photos or a video' : 'Add a video or photos'; $('nms').textContent = has ? 'Tap to change it' : k === 'months' ? 'January first' : k === 'switch' ? 'The first is before, the second is after' : 'From your phone or computer'; $('nmedia').classList.toggle('ok', has);
   $('nss').textContent = songFile ? 'Tap to change it' : k === 'songgag' ? 'This trend needs one' : T && T.pair ? T.pair : 'A song, or a video with the song'; $('nsong').classList.toggle('ok', !!songFile);
-  $('nwt').textContent = R.words ? 'Your words, one line at a time' : 'Words on top, if you want some'; $('songwords').placeholder = (R.say || 'wait for it|there it is').replace('~', yearNow()).split('|').join('\n'); $('egtag').hidden = has; $('setgo').disabled = !has || (k === 'songgag' && !songFile); if (!has) live();
+  $('nwt').textContent = R.words ? 'Your words, one line at a time' : 'Words on top, if you want some'; $('songwords').placeholder = (R.say || 'wait for it|there it is').replace('~', yearNow()).split('|').join('\n'); $('egtag').hidden = has; $('setgo').disabled = !has || (k === 'songgag' && !songFile); syncPick(); if (!has) live();
 }
 $('setback').addEventListener('click', () => show('trends'));
 $('setgo').addEventListener('click', () => {
   const rows = $('songwords').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (rows.length) { S.capFrom = 'typed'; setLines(rows.map(r => ({ ws: r.split(/\s+/).map(w => ({ w })) }))); } else if (words.length) setLines([]);
-  makeReel();
+  makeReel().then(() => { if (words.length && songFile && vw === 'edit') status('Words not on the beat?', 'Match them', () => { setTab('cap'); startTap(null, 'word'); }); });
 });
 let making = false, skipNow = null;
 // ---- files dropped on the page, on a computer: they go where they belong, and the browser never opens them instead ----
@@ -3206,8 +3258,9 @@ $('hearme').addEventListener('click', hearNow); $('hearagain').addEventListener(
 // =====================================================================
 const RECIPES = {
   wordflash: { label: 'Pink word flash', style: 'wordflash', words: 1, cut: 1, look: 'night', need: 'Words and a song', how: 'Huge words hit one by one, right on the beat, in a flash of colour.', say: 'you|got|me|good', gap: 0.5, from: 0.05 },
-  brat: { label: 'Brat edit', style: 'brat', words: 1, cut: 1, need: 'Words and a song', how: 'Lime green, blurry lowercase letters, one word after another.', say: 'its giving|main character|energy', gap: 0.9, from: 0.1 },
+  brat: { label: 'Brat edit', style: 'brat', words: 1, cut: 1, need: 'Words and a song', how: 'Small soft lowercase words written straight on your video, one after another, with the song.', say: 'its giving|main character|energy', gap: 0.9, from: 0.1 },
   hardedit: { label: 'Hard edit', style: 'hardedit', words: 1, cut: 1, need: 'Words and a song', how: 'Zooms, shakes and white flashes on every beat, with bold words on top.', say: 'they|never|saw me|coming', gap: 0.45, from: 0.05 },
+  dream: { label: 'Flash edit (no words)', trend: 'dream', need: 'A video and a song', from: 0.9 },
   scrap: { label: 'Scrapbook', trend: 'scrap', need: 'Photos or a video', from: 0.9 },
   switch: { label: 'Before and after', trend: 'switch', need: 'Two photos or a video', from: 1.2, pics: [12, 6] },
   paper: { label: 'Cut-out letters', style: 'paper', words: 1, cut: 1, need: 'Words and a song', how: 'Your words in letters cut out of paper, like a ransom note.', say: 'main|character|energy', gap: 0.45, from: 0.2 },
@@ -3228,7 +3281,7 @@ const recipeOf = s => RECIPES[s.recipe] ? s.recipe : RECIPES[s.trend] ? s.trend 
 function applyRecipe(k) { // what a trend changes in your reel
   const R = RECIPES[k], T = TRENDS[k]; S.recipe = k; S.trend = R.trend || 'none'; S.stayEnd = !!R.style; S.hold = R.style ? 3 : 1.6; S.posAll = null; S.linePos = [];
   if (R.style) { S.style = R.style; S.pos = STYLE_POS[R.style]; S.posMine = false; } else if (RECIPES[S.style] && RECIPES[S.style].style) S.style = 'none';
-  if (!R.style) S.pos = k === 'scrap' ? 'top' : 'bottom'; if (R.look && S.look === 'clean' && GL) setLook(R.look); S.size = k === 'xmastree' ? 7 : 8;
+  if (!R.style) S.pos = k === 'scrap' ? 'top' : 'bottom'; if (k === 'scrap') S.style = 'paper'; if (R.look && S.look === 'clean' && GL) setLook(R.look); S.size = k === 'xmastree' ? 7 : 8;
   if (k === 'scrap') S.pace = 'calm'; else if (S.pace === 'calm') S.pace = 'normal'; return T;
 }
 function recipeCuts() { // how the video is cut for this trend
@@ -3571,9 +3624,10 @@ $('pHalf').addEventListener('click', () => sides(li => li < Math.ceil(nLines / 2
 // words on a vlog are subtitles; words on a trend can look any way
 const STYLES = { karaoke: 'Karaoke', ...Object.fromEntries(Object.entries(SUBS).map(([k, x]) => [k, x.label])), none: 'Simple', typewriter: 'Typewriter', wordflash: 'Pink flash', brat: 'Brat', paper: 'Cut-out letters', negative: 'Negative' };
 const LOOK_LIST = { vlog: ['karaoke', 'pop', 'box', 'punch', 'bar', 'label', 'none', 'comic', 'neon', 'hand', 'typewriter', 'movie', 'chat'], trend: ['none', 'wordflash', 'brat', 'paper', 'negative', 'typewriter', 'pop', 'comic', 'neon', 'hand'] };
-const STYLE_POS = { none: 'bottom', karaoke: 'bottom', wordflash: 'center', brat: 'center', typewriter: 'center', paper: 'center', negative: 'center', hardedit: 'center', wrapped: 'bottom', xmastree: 'center', ...Object.fromEntries(Object.keys(SUBS).map(k => [k, 'bottom'])) };
+const STYLE_POS = { none: 'bottom', karaoke: 'bottom', wordflash: 'center', brat: 'bottom', typewriter: 'center', paper: 'center', negative: 'center', hardedit: 'center', wrapped: 'bottom', xmastree: 'center', ...Object.fromEntries(Object.keys(SUBS).map(k => [k, 'bottom'])) };
 const TRENDS = {
   none: { label: 'None', how: '', pair: '' },
+  dream: { label: 'Flash edit', how: 'Zooms, double pictures and warm flashes on every beat. No words.', pair: 'The song you are lip syncing to' },
   reveal: { label: 'Zoom-out reveal', how: 'Starts close up, then pulls back to show everything. It zooms out when your second caption starts.', pair: 'Good with a voiceover, or a song with a pause before the beat.' },
   scrap: { label: 'Scrapbook', how: 'Your clips sit on scrapbook pages that flip. Uses your photos if you add some.', pair: 'Good with “Superfriend” by SOFY.' },
   nest: { label: 'Photo in a photo', how: 'Zooms through pictures that sit inside each other. Uses your photos, or 8 moments from your video.', pair: 'Good with “vintage vuitton” by earfzilla.' },
@@ -3641,7 +3695,7 @@ const SHOWN = { tapLag: v => `${v.toFixed(2)} s`, hold: v => `${v.toFixed(1)} s`
 function showTitle() { if (P.playing) return; if (S.titleFor !== 'all' && P.t > 2.4) seekOut(0.6); else redraw(); }
 const fromStart = () => { rebuildTimeline(); geom(); seekOut(0); sync(); }, recut = () => S.mode === 'auto' && videoCuts() ? autoCut(false) : fromStart(), nothing = () => {};
 const AFTER = {
-  aspect: () => { geom(); redraw(); thumbs(); }, faceFrame: () => { redraw(); thumbs(); }, mode: () => { S.modeWas = ''; refreshTrend(); }, nestPace: fromStart, slow: fromStart, cutLen: recut, pace: recut,
+  aspect: () => { geom(); redraw(); thumbs(); }, faceFrame: () => { redraw(); thumbs(); }, mode: () => { S.modeWas = ''; refreshTrend(); }, nestPace: fromStart, slow: () => { S.curve = []; drawCurve(); fromStart(); }, cutLen: recut, pace: recut,
   sparkles: () => { buildSparks(); redraw(); }, memeLevel: async () => { if (S.memeLevel !== 'off') await needWords(); renderMemes(); redraw(); }, memeSound: () => renderMemes(),
   script: switchLetters, kColor: showCaption, wfColor: showCaption, wfFlash: showCaption, negMode: showCaption, twStyle: showCaption, treeBg: showCaption, heFlash: nothing, wfStar: showCaption, cutRepeats: () => refreshTrend(), duck: nothing, titleStyle: showTitle, titlePos: showTitle, titleFor: showTitle,
   reactMemes: () => { if (S.reactMemes && S.reactKey !== srcKey) scanNow(); else { renderMemes(); redraw(); } },
@@ -3667,6 +3721,7 @@ $('switchAt').addEventListener('input', e => {
 $('afterAt').addEventListener('input', e => { if (P.playing) pause(); S.afterAt = Math.round(+e.target.value * 100) / 100; persist('after'); rebuildTimeline(); seekOut((shots[1] ? shots[1].out : 0) + 0.02); sync(); });
 
 function sync() { // make every control show what is true now
+  if (S.recipe === 'slowmo') drawCurve();
   $('capshow').checked = !S.capOff; $('capshowrow').hidden = isTrend();
   for (const el of document.querySelectorAll('[data-key]')) {
     const v = S[el.dataset.key];
@@ -4195,7 +4250,25 @@ function moodsFor(line) {
 }
 // the four choices. Each is drawn on a square 1000 wide
 const LINE_BG = [PINK, VIO, SUN, INK];
+// old-movie scenes for the line: first the ones whose words are in it, then the ones that suit its mood
+const MOOD_SCENE = { dead: ['drama', 'crying'], cry: ['crying', 'drama'], sweat: ['drama', 'awkward', 'stare'], think: ['stare', 'waiting'], palm: ['stare', 'crying'], sus: ['stare', 'awkward'], shock: ['stare', 'blast'], angry: ['blast', 'drama'], love: ['cute', 'awkward'], happy: ['dance', 'cute'], party: ['dance', 'cute'], laugh: ['dance', 'eating'], cool: ['stare', 'dance'], sleepy: ['waiting', 'drama'], rich: ['dance', 'eating'] };
+function scenesFor(line, hint) {
+  const all = [...MY.values()].filter(m => m.stock); if (!all.length) return [];
+  const t = ` ${plain(line)} `, hit = all.filter(m => [m.when, ...(m.also || [])].some(w => t.includes(` ${plain(w)} `)));
+  const mood = hint.m.flatMap(x => MOOD_SCENE[x] || []).map(n => all.find(m => m.id === `scene-${n}`)).filter(Boolean);
+  let n = 0; for (const c of line) n = (n * 31 + c.codePointAt(0)) >>> 0;
+  return [...new Set([...hit, ...mood, ...all.map((_, i) => all[(n + i) % all.length])])].slice(0, 4);
+}
+function sceneArt(g, c, t) { // the classic meme: your line on white, the scene under it
+  const M = c.scene, at = M.frames.length > 1 ? Math.max(0, M.ends.findIndex(e => e > t % M.len)) : 0, img = M.frames[at];
+  g.save(); g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 1000);
+  let fs = 84, rows; for (;; fs -= 4) { g.font = `700 ${fs}px "Archivo Narrow", "Arial Narrow", sans-serif`; rows = ['']; for (const w of c.line.split(' ')) { const r = rows[rows.length - 1], x = r ? `${r} ${w}` : w; if (r && g.measureText(x).width > 920) rows.push(w); else rows[rows.length - 1] = x; } if (fs <= 36 || (rows.length <= 3 && rows.every(r => g.measureText(r).width <= 920))) break; }
+  const top = Math.max(200, rows.length * fs * 1.1 + 70);
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; rows.forEach((r, i) => g.fillText(r, 500, top / 2 + (i - (rows.length - 1) / 2) * fs * 1.1, 940));
+  drawCover(g, img, img.width, img.height, 0, top, 1000, 1000 - top); g.restore();
+}
 function lineArt(g, c, t, k) { // k: canvas pixels for one unit, for the shadows
+  if (c.scene) { sceneArt(g, c, t); return; }
   const face = (mood, x, y, s, e, text) => { g.save(); g.translate(x, y); g.scale(s, s); moji(g, mood, t, e, text); g.restore(); };
   const card = (name, x, y, text, s = 1) => { g.save(); g.translate(x, y); g.scale(s, s); CARDS[name].draw(g, 1.2, 60, { text, k, W: 1000, H: 1000 }); g.restore(); };
   const H = c.hint;
@@ -4209,7 +4282,7 @@ function linePicture(c, t, w, h) { // with its background; taller than wide: the
 }
 function drawLine(cvs, c, t) {
   const g = cvs.getContext('2d'), w = cvs.width, h = cvs.height, k = w / 1000;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = LINE_BG[c.n]; g.fillRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, (h - w) / 2); lineArt(g, c, t, k);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = c.scene ? INK : LINE_BG[c.n]; g.fillRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, (h - w) / 2); lineArt(g, c, t, k);
 }
 function lineSticker(c) { // no background: draw it with room around, cut to what was drawn, and fit that into 512 x 512
   const big = mk('canvas'); big.width = big.height = 1400; const g = big.getContext('2d', { willReadFrequently: true }); g.translate(200, 200); lineArt(g, c, 1.2, 1);
@@ -4254,7 +4327,7 @@ async function lineRecord(c) { // where mp4 can't be made: record the canvas whi
 }
 
 // ---- the screen ----
-let lineList = [], linePick = -1, lineVideo = null, lineTimer = 0, lineBusy = false;
+let ownScene = null, lineList = [], linePick = -1, lineVideo = null, lineTimer = 0, lineBusy = false;
 const lineCanvases = () => [...$('lgrid').querySelectorAll('canvas')];
 function lineTick() { // the faces move a little
   if (vw !== 'line' || !lineList.length) { clearInterval(lineTimer); lineTimer = 0; return; }
@@ -4264,8 +4337,8 @@ function lineStart() { if (lineList.length && !lineTimer && !stillQ.matches) lin
 async function makeLine() {
   const line = $('line').value.trim().replace(/\s+/g, ' '); if (!line) { status('Type one line first.'); $('line').focus(); return; }
   if (lineBusy) return; lineBusy = true; $('line').blur(); $('lgo').disabled = true;
-  await Promise.all([needWords(), document.fonts?.load('400 64px Anton').catch(() => {}), document.fonts?.load('700 40px "Archivo Narrow"').catch(() => {})]);
-  const hint = moodsFor(line); lineList = [0, 1, 2, 3].map(n => ({ n, line, hint })); linePick = -1; lineVideo = null;
+  await Promise.all([needWords(), document.fonts?.load('400 64px Anton').catch(() => {}), document.fonts?.load('700 40px "Archivo Narrow"').catch(() => {}), needScenes()]);
+  const hint = moodsFor(line), sc = scenesFor(line, hint); if (ownScene) sc.splice(0, 0, ownScene); lineList = [0, 1, 2, 3].map(n => ({ n, line, hint, scene: sc[n] })); linePick = -1; lineVideo = null;
   const box = $('lgrid'); box.textContent = '';
   lineList.forEach((c, i) => { const b = mk('button'), cvs = mk('canvas'); cvs.width = cvs.height = 360; b.setAttribute('aria-label', `Choice ${i + 1}: ${line}`); b.setAttribute('aria-pressed', 'false'); b.append(cvs); b.addEventListener('click', () => pickLine(i)); box.append(b); drawLine(cvs, c, 1.2); });
   $('lhint').hidden = false; $('lsave').hidden = true; lineBusy = false; $('lgo').disabled = false; lineStart();
@@ -4292,6 +4365,12 @@ async function saveLineVideo() {
   lineBusy = false;
 }
 $('lgo').addEventListener('click', makeLine);
+$('lown').addEventListener('click', () => $('flown').click());
+$('flown').addEventListener('change', async e => { // your own meme picture, GIF or clip goes first
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { ownScene = await makeMine(f, false); } catch (err) { console.warn('own meme', err); status('That file can\'t be opened here.'); }
+  busy(null); if (ownScene && $('line').value.trim()) await makeLine(); else if (ownScene) status('Got it. Now type your line.');
+});
 $('line').addEventListener('keydown', e => { if (e.key === 'Enter') makeLine(); });
 $('lpicture').addEventListener('click', () => saveStill(false));
 $('lsticker').addEventListener('click', () => saveStill(true));
@@ -4589,13 +4668,41 @@ $('imore').addEventListener('click', () => { nextIdeas(); $('imore').closest('.s
 $('iback').addEventListener('click', () => show('start'));
 
 // =====================================================================
-// for a friend: pick the day, type the name, add photos. An existing trend gets ready words in Hinglish. No AI
+// for a friend: pick the day, type the name, add photos. An existing trend gets ready words in ready words. No AI
 // =====================================================================
-// ~ is the friend's name. trend: the one that's picked at first, you can change it
+// ~ is the friend's name. Long messages are cut into short lines so they can be read. trend: the one that's picked at first, you can change it
 const FRIEND = {
-  birthday: { trend: 'scrap', words: ['happy birthday ~', 'ek saal aur bade', 'akal utni hi hai', 'party kab hai', 'cake pehle drama baad mein', 'chal love you'] },
-  farewell: { trend: 'months', words: ['bye bye ~', 'ab proxy kaun lagayega', 'mere 200 rupaye wapas kar', 'canteen wale bhi royenge', 'busy hone ka natak mat karna', 'bas kar rula diya'] },
-  fest: { trend: 'wrapped', words: ['~ ka fest', 'vibe ke liye aaye the', 'free food ke liye ruk gaye', 'dance kisi ne bola nahi tha', 'ek chappal gayab', 'poora paisa vasool'] }
+  birthday: { trend: 'scrap', words: [
+    "HAPPYYY BIRTHDAYYYYY ~ 😭❤️",
+    "Genuinely so grateful to",
+    "have you in my",
+    "life, even if your",
+    "brain sometimes concerns me.",
+    "I hope life gives you",
+    "all the happiness, love and",
+    "success you deserve.",
+    "Never change (actually, maybe change",
+    "a little). Love you loads,",
+    "you absolute menace. ❤️"
+  ] },
+  farewell: { trend: 'months', words: [
+    "I hate that we're at a",
+    "point where we have to say",
+    "goodbye, but I'm so glad our",
+    "paths crossed. 🥹",
+    "Thank you for all the",
+    "memories, the laughs and the",
+    "countless stupid moments I'll probably",
+    "never stop talking about.",
+    "I hope life takes you",
+    "to places you've always dreamed",
+    "of and gives you everything",
+    "you deserve.",
+    "This isn't goodbye, just a",
+    "change of location for the",
+    "same idiots. Stay in touch,",
+    "you have no choice."
+  ] }
 };
 let friendDay = 'birthday', friendTrend = 'scrap';
 function friendPress() {
@@ -4612,7 +4719,7 @@ $('ffriend').addEventListener('change', async e => {
   const fs = [...e.target.files].filter(isImg); e.target.value = ''; if (!fs.length) return;
   const name = friendName(), words = FRIEND[friendDay].words.map(s => s.replace('~', () => name)).join('\n');
   S = startOver('trend'); clearMedia(); clearSong(); parse(); ideaNow = null;
-  pickTrendTile(friendTrend); $('songwords').value = words; S.minShots = { scrap: 6, months: 12, wrapped: 10 }[friendTrend]; // enough time for six lines, however few the photos
+  pickTrendTile(friendTrend); $('songwords').value = words; S.minShots = Math.min(30, Math.round(words.split(/\s+/).length * 0.42 / (friendTrend === 'scrap' ? 1.8 : 1.1))); // long enough to read every word, however few the photos
   await addMedia(fs, true); // true: a new reel, even if these photos were used before
 });
 (() => { // the picture on the first screen's button
@@ -4624,6 +4731,7 @@ $('ffriend').addEventListener('change', async e => {
 // =====================================================================
 // what to film for each trend. months needs 12 photos, so it isn't filmed
 const FILM = {
+  dream: ['Sing or move to your song, close to the camera'],
   brat: ['Look at the camera', 'Walk like you own it', 'Your best side'],
   wordflash: ['Your face, close up', 'Something around you', 'You, walking'], hardedit: ['You, looking serious', 'Your hands doing something', 'Walk up to the camera'],
   scrap: ['Your room or your desk', 'What you ate', 'You, or your people'], switch: ['Before: how it was', 'After: how it is now'], paper: ['Your face', 'Something you love', 'Wave bye'],
@@ -4741,7 +4849,7 @@ setTimeout(() => { // back after the reload that allowing the camera causes
 // several videos in one reel, and the sound out of a video
 // =====================================================================
 // videos (and photos) become one video, in the order they were picked. Returns it with each part's length
-async function joinMany(files) {
+async function joinMany(files, most = 30) { // most: seconds taken from each video
   const cvs = mk('canvas'); cvs.width = 720; cvs.height = 1280; const g = cvs.getContext('2d');
   ensureAC(); await ac.resume(); const out = ac.createMediaStreamDestination(), type = MIMES.find(m => MediaRecorder.isTypeSupported(m));
   const rec = new MediaRecorder(new MediaStream([...cvs.captureStream(30).getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: type, videoBitsPerSecond: 6e6 }), parts = [], durs = [];
@@ -4759,7 +4867,7 @@ async function joinMany(files) {
         try { ac.createMediaElementSource(v).connect(out); await v.play(); } catch (e) { v.muted = true; await v.play(); }
         const draw = () => drawCover(g, v, v.videoWidth, v.videoHeight, 0, 0, 720, 1280); draw(); go();
         const t0 = performance.now(); let seen = 0, last = performance.now();
-        while (!v.ended && performance.now() - last < 6000) { draw(); if (v.currentTime > seen) { seen = v.currentTime; last = performance.now(); } busy(`Joining ${i + 1} of ${files.length}. Keep this screen open.`, (i + (isFinite(v.duration) ? v.currentTime / v.duration : 0.5)) / files.length); await sleep(30); }
+        while (!v.ended && v.currentTime < most && performance.now() - last < 6000) { draw(); if (v.currentTime > seen) { seen = v.currentTime; last = performance.now(); } busy(`Joining ${i + 1} of ${files.length}. Keep this screen open.`, (i + (isFinite(v.duration) ? v.currentTime / Math.min(most, v.duration) : 0.5)) / files.length); await sleep(30); }
         v.pause(); durs.push(r3((performance.now() - t0) / 1000));
       }
       rec.pause();
@@ -4771,10 +4879,10 @@ async function joinMany(files) {
 }
 async function addPicked(fs) {
   const list = fs.filter(f => isVid(f) || isImg(f)), vids = list.filter(isVid).length;
-  if (!vids || list.length < 2 || (!isTrend() && vids < 2)) { addMedia(fs); return; }
+  if (!vids || list.length < 2 || (!isTrend() && vids < 2)) return addMedia(fs);
   if (!window.MediaRecorder) { status('This phone can\'t join videos. Add one video.'); return; }
   let made = null; busy('Joining your videos…', 0);
-  try { made = await joinMany(isTrend() ? list : list.filter(isVid)); } catch (e) { console.warn('join failed', e); }
+  try { made = await joinMany(isTrend() ? list : list.filter(isVid), isTrend() ? (S.recipe === 'switch' ? 8 : 4) : 30); } catch (e) { console.warn('join failed', e); }
   busy(null); if (!made) { status('Those couldn\'t be joined. Add one video.'); return; }
   await addMedia([made.file], true); if (vFile !== made.file) return;
   if (isTrend()) { S.filmCuts = made.durs; persist(); recipeCuts(); rebuildTimeline(); geom(); sync(); } // a cut where each one ends
@@ -4830,6 +4938,80 @@ function needScenes() {
     }
   })();
 }
+
+// =====================================================================
+// setting up a trend: several photos and videos added a few at a time, plain steps for the confusing ones,
+// the speed curve you can drag, and matching your words to the song
+// =====================================================================
+let picked = [], pickedUrls = [];
+const MANY = ['nest', 'months', 'year']; // these need more than one thing
+const STEPS = {
+  switch: ['Add 2 photos or 2 videos. The first is “before”, the second is “after”.', 'Add a song.', 'Tap Make it. It shows “before”, then cuts to “after” on the beat.'],
+  negative: ['Add a video or photos.', 'Add a song and type your words.', 'Tap Make it. Each new word flips the colours, like a photo negative.'],
+  window: ['Add a video.', 'Tap Make it. Your video plays inside a window on a wall.', 'You can change the wall colour after.'],
+  songgag: ['Add a video and a song.', 'Tap Make it. The song plays only in the middle, then stops.', 'To choose when, tap “Tap where the song plays” after.'],
+  nest: ['Add 2 or more photos or videos.', 'Tap Make it. The screen zooms into the next one, again and again.'],
+  months: ['Add 2 or more photos or videos, oldest first. 12 is perfect, one a month.', 'Tap Make it.'],
+  year: ['Add 2 or more photos or videos, in order.', 'Change the words to yours, then tap Make it.'],
+  dream: ['Add a video of you singing or moving to a song.', 'Add that song.', 'Tap Make it. It zooms and flashes on the beat.'],
+  slowmo: ['Add a video and a song.', 'Tap Make it.', 'Drag the curve to choose where it slows down.']
+};
+const multi = () => /hoto/.test(RECIPES[S.recipe].need);
+async function addMore(fs) {
+  const list = [...(ready() ? picked : []), ...fs.filter(f => isVid(f) || isImg(f))].slice(0, 12); if (!list.length) return;
+  await addPicked(list); if (ready()) picked = list; syncSet();
+}
+async function dropPick(i) {
+  const list = picked.filter((_, k) => k !== i); picked = [];
+  if (list.length) { await addPicked(list); if (ready()) picked = list; } else { clearMedia(); S.filmCuts = []; parse(); }
+  syncSet();
+}
+function syncPick() {
+  const k = S.recipe, list = ready() && multi() ? picked : [], box = $('picked'), ol = $('setsteps');
+  pickedUrls.forEach(u => URL.revokeObjectURL(u)); pickedUrls = []; box.textContent = ''; box.hidden = !list.length;
+  list.forEach((f, i) => {
+    const d = mk('div'), url = URL.createObjectURL(f), m = document.createElement(isVid(f) ? 'video' : 'img'), x = mk('button', '', '×'); pickedUrls.push(url);
+    m.src = isVid(f) ? `${url}#t=0.1` : url; if (isVid(f)) { m.muted = true; m.playsInline = true; m.preload = 'metadata'; } else m.alt = '';
+    x.setAttribute('aria-label', `Remove number ${i + 1}`); x.addEventListener('click', () => dropPick(i));
+    d.append(m, mk('span', '', k === 'switch' ? ['Before', 'After'][i] || 'Extra' : k === 'months' && list.length === 12 ? MONTHS[i].slice(0, 3) : String(i + 1)), x); box.append(d);
+  });
+  if (list.length) { $('nmt').textContent = 'Add more'; $('nms').textContent = `${list.length} added. Pick one or many.`; }
+  ol.textContent = ''; for (const s of STEPS[k] || []) ol.append(mk('li', '', s)); ol.hidden = !STEPS[k];
+  $('nwords').hidden = k === 'dream';
+  if (MANY.includes(k) && list.length === 1) { $('setgo').disabled = true; $('nms').textContent = 'Add at least one more.'; }
+}
+
+// ---- the speed curve: [slowest, fastest, part of a clip spent slowing down, part spent speeding up] ----
+const CV_LO = 0.15, CV_HI = 3;
+const curveNow = () => S.curve && S.curve.length === 4 ? S.curve : [slowest(), slowest() < 0.3 ? 2.6 : slowest() < 0.5 ? 2.2 : 1.8, 0.25, 0.25];
+let curveGrab = '';
+function drawCurve() {
+  const c = $('curve'), g = c.getContext('2d'), W = c.width, H = c.height, [lo, hi, a, b] = curveNow(), sh = { out: 0, dur: 1, cu: [lo, hi, a, b] };
+  const X = u => 24 + u * (W - 48), Y = v => H - 40 - (v - CV_LO) / (CV_HI - CV_LO) * (H - 80);
+  g.clearRect(0, 0, W, H); g.fillStyle = '#16180f'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(X(0), Y(1)); g.lineTo(X(1), Y(1)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#fff'; g.font = '26px Roboto, sans-serif'; g.textAlign = 'left'; g.fillText('fast', 24, 30); g.fillText('slow', 24, H - 12); g.textAlign = 'right'; g.fillText(`slowest ${lo.toFixed(2)}×`, W - 24, H - 12); g.fillText(`fastest ${hi.toFixed(1)}×`, W - 24, 30);
+  g.strokeStyle = '#8ace00'; g.lineWidth = 8; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 80; i++) g.lineTo(X(i / 80), Y(spAt(sh, i / 80))); g.stroke();
+  for (const [u, v] of [[0, hi], [a, lo], [1 - b, lo]]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X(u), Y(v), 16, 0, TAU); g.fill(); g.fillStyle = '#ff3d9a'; g.beginPath(); g.arc(X(u), Y(v), 9, 0, TAU); g.fill(); }
+}
+function curveAt(e) { const c = $('curve'), r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.width, y = (e.clientY - r.top) / r.height * c.height; return [clamp((x - 24) / (c.width - 48), 0, 1), clamp(CV_LO + (c.height - 40 - y) / (c.height - 80) * (CV_HI - CV_LO), CV_LO, CV_HI), x, y]; }
+function curveMove(e) {
+  if (!curveGrab) return; const [u, v] = curveAt(e), q = curveNow().slice();
+  if (curveGrab === 'hi') q[1] = clamp(v, Math.max(1, q[0]), CV_HI);
+  else { q[0] = clamp(v, CV_LO, 1); if (curveGrab === 'a') q[2] = clamp(u, 0.05, 0.48); else q[3] = clamp(1 - u, 0.05, 0.48); }
+  S.curve = q.map(x => Math.round(x * 100) / 100); drawCurve();
+}
+function curveDone() { if (!curveGrab) return; curveGrab = ''; persist('curve'); if (ready()) { rebuildTimeline(); seekOut(0); sync(); } }
+$('curve').addEventListener('pointerdown', e => {
+  if (P.playing) pause(); const [u] = curveAt(e), [, , a, b] = curveNow(); e.preventDefault(); $('curve').setPointerCapture(e.pointerId);
+  curveGrab = u < a / 2 ? 'hi' : u > 1 - b / 2 ? 'b' : Math.abs(u - a) < Math.abs(u - (1 - b)) ? 'a' : 'b'; curveMove(e);
+});
+$('curve').addEventListener('pointermove', curveMove); $('curve').addEventListener('pointerup', curveDone); $('curve').addEventListener('pointercancel', curveDone);
+$('curvereset').addEventListener('click', () => { S.curve = null; persist('curve'); if (ready()) { rebuildTimeline(); seekOut(0); sync(); } drawCurve(); });
+
+// ---- words and song ----
+$('syncword').addEventListener('click', () => startTap(null, 'word'));
+$('syncline').addEventListener('click', () => startTap(null, 'line'));
 
 // =====================================================================
 // sound: the song, the video's own sound, or both
