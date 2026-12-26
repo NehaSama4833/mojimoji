@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>mojimoji</title>
+<meta name="claude:search" content="A phone-friendly reel maker for people who want a funny reel. Quick meme: listens to your video, also in Hinglish, and puts memes and sounds on your words, with captions and 13 subtitle styles if you want them. Trends: pick a trend such as pink word flash, scrapbook or before and after, then add a clip, photos, a song and words. Saves a video ready to post on Instagram Reels or YouTube Shorts. Lime green and black. For people who do not edit.">
+<meta name="description" content="Make a reel without editing. Quick meme puts memes and sounds on what you say. Trends turns your clips, photos and songs into a trend. Everything runs on your device.">
+<meta name="theme-color" content="#8ace00">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@500;600;700&family=Bangers&family=Permanent+Marker&family=Playfair+Display:ital,wght@1,600&family=Poppins:wght@700;800&family=Roboto:wght@400;500&family=Special+Elite&family=Tilt+Neon&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--lime:#8ace00;--pink:#ff3d9a;--black:#0d0e0a;--bg:light-dark(#f4f5ee,#0d0e0a);--card:light-dark(#ffffff,#191b14);--ink:light-dark(#12140d,#f0f3e6);--mute:light-dark(#585d4d,#a5ab94);--line:light-dark(#d8dbcd,#31352a);--chip:light-dark(#e6e9da,#282c21);--ring:light-dark(#3f6000,#8ace00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+h1,h2,.logo{font-family:"Archivo Narrow","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance}
+h2{font-size:28px}h3{font-size:16px;font-weight:500}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:12px;border:0;background:var(--chip);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--lime);color:var(--black);font-weight:500}
+.big{min-height:56px;width:100%;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.2}
+[hidden]{display:none!important}
+body:not(.ai) [data-ai]{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hint{color:var(--mute);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="start">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-style" viewBox="0 0 24 24"><path d="M10 3l2 5.500 5.500 2-5.500 2L10 18l-2-5.500-5.500-2 5.500-2z"/><path d="M18.500 15l.9 2.400 2.400.9-2.400.9-.9 2.400-.9-2.400-2.400-.9 2.400-.9z"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 11h3.500M14 11h3M7 15h6"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></symbol>
+<symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="5"/><circle cx="8" cy="15" r="5"/><circle cx="16" cy="15" r="5"/></symbol>
+<symbol id="i-meme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.500 13.500h9c0 2.700-2 4.300-4.500 4.300s-4.500-1.600-4.500-4.300zM8.500 9v.6M15.500 9v.6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.500 5.500v13M15.500 5.500v13" stroke-width="4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.500 5L4 9.500 8.500 14"/><path d="M4 9.500h10a5.500 5.500 0 0 1 0 11h-4"/></symbol>
+<symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.500"/><path d="M4 17l5-4 3.500 2.500L16 12l4.500 4"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500" stroke-width="2.800"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></symbol>
+</svg>
+
+<!-- ============ first screen: two doors ============ -->
+<style>
+.start{height:100vh;height:100dvh;overflow:auto;background:var(--lime);color:var(--black);display:none}
+body[data-view=start] .start,body[data-view=quick] .start,body[data-view=line] .start,body[data-view=ideas] .start,body[data-view=friend] .start{display:grid}
+body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,body[data-view=ideas] .app,body[data-view=friend] .app,body[data-view=trends] .app{display:none}
+.door.three{background:#fff;color:var(--black)}#dfriend canvas{height:96px;aspect-ratio:1}#dfriend i{margin:4px 0 0}
+.pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pills button{background:#fff;color:var(--black);min-height:52px;height:auto;line-height:1.2;padding:6px 4px;border-radius:14px}.pills button[aria-pressed=true]{background:var(--black);color:#fff;font-weight:500}
+#sfriend .big{background:#fff;color:var(--black)}#sfriend .big.go{background:var(--black);color:#fff}
+#today,#fname,#line{background:#fff;color:var(--black);font-size:18px;min-height:56px;border:2px solid var(--black)}
+#lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px;justify-self:center}#lgrid:empty{display:none}
+#lgrid button{padding:4px;height:auto;border-radius:18px;background:transparent;border:3px solid transparent}#lgrid button[aria-pressed=true]{border-color:var(--black);background:#fff}
+#lgrid canvas{display:block;width:100%;aspect-ratio:1;border-radius:12px}
+#lsave{display:grid;gap:8px}
+#tgo,#sideas .big.go,#iback,#imore{background:var(--black);color:#fff}#iback,#imore{background:#fff;color:var(--black)}
+#ideas{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));overflow-wrap:anywhere}
+.idea{display:flex;flex-direction:column;gap:8px;background:#fff;color:var(--black);border-radius:22px;padding:16px;line-height:1.35}
+.idea h2{font-size:24px}.idea small{font-size:14px;font-weight:500}.idea ol{padding-left:22px}.idea .big{margin-top:auto}
+#sline .big{background:#fff;color:var(--black)}#sline .big.go{background:var(--black);color:#fff}
+#shome,#squick,#sline,#sideas,#sfriend{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#squick .big{background:#fff;color:var(--black)}#squick .big.go{background:var(--black);color:#fff;min-height:88px;font-size:22px;border-radius:22px}
+.start .in{margin:auto;width:100%;max-width:1120px;padding:18px 16px 24px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.logo{font-size:26px;white-space:nowrap;line-height:1}.logo span{font-size:.55em;font-weight:500;margin-left:6px}
+.logo small{display:block;font:500 13px/1.2 Roboto,sans-serif;color:var(--mute)}.logo small:empty{display:none}
+.start .logo{font-size:30px}
+.start h1{font-size:clamp(30px,8.400vw,50px)}
+.door{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;text-align:left;padding:12px;border-radius:26px;background:var(--black);color:#fff;line-height:1.35;height:auto}
+.door canvas{display:block;height:clamp(150px,25.500dvh,230px);aspect-ratio:9/16;border-radius:16px;background:var(--pink)}
+.door b{display:block;font:700 34px/1 "Archivo Narrow","Arial Narrow",sans-serif}
+.door i{display:block;font-style:normal;margin:8px 0 14px}
+.door u{display:inline-flex;align-items:center;text-decoration:none;font-weight:500;background:var(--lime);color:var(--black);border-radius:12px;min-height:44px;padding:6px 16px}
+.door.two{background:var(--pink);color:var(--black)}.door.two u{background:var(--black);color:#fff}
+.start button:focus-visible{outline-color:var(--black);outline-offset:4px}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.start .in{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;padding:32px 40px}.start .logo,.start p,#shome,#squick,#sline,#sideas,#sfriend{grid-column:1/-1}#shome{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}#shome h1,#today,#tgo,#thint,#dfriend{grid-column:1/-1}.door{padding:20px;gap:28px;border-radius:34px;font-size:18px}.door canvas{height:min(46dvh,430px);border-radius:22px}.door b{font-size:52px}.door i{margin:12px 0 22px}}
+@media(min-width:760px) and (max-width:1000px){.door{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;display:grid;place-items:center;border:4px dashed var(--lime);border-radius:26px;background:rgba(12,13,8,.72);color:#fff;font:700 38px/1 "Archivo Narrow",sans-serif;pointer-events:none}
+@media(max-height:480px) and (orientation:landscape){.start .in{padding:12px 20px;gap:12px}.start h1{font-size:28px}.door{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;gap:14px;padding:12px;font-size:16px;border-radius:24px}.door canvas{height:54dvh;border-radius:14px}.door b{font-size:30px}.door i{margin:6px 0 10px}}
+</style>
+<div class="start"><div class="in">
+  <div class="logo">mojimoji <span lang="ja">モジモジ</span></div>
+  <div id="shome">
+  <h1><label for="today">What happened today?</label></h1>
+  <input type="text" id="today" class="inp" maxlength="120" placeholder="exam, hostel food, rain…" autocomplete="off" enterkeyhint="go">
+  <button class="big go" id="tgo">Give me 3 reel ideas</button>
+  <p id="thint" data-ai>Claude reads only this line. Uses your Claude limit.</p>
+  <button class="door two" id="dtrend"><canvas id="demo2" width="360" height="640" role="img" aria-label="Examples of trends: big pink words, a scrapbook and a before and after"></canvas><span><b>Trends</b><i>Pick a trend, then drop in your clip, photos or a song.</i><u>See the trends</u></span></button>
+  <button class="door" id="dmeme"><canvas id="demo" width="540" height="960" role="img" aria-label="Example: a little speech bubble talks while words and emojis pop up"></canvas><span><b>Quick meme</b><i>Type one line, or add your video.</i><u>Make a meme</u></span></button>
+  <button class="door three" id="dfriend"><canvas id="demo3" width="360" height="360" role="img" aria-label="A little speech bubble with a birthday cake"></canvas><span><b>For a friend</b><i>Birthday, farewell or fest. Name and photos, done.</i></span></button>
+  </div>
+  <div id="squick" hidden>
+  <h1>Quick meme</h1>
+  <button class="big go" id="qline"><svg class="i"><use href="#i-pen"/></svg>From one line</button>
+  <button class="big go" id="qvideo"><svg class="i"><use href="#i-meme"/></svg>On my video</button>
+  <p>Type a line like “me before viva”, or pick a video where you talk.</p>
+  <button class="big" id="qsound">Get the sound from a video</button>
+  <button class="big go" id="qsave" hidden>Save the sound</button>
+  <button class="big" id="qback">Back</button>
+  </div>
+  <div id="sideas" hidden>
+  <h1>Post one of these</h1>
+  <p id="iline"></p>
+  <div id="ideas"></div>
+  <button class="big" id="imore">Show 3 ready ideas</button>
+  <button class="big" id="iback">Back</button>
+  </div>
+  <div id="sfriend" hidden>
+  <h1>For a friend</h1>
+  <div class="pills" id="fday" role="group" aria-label="The day"><button data-f="birthday">Birthday</button><button data-f="farewell">Farewell</button><button data-f="fest">Fest</button></div>
+  <input type="text" id="fname" class="inp" maxlength="20" placeholder="Their name" aria-label="Their name" autocomplete="off">
+  <b>How should it look?</b>
+  <div class="pills" id="flook" role="group" aria-label="How it looks"><button data-f="scrap">Scrapbook</button><button data-f="months">Month by month</button><button data-f="wrapped">Recap cards</button></div>
+  <button class="big go" id="fgo">Add photos</button>
+  <p>The words are filled in for you. You can change them on the next screen.</p>
+  <button class="big" id="fback">Back</button>
+  </div>
+  <div id="sline" hidden>
+  <h1>From one line</h1>
+  <input type="text" id="line" class="inp" maxlength="60" placeholder="me before viva" aria-label="Your line" autocomplete="off" enterkeyhint="go">
+  <button class="big go" id="lgo">Show 4 memes</button>
+  <p id="lhint" hidden>Tap the one you like.</p>
+  <div id="lgrid"></div>
+  <div id="lsave" hidden><button class="big go" id="lpicture">Save picture</button><button class="big go" id="lsticker">Save sticker</button><button class="big go" id="lvideo">Save 3 second video</button></div>
+  <button class="big" id="lback">Back</button>
+  </div>
+  <p id="again" hidden></p>
+  <p>It all happens on your device. Your videos and photos are never uploaded.</p>
+</div></div>
+
+<!-- ============ all the trends ============ -->
+<style>
+.gal{height:100vh;height:100dvh;overflow:auto;display:none}
+body[data-view=trends] .gal{display:block}
+.gal .in{max-width:1120px;margin:0 auto;padding:4px 16px 32px;display:grid;gap:14px}
+.gal .bar{position:sticky;top:0;z-index:2;background:var(--bg)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.tgrid button{display:grid;gap:3px;padding:0 0 4px;background:none;text-align:left;line-height:1.25;align-content:start;height:auto}
+.tgrid canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:18px;background:var(--chip);margin-bottom:5px}
+.tgrid b{font-weight:500;font-size:17px}.tgrid span{color:var(--mute);font-size:14px}
+</style>
+<div class="gal" id="gal">
+  <header class="bar"><button id="galback" class="ic" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h1 class="logo">Pick a trend</h1></header>
+  <div class="in"><div class="tgrid" id="gtiles"></div></div>
+</div>
+
+<!-- ============ the editor ============ -->
+<style>
+.app{height:100vh;height:100dvh;display:grid;grid-template:"bar" auto "stage" minmax(0,1fr) "panels" auto "tabs" auto/minmax(0,1fr)}
+body.open .app{grid-template-rows:auto auto minmax(0,1fr) auto}
+.bar{grid-area:bar;display:flex;align-items:center;gap:8px;min-height:60px;padding:8px 12px}
+.bar .logo{margin-right:auto}
+.bar button{padding:0 14px;white-space:nowrap}@media(max-width:379px){.bar{gap:6px;padding:8px 10px}.bar .logo{font-size:22px}.bar button{padding:0 11px}}.ic{padding:0 10px;display:grid;place-items:center}
+.stage{grid-area:stage;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:4px;padding:0 12px}
+.screen{position:relative;height:100%;border-radius:16px;overflow:hidden;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+body.open .screen{height:clamp(150px,36dvh,420px)}body[data-view=set] .screen,body[data-view=vlog] .screen{height:clamp(140px,31dvh,420px)}#songwords{min-height:98px}
+#cv{display:block;position:relative;z-index:1;border-radius:14px;background:#000}
+.screen .srcv{position:absolute;inset:30%;width:40%;height:40%;object-fit:contain;opacity:.02;pointer-events:none;z-index:0}
+#bigplay{position:absolute;z-index:2;width:76px;height:76px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--lime);color:var(--black);pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#bigplay svg{width:36px;height:36px}
+body.playing #bigplay,body.open #bigplay{display:none}
+#outv{position:absolute;inset:0;width:100%;height:100%;z-index:4}
+#busy{position:absolute;inset:0;z-index:3;background:rgba(13,14,10,.8);color:#fff;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;text-align:center;cursor:default}
+#busy button{background:rgba(255,255,255,.18);color:#fff}
+.meter{width:min(240px,60vw);height:8px;border-radius:4px;background:rgba(128,132,115,.4);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--lime);border-radius:4px;transition:width .2s}
+.transport{display:flex;gap:8px;align-items:center}
+.transport input{flex:1}
+input[type=range]{accent-color:var(--lime);width:100%;height:44px;margin:0;cursor:pointer}
+#play{background:none;padding:0;width:44px;display:grid;place-items:center}
+#time{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#donehint{display:grid;gap:8px;justify-items:center;text-align:center;padding:0 8px}#donehint p:not(:empty){padding-bottom:10px}#donehint button{margin-bottom:10px}
+body.open #donehint,body:not([data-view=edit]) .transport,body:not([data-view=edit]) .tabs,body:not([data-view=edit]) #undo,body:not([data-view=edit]) #save,body[data-view=make] #fresh,body[data-view=save] #fresh{display:none}
+#egtag{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2;background:rgba(13,14,10,.75);color:#fff;border-radius:10px;padding:4px 12px;font-size:14px;pointer-events:none}
+.panels{grid-area:panels;display:none;overflow:auto;overscroll-behavior:contain;padding:12px 16px 28px;scroll-padding:12px}
+body.open .panels{display:block}
+.panel{display:grid;gap:14px;max-width:560px;margin:0 auto;align-content:start;grid-template-columns:minmax(0,1fr)}
+.panel .panel{margin:0;max-width:none}
+.tabs{grid-area:tabs;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:6px 8px 8px;background:var(--card);border-top:1px solid var(--line)}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:0 2px;background:none;font-size:13px;line-height:1;color:var(--mute);border-radius:14px}
+.tabs button[aria-selected=true]{background:var(--lime);color:var(--black);font-weight:500}
+body[data-door=vlog] .tabs button{order:2}body[data-door=vlog] #t-meme{order:0}body[data-door=vlog] #t-sound{order:1}
+@media(max-width:559px) and (max-height:470px){body.open .bar,body.open .tabs,body.open .transport{display:none!important}body.open .screen{height:42dvh}}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){
+.app,body.open .app{grid-template:"bar bar" auto "stage tabs" auto "stage panels" minmax(0,1fr)/minmax(0,1fr) minmax(340px,440px)}
+.bar{padding:12px 20px}
+.stage{padding:0 8px 16px 20px}
+body.open .screen{height:100%}body.open.at0:not(.playing)[data-view=edit] #bigplay{display:grid}
+.tabs{background:none;border:0;padding:0 20px 8px 12px}
+.panels{padding:8px 20px 32px 12px}.panel{margin:0}
+}
+.seg,.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg button{padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--lime);color:var(--black);font-weight:500}
+.seg .sw{width:44px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.seg .sw[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}.seg:has(.sw){gap:14px;padding:6px}
+.f{display:grid;gap:4px}
+.f>span,.rowh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.inp{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+.f b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--mute)}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;line-height:1.3}
+.check input{width:24px;height:24px;margin:0;accent-color:var(--lime);flex:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";margin:0 6px 0 auto;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}
+details[open]>summary::after{transform:rotate(225deg)}
+details>div{display:grid;gap:16px;padding-top:4px;grid-template-columns:minmax(0,1fr)}
+textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:12px;resize:vertical}
+</style>
+<div class="app">
+<header class="bar">
+  <div class="logo">mojimoji<small id="doorname"></small></div>
+  <button id="undo" class="ic" aria-label="Undo" title="Undo" disabled><svg class="i"><use href="#i-undo"/></svg></button>
+  <button id="fresh">New</button>
+  <button id="save" class="go">Save video</button>
+</header>
+
+<section class="stage" aria-label="Your video">
+  <div class="screen" id="screen">
+    <canvas id="cv" width="540" height="960"></canvas>
+    <button id="bigplay" aria-label="Play the video"><svg class="i"><use href="#i-play"/></svg></button>
+    <span id="egtag" hidden>Example</span>
+    <video id="outv" controls playsinline hidden></video>
+    <div id="busy" role="status" hidden><span id="busytext"></span><div class="meter"><i id="busybar"></i></div><button id="busystop" hidden>Stop</button></div>
+  </div>
+  <div class="transport">
+    <button id="play" aria-label="Play"><svg class="i"><use href="#i-play"/></svg></button>
+    <input id="scrub" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position in the video">
+    <span id="time">0:00</span>
+  </div>
+  <div id="donehint"><p class="hint" role="status"></p><button hidden></button></div>
+</section>
+
+<nav class="tabs" role="tablist" aria-label="Tools">
+  <button role="tab" id="t-trend" aria-controls="p-trend"><svg class="i"><use href="#i-style"/></svg>Trend</button>
+  <button role="tab" id="t-cap" aria-controls="p-cap"><svg class="i"><use href="#i-cap"/></svg><span id="capname">Captions</span></button>
+  <button role="tab" id="t-style" aria-controls="p-style"><svg class="i"><use href="#i-style"/></svg>Style</button>
+  <button role="tab" id="t-meme" aria-controls="p-meme"><svg class="i"><use href="#i-meme"/></svg>Memes</button>
+  <button role="tab" id="t-sound" aria-controls="p-sound"><svg class="i"><use href="#i-sound"/></svg>Sound</button>
+  <button role="tab" id="t-look" aria-controls="p-look"><svg class="i"><use href="#i-look"/></svg>Look</button>
+  <button id="t-more"><svg class="i"><use href="#i-more"/></svg>More</button>
+</nav>
+
+<div class="panels" id="panels">
+
+<!-- a vlog: what should it do by itself? -->
+<style>
+.need{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:0 14px;align-items:center;text-align:left;width:100%;height:auto;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);line-height:1.3}
+.need>svg:first-child{grid-row:1/3;width:48px;height:48px;padding:12px;border-radius:14px;background:var(--lime);color:var(--black)}
+.need b{font-size:17px;font-weight:500;align-self:end;overflow-wrap:anywhere}.need span{color:var(--mute);font-size:15px;align-self:start;grid-column:2}
+.need>svg:last-child{grid-column:3;grid-row:1/3;padding:3px;border-radius:50%;background:var(--lime);color:var(--black);visibility:hidden}
+.need.ok>svg:last-child{visibility:visible}
+</style>
+<section class="panel" id="p-vlog" hidden>
+  <h2>Make it funny</h2>
+  <p class="hint">It listens to what you say, then puts memes and sounds on your words.</p>
+  <label class="f" id="langrow"><span>The language you speak</span><select id="lang1"></select></label>
+  <details class="box"><summary>More</summary><div>
+    <label class="check"><input type="checkbox" id="gcap"> Show captions on the video</label>
+    <label class="check" id="gcutrow"><input type="checkbox" id="gcut"> Cut out the pauses and repeats</label>
+  </div></details>
+  <button id="vloggo" class="go big">Make it</button>
+  <button id="vlogself">Skip this, I'll do it myself</button>
+  <p id="oncenote" class="hint">The first time, it downloads a listening tool of about <span id="onceMB">170</span> MB. After that it's kept in this browser.</p>
+</section>
+
+<!-- a trend: what goes in? -->
+<section class="panel" id="p-set" hidden>
+  <div><h2 id="seth"></h2><p id="sethow" class="hint"></p></div>
+  <div id="setshots" class="box" hidden><b>Film these</b><ol style="padding-left:22px"></ol></div>
+  <button class="need" id="nmedia" data-pick="fmedia"><svg class="i"><use href="#i-photo"/></svg><b id="nmt">Add a video or photos</b><span id="nms"></span><svg class="i"><use href="#i-ok"/></svg></button>
+  <button id="filmgo" class="big">Film it now</button>
+  <button class="need" id="nsong" data-pick="fsong"><svg class="i"><use href="#i-sound"/></svg><b class="songname">Add a song</b><span id="nss"></span><svg class="i"><use href="#i-ok"/></svg></button>
+  <label class="f" for="songwords" id="nwords"><span id="nwt"></span><textarea id="songwords" spellcheck="false" placeholder="One line at a time"></textarea></label>
+  <button id="setgo" class="go big">Make it</button>
+  <button id="setback">Pick another trend</button>
+</section>
+
+<!-- making it -->
+<style>
+#msteps{list-style:none;display:grid;gap:6px}
+#msteps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 12px;align-items:center;min-height:44px;color:var(--mute);font-size:17px}
+#msteps li::before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid var(--line);justify-self:center}
+#msteps li.now{color:var(--ink);font-weight:500}
+#msteps li.now::before{border-color:var(--lime);border-right-color:transparent;animation:spin 1s linear infinite}
+#msteps li.ok{color:var(--ink)}
+#msteps li.ok::before{background:var(--lime);border-color:var(--lime)}
+#msteps li.no::before{border-style:dashed;border-color:var(--mute)}
+#msteps small{grid-column:2;font-size:15px;font-weight:400;color:var(--mute);margin-top:-6px;padding-bottom:4px;min-height:22px;overflow-wrap:anywhere}
+@keyframes spin{to{transform:rotate(1turn)}}
+.wide{width:100%}
+</style>
+<section class="panel" id="p-make" hidden>
+  <h2>Making your reel</h2>
+  <div class="meter wide"><i id="makebar"></i></div>
+  <ol id="msteps"></ol>
+  <button id="makeskip">Skip this step</button>
+</section>
+
+<!-- saving -->
+<section class="panel" id="p-save" hidden>
+  <h2 id="saveh">Saving your video</h2>
+  <div class="meter wide" id="savemeter"><i id="savebar"></i></div>
+  <p id="savetext" class="hint" role="status"></p>
+  <button id="saveit" class="go big" hidden>Save to my phone</button>
+  <button id="saveagain" class="go big" hidden>Try again</button>
+  <div data-ai class="box" id="postbox" hidden><h3>Text for your post</h3>
+    <input type="text" id="postabout" class="inp" maxlength="300" placeholder="What is your video about?" aria-label="What is your video about?" autocomplete="off">
+    <button id="postask">Let Claude write a caption and hashtags</button>
+    <div id="postout" class="f" hidden><textarea id="posttext" aria-label="Text for your post"></textarea><button id="postcopy" class="go">Copy it</button></div>
+    <p class="hint">Reads only your words. Uses your Claude limit.</p></div>
+  <button id="saveback">Stop</button>
+</section>
+
+<!-- style: how subtitles look, the title and the progress bar -->
+<style>
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:88px;gap:10px;overflow-x:auto;margin:0 -16px;padding:4px 16px 8px;scrollbar-width:none}
+.tiles::-webkit-scrollbar{display:none}
+.tile{display:grid;gap:7px;padding:0;background:none;align-content:start;font-size:14px;line-height:1.15;border-radius:14px;text-align:center}
+.tile canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:12px;background:var(--chip);box-shadow:0 0 0 1px var(--line)}
+.tile[aria-pressed=true] canvas{box-shadow:0 0 0 4px var(--lime)}
+.tile[aria-pressed=true]{font-weight:500}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.tiles{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));overflow:visible;margin:0;padding:4px 0 8px}}
+.wordlook{display:grid;gap:14px}
+</style>
+<section class="panel" id="p-style" role="tabpanel" aria-labelledby="t-style" hidden>
+  <div id="wordlook" class="wordlook">
+    <h3 id="wordlookh">How your captions look</h3>
+    <div class="tiles" id="wordtiles"></div>
+    <div class="box" id="spanel">
+      <div data-for="none" class="f"><span>Colour</span><div class="seg" data-key="color"><button data-v="white">White</button><button data-v="black">Black</button><button data-v="lime">Lime box</button></div></div>
+      <div data-for="typewriter" class="f"><span>Text</span><div class="seg" data-key="twStyle"><button data-v="white">White</button><button data-v="paper">On paper strips</button></div></div>
+      <div data-for="karaoke pop box punch label comic neon hand chat" class="f"><span>Colour</span><div class="seg" data-key="kColor"><button class="sw" style="--c:#ffd400" data-v="yellow" aria-label="Yellow"></button><button class="sw" style="--c:#8ace00" data-v="lime" aria-label="Lime"></button><button class="sw" style="--c:#ff4fa3" data-v="pink" aria-label="Pink"></button><button class="sw" style="--c:#ff7a1a" data-v="orange" aria-label="Orange"></button><button class="sw" style="--c:#4db8ff" data-v="blue" aria-label="Blue"></button></div></div>
+      <div data-for="karaoke pop box punch comic neon hand" class="f"><span>Show</span><div class="seg" data-key="kChunk"><button data-v="line">The whole caption</button><button data-v="3">3 words</button><button data-v="1">1 word</button></div></div>
+    </div>
+  </div>
+  <div id="placehome"></div>
+  <h3>Title at the start</h3>
+  <input type="text" id="title" class="inp" maxlength="120" placeholder="POV: your first vlog" aria-label="Title at the start" autocomplete="off">
+  <div class="seg" id="titleideas"></div>
+  <div data-ai class="f"><button id="titleask">Let Claude write some titles</button><p class="hint">Reads only your words. Uses your Claude limit.</p></div>
+  <div class="box" id="titleopts">
+    <div class="f"><span>Look</span><div class="seg" data-key="titleStyle"><button data-v="box">White box</button><button data-v="lime">Lime box</button><button data-v="big">Big letters</button></div></div>
+    <div class="f"><span>Where</span><div class="seg" data-key="titlePos"><button data-v="top">Top</button><button data-v="mid">Middle</button></div></div>
+    <div class="f"><span>How long</span><div class="seg" data-key="titleFor"><button data-v="3">3 seconds</button><button data-v="all">The whole video</button></div></div>
+  </div>
+  <h3>Progress bar</h3>
+  <div class="seg" data-key="bar"><button data-v="none">None</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button></div>
+</section>
+
+<!-- trend: pick one, and what can be changed about it -->
+<section class="panel" id="p-trend" role="tabpanel" aria-labelledby="t-trend" hidden>
+  <div class="tiles" id="trendtiles"></div>
+  <div class="box" id="tpanel">
+    <p id="thow"></p>
+    <div data-for="wordflash hardedit paper negative wrapped nest scrap months switch" class="row"><button data-pick="fphotos" id="addphotos">Add photos</button><button id="nophotos" hidden>Remove photos</button><span id="pinfo" class="hint"></span></div>
+    <div data-for="nest" class="f"><span>Each picture lasts</span><div class="seg" data-key="nestPace"><button data-v="slow">Longer</button><button data-v="normal">Normal</button><button data-v="fast">Shorter</button></div></div>
+    <div data-for="reveal" class="f"><span>Zoom out at <b id="revealv"></b></span><input type="range" id="revealAt" min="0" max="10" step="0.05" aria-label="When to zoom out"></div>
+    <div data-for="reveal" class="f"><span>Start close on</span><div class="seg" data-key="revealFocus"><button data-v="top">Top</button><button data-v="center">Middle</button><button data-v="bottom">Bottom</button></div></div>
+    <div data-for="window" class="f"><span>Wall</span><div class="seg" data-key="wall"><button data-v="cream">Cream</button><button data-v="sage">Sage</button><button data-v="lilac">Lilac</button><button data-v="night">Night</button></div></div>
+    <div data-for="slowmo" class="f"><span>How slow it gets</span><div class="seg" data-key="slow"><button data-v="0.6">A bit</button><button data-v="0.4">Slow</button><button data-v="0.25">Very slow</button></div></div>
+    <div data-for="switch" class="f"><span>Switch at <b id="switchv"></b></span><input type="range" id="switchAt" min="0.5" max="15" step="0.05" aria-label="When to switch"></div>
+    <div data-for="switch" class="f" id="afterRow"><span>The “after” part starts at <b id="afterv"></b></span><input type="range" id="afterAt" min="0" max="10" step="0.05" aria-label="Where the after part starts"></div>
+    <label data-for="switch" class="check"><input type="checkbox" data-key="flash"> Lights go out right before the switch</label>
+    <div data-for="songgag" class="row"><button id="gateTap" class="go">Tap where the song plays</button><button id="gateAll">Play it all</button></div>
+    <p data-for="songgag" id="gateinfo" class="hint"></p>
+    <p id="tpair" class="hint"></p>
+    <div data-for="wordflash" class="f"><span>Colour</span><div class="seg" data-key="wfColor"><button data-v="pink">Pink</button><button data-v="lime">Lime</button><button data-v="red">Red</button><button data-v="blue">Blue</button></div></div>
+    <div data-for="wordflash" class="f"><span>Flash the whole picture</span><div class="seg" data-key="wfFlash"><button data-v="alt">Sometimes</button><button data-v="all">Every word</button><button data-v="none">Never</button></div></div>
+    <label data-for="wordflash" class="check"><input type="checkbox" data-key="wfStar"> Last word lands in a star</label>
+    <div data-for="negative" class="f"><span>Flip the colours on</span><div class="seg" data-key="negMode"><button data-v="all">Every word</button><button data-v="last">The last word</button></div></div>
+    <div data-for="typewriter" class="f"><span>Text</span><div class="seg" data-key="twStyle"><button data-v="white">White</button><button data-v="paper">On paper strips</button></div></div>
+    <label data-for="hardedit" class="check"><input type="checkbox" data-key="heFlash"> White flash on the big beats</label>
+    <div data-for="xmastree" class="f"><span>Behind the tree</span><div class="seg" data-key="treeBg"><button data-v="video">Your video</button><button data-v="page">White paper</button></div></div>
+  </div>
+</section>
+
+<!-- tab 2: captions -->
+<style>
+#lines{display:grid;gap:6px}
+.cl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px}
+.cl .ct{background:none;padding:0;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cl input{border:0;background:none;height:44px;width:100%;font-size:17px;padding:0 6px;border-radius:10px}
+.cl.now{background:light-dark(#eef8d6,#2b3414);border-color:var(--lime)}
+.cl .ck{background:none;padding:0 8px;font-size:13px}.cl .ck span{display:block;color:var(--black);background:#ffd400;border-radius:8px;padding:2px 9px}
+#ltools{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 6px 6px}
+#ltools button{padding:0 6px;font-size:15px}
+.place{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.spots{display:grid;grid-template-columns:repeat(3,44px);grid-auto-rows:44px;gap:4px;padding:6px;border:2px solid var(--line);border-radius:16px;width:max-content}
+.spots button{min-height:0;padding:0;border-radius:10px;position:relative}
+.spots button::after{content:"";position:absolute;left:28%;right:28%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--mute)}
+.spots button[aria-pressed=true]{background:var(--lime)}.spots button[aria-pressed=true]::after{background:var(--black)}
+#tl{display:block;width:100%;height:112px;border-radius:12px;background:var(--chip);touch-action:none;cursor:grab}
+.tappad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px}
+#tapbtn{min-height:min(34dvh,260px);width:100%;border-radius:18px;background:var(--lime);color:var(--black);display:grid;place-content:center;gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tapword{font:700 38px/1.05 "Archivo Narrow",sans-serif;overflow-wrap:anywhere}#tapword.long{font-size:26px}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.tappad{left:auto;top:0;width:clamp(340px,38vw,440px);align-content:center}}
+</style>
+<section class="panel" id="p-cap" role="tabpanel" aria-labelledby="t-cap" hidden>
+  <div id="capnone" class="panel">
+    <button id="hearme" class="go big"><svg class="i"><use href="#i-mic"/></svg>Write them from my voice</button>
+    <button id="typeme" class="big"><svg class="i"><use href="#i-pen"/></svg>Type them myself</button>
+    <p id="hearnote" class="hint"></p>
+  </div>
+  <div id="typebox" class="panel" hidden>
+    <label class="f" for="lyrics"><span>One caption on each line</span></label>
+    <textarea id="lyrics" spellcheck="false" placeholder="wait what&#10;you did not just say that"></textarea>
+    <div class="row"><button id="typedone" class="go">Done</button><button id="typeno">Cancel</button></div>
+  </div>
+  <div id="capsome" class="panel" hidden>
+    <label class="check" id="capshowrow"><input type="checkbox" id="capshow"> Show captions on the video</label>
+    <div id="scriptrow" class="f"><span>Write Hindi in</span><div class="seg" data-key="script"><button data-v="latin">English letters</button><button data-v="deva">हिंदी letters</button></div></div>
+    <div class="rowh"><p class="hint" id="capnote">Tap a caption to fix it.</p><button id="addline">Add one here</button></div>
+    <div data-ai class="f" id="fixrow"><button id="fixask">Let Claude fix the wrong words</button><p class="hint">Reads only your captions. Uses your Claude limit.</p></div>
+    <div id="timenote" class="box"><p id="timeq"></p><div class="row"><button id="tapline" class="go">Tap along to fix it</button></div></div>
+    <div id="lines"></div>
+    <div id="ltools" hidden><button data-l="play">Play it</button><button data-l="early">Earlier</button><button data-l="late">Later</button><button data-l="split">Split</button><button data-l="join">Join next</button><button data-l="del">Delete</button></div>
+    <div id="lookhome"></div>
+    <div id="placebox" class="panel">
+      <h3 id="placeh">Place and size</h3>
+      <div class="place"><div class="spots" id="pos" role="group" aria-label="Where captions sit"><button data-v="ul" aria-label="Upper left"></button><button data-v="top" aria-label="Top"></button><button data-v="ur" aria-label="Upper right"></button><button data-v="left" aria-label="Left"></button><button data-v="center" aria-label="Middle"></button><button data-v="right" aria-label="Right"></button><button data-v="ll" aria-label="Lower left"></button><button data-v="bottom" aria-label="Bottom"></button><button data-v="lr" aria-label="Lower right"></button></div>
+      <div class="f"><label class="f"><span>Size</span><input type="range" data-key="size" min="4" max="16" step="0.5"></label><p class="hint">You can also drag the words on the video.</p></div></div>
+      <details><summary>More ways to place them</summary><div>
+        <div class="f"><span>Sides</span><div class="row"><button id="pAlt">Switch sides on each caption</button><button id="pHalf">First half lower left, rest upper right</button></div></div>
+        <label class="check"><input type="checkbox" data-key="oneAtATime"> Move only one caption at a time</label>
+        <label class="check"><input type="checkbox" data-key="lower"> All lowercase</label>
+        <label class="f"><span>Stays after the last word <b data-val="hold"></b></span><input type="range" data-key="hold" min="0.3" max="4" step="0.1"></label>
+        <label class="check"><input type="checkbox" data-key="stayEnd"> Keep the last words up to the end</label>
+        <label class="f" data-simple><span>Line width <b data-val="width"></b></span><input type="range" data-key="width" min="30" max="94" step="1"></label>
+        <label class="f" data-simple><span>Soft edges <b data-val="fuzz"></b></span><input type="range" data-key="fuzz" min="0" max="4" step="1"></label>
+        <label class="check" data-simple><input type="checkbox" data-key="fade"> Fade each word in</label>
+        <label class="check" data-simple><input type="checkbox" data-key="ghost"> Ghost echo on new words</label>
+      </div></details>
+    </div>
+    <details><summary id="moreh">More caption tools</summary><div>
+      <div id="voicerow" class="f"><label class="f"><span>The language you speak</span><select id="lang"></select></label><button id="hearagain">Write them again from my voice</button></div>
+      <div class="row"><button id="typeagain">Edit all the words at once</button><button id="clearcaps">Remove them all</button><button id="srt">Save as a subtitle file</button></div>
+      <div class="f" data-typed><span>Time the words</span><div class="row"><button id="tapgo">Tap every word</button><button id="spread">Spread them evenly</button></div></div>
+      <div class="f" data-typed><span>Speed while tapping</span><div class="seg" data-key="tapSpeed"><button data-v="1">Normal</button><button data-v="0.75">Slower</button><button data-v="0.5">Half</button></div></div>
+      <label class="check" data-typed><input type="checkbox" data-key="snap"> Snap taps to the beat</label>
+      <label class="f" data-typed><span>My taps land late by <b data-val="tapLag"></b></span><input type="range" data-key="tapLag" min="0" max="0.25" step="0.01"></label>
+      <div class="f"><span>Drag a word to move it in time<span class="row"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></span></span><canvas id="tl"></canvas><div class="row"><button data-all="-0.05">All earlier</button><button data-all="0.05">All later</button></div></div>
+    </div></details>
+  </div>
+</section>
+
+<!-- tab 3: sound -->
+<section class="panel" id="p-sound" role="tabpanel" aria-labelledby="t-sound" hidden>
+  <div class="f" id="soundrow"><h3>What should people hear?</h3><div class="seg" data-key="sound"><button data-v="video">My video</button><button data-v="song">A song</button><button data-v="both">Both</button></div></div>
+  <button class="big" data-pick="fsong"><svg class="i"><use href="#i-sound"/></svg><span class="songname">Add a song</span></button>
+  <p class="hint" id="songhint">Pick a song, or a video that has the song in it. mojimoji finds the beat by itself.</p>
+  <div id="songopts" class="panel" hidden>
+    <div class="f"><span>Start the song at <b id="ssv"></b></span><input type="range" id="ss" min="0" max="240" step="0.01" value="0" aria-label="Where the song starts">
+    <div class="row"><button id="hear">Listen</button><button id="setss" class="go" hidden>Start here</button><button data-ss="-0.1">0.1 s earlier</button><button data-ss="0.1">0.1 s later</button></div></div>
+    <label class="f" id="volrow"><span>Song loudness under your voice <b data-val="songVol"></b></span><input type="range" data-key="songVol" min="0.05" max="1" step="0.05"></label>
+    <label class="check" id="duckrow"><input type="checkbox" data-key="duck"> Turn the song up when I'm not talking</label>
+  </div>
+</section>
+
+<!-- tab 4: look -->
+<style>
+.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shapes button{display:grid;justify-items:center;align-content:end;gap:8px;padding:12px 4px 10px;font-size:14px;line-height:1.15;border-radius:14px}
+.shapes i{display:block;border:2px solid currentColor;border-radius:5px}
+.shapes button[aria-pressed=true]{background:var(--lime);color:var(--black);font-weight:500}
+</style>
+<section class="panel" id="p-look" role="tabpanel" aria-labelledby="t-look" hidden>
+  <h3 id="filterh">Filter</h3>
+  <div class="tiles" id="looktiles"></div>
+  <h3>Shape</h3>
+  <div class="shapes" data-key="aspect"><button data-v="9:16"><i style="width:22px;height:38px"></i>Reel</button><button data-v="4:5"><i style="width:28px;height:35px"></i>Post</button><button data-v="1:1"><i style="width:30px;height:30px"></i>Square</button><button data-v="orig"><i style="width:34px;height:24px;border-style:dashed"></i>As it is</button></div>
+  <label class="check" id="faceRow"><input type="checkbox" data-key="faceFrame"> Keep my face in the picture</label>
+  <h3 id="cutsh">Cuts</h3>
+  <div class="seg" data-key="mode" id="moderow"><button data-v="asis">Keep it all</button><button data-v="tight" id="tightbtn">Cut out the pauses</button><button data-v="auto">Cut to the beat</button></div>
+  <p class="hint" id="cutinfo"></p>
+  <label class="check" id="reprow"><input type="checkbox" data-key="cutRepeats"> Also cut “um” and words I said twice</label>
+  <div id="cutopts" class="box">
+    <div class="f" id="lenrow"><span>Length</span><div class="seg" data-key="cutLen"><button data-v="5">5 s</button><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button><button data-v="30">30 s</button><button data-v="40">40 s</button></div></div>
+    <div class="f"><span>Speed of the cuts</span><div class="seg" data-key="pace"><button data-v="calm">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div></div>
+    <button id="recut" class="go">Try other moments</button>
+  </div>
+  <details><summary>More look tools</summary><div>
+    <label class="f"><span>Filter strength <b data-val="strength"></b></span><input type="range" data-key="strength" min="0" max="1" step="0.05"></label>
+    <label class="f"><span>Slow zoom <b data-val="mZoom"></b></span><input type="range" data-key="mZoom" min="0" max="2" step="0.1"></label>
+    <label class="f"><span>Handheld shake <b data-val="mShake"></b></span><input type="range" data-key="mShake" min="0" max="2" step="0.1"></label>
+    <label class="f"><span>Ghost trails <b data-val="mGhost"></b></span><input type="range" data-key="mGhost" min="0" max="2" step="0.1"></label>
+    <label class="check"><input type="checkbox" data-key="sparkles"> Star sparkles on the beat</label>
+    <label class="check" id="stampRow"><input type="checkbox" data-key="stamp"> VHS date stamp</label>
+  </div></details>
+</section>
+
+<!-- memes: tap a word, pick a meme -->
+<style>
+#mwords{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#mwords i{flex-basis:100%;height:2px}
+#mwords .mt{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;min-width:34px}
+.mw{padding:0 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.mw.on{background:var(--lime);border-color:var(--lime);color:var(--black);font-weight:500}
+.mw.cut{opacity:.45;text-decoration:line-through}
+.ptop{position:sticky;top:-12px;z-index:3;background:var(--bg);margin:-12px -16px 0;padding:10px 16px 6px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.ptop b{font:700 22px/1.1 "Archivo Narrow",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:3px 16px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.scroll button{flex:none}
+#ptabs button[aria-selected=true]{background:var(--lime);color:var(--black);font-weight:500}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 10px}
+#ptools{grid-column:1/-1}#ptools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.ptop{top:-8px;margin:-8px -6px 0;padding:8px 6px 6px}.scroll{flex-wrap:wrap;margin:0;padding:0}}
+</style>
+<section class="panel" id="p-meme" role="tabpanel" aria-labelledby="t-meme" hidden>
+  <div id="mhome" class="panel">
+    <h3>Automatic memes</h3>
+    <div class="seg" data-key="memeLevel"><button data-v="off">None</button><button data-v="few">A few</button><button data-v="lots">Lots</button><button data-v="all">Every word</button></div>
+    <div data-ai class="f"><button id="memeask">Let Claude find the funny parts</button><p class="hint">Reads only your words. Uses your Claude limit.</p></div>
+    <div class="rowh"><h3>Your words</h3><span class="hint" id="memecount"></span></div>
+    <p class="hint" id="mhint">Tap a word to put a meme on it, or to change the one it has.</p>
+    <div id="mnowords" class="box" hidden><p>Memes sit on your words, so add captions first. Or put one on a moment.</p><button id="mcap">Add captions</button></div>
+    <div id="mwords"></div>
+    <button id="mhere">Add a meme at this moment</button>
+    <div><label class="check"><input type="checkbox" data-key="reactMemes"> Also when I laugh, look shocked or raise my eyebrows</label>
+    <label class="check"><input type="checkbox" data-key="memeSound"> Meme sounds</label></div>
+    <button id="memeback" hidden>Bring back the ones I took off</button>
+  </div>
+  <div id="mpick" class="panel" hidden>
+    <div class="ptop"><button id="pback" class="ic" aria-label="Back to your words"><svg class="i"><use href="#i-back"/></svg></button><b id="ptitle"></b><button id="poff" hidden>Take it off</button><div class="seg scroll" id="ptools" role="group" aria-label="Change this meme" hidden><button data-o="text">Text</button><button data-o="snd">Sound</button><button data-o="size">Size</button><button data-o="len">How long</button><button data-o="mine">More</button></div></div>
+    <div class="box" id="pbox" hidden>
+      <div data-o="text" class="f"><input type="text" id="ptext" class="inp" maxlength="120" aria-label="Text on the meme" autocomplete="off"><div class="seg" id="palts"></div></div>
+      <div data-o="snd" class="seg" id="psnd"></div>
+      <div data-o="size" class="f"><input type="range" id="psize" min="0.4" max="2.5" step="0.05" aria-label="Size"><p class="hint">Drag the meme on the video to move it.</p></div>
+      <div data-o="len" class="f"><span>On screen for <b id="plenv"></b></span><input type="range" id="plen" min="0.4" max="6" step="0.1" aria-label="How long it stays"></div>
+      <div data-o="mine" class="f"><label class="check" id="pcutrow"><input type="checkbox" id="pcut"> Cut out the background</label><label class="check"><input type="checkbox" id="pfill"> Fill the whole screen</label><label class="f"><span>Use it every time I say</span><input type="text" id="pwhen" class="inp" maxlength="40" placeholder="bhai" autocomplete="off"></label><button id="pdel">Delete it from my memes</button></div>
+    </div>
+    <input type="search" id="pq" class="inp" placeholder="Search: pizza, paisa, happy" aria-label="Search memes" autocomplete="off" enterkeyhint="search">
+    <div class="seg scroll" id="ptabs" role="tablist" aria-label="Kinds of memes"></div>
+    <p class="hint" id="pnote" hidden>No emoji fits that word, so here are other ideas.</p>
+    <div id="pmy" class="f" hidden><button class="big go" data-pick="fmine">Add a picture, GIF, clip or sound</button><p class="hint" id="pmynote">Your memes stay in this browser, so you can use them again. Green screens are cut out by themselves. Clips from films or songs can get a reel muted or taken down.</p></div>
+    <div class="ptiles" id="ptiles"></div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<style>
+#film{position:fixed;inset:0;z-index:40;background:#0d0e0a;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:12px;text-align:center}
+#film .top b{display:block;font:700 26px/1.15 "Archivo Narrow",sans-serif}#film .top span{font-size:14px;opacity:.8}
+#film .mid{position:relative;min-height:0;display:grid;place-items:center}#fview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#fview.mirror{transform:scaleX(-1)}
+#fbig{position:absolute;inset:0;display:grid;place-items:center;font:700 120px/1 "Archivo Narrow",sans-serif;text-shadow:0 4px 24px #000;pointer-events:none}
+#film[data-state=rec] #fbig{place-items:start end;font-size:44px;padding:8px 16px;color:#ff4d4d}
+#film .meter{height:8px;justify-self:center}#film .foot{display:grid;gap:8px}#film .foot .row{justify-content:center}
+#film button:not(.go){background:#2a2d22;color:#fff}#film button{min-height:48px}
+</style>
+<div id="film" role="dialog" aria-label="Film your shots" data-state="busy" hidden>
+  <div class="top"><span id="fnum"></span><b id="fdo"></b></div>
+  <div class="mid"><video id="fview" autoplay playsinline muted></video><div id="fbig" aria-live="assertive"></div></div>
+  <div class="foot"><div class="meter"><i id="fbar"></i></div><p id="fmsg" role="status"></p>
+    <button id="fstart" class="go big">Start</button><button id="fapp" class="go big" hidden>Film shot 1</button>
+    <div class="row"><button id="fflip">Flip camera</button><button id="fagain">Start again</button><button id="fclose">Close</button></div></div>
+</div>
+
+<div class="tappad" id="tappad" hidden>
+  <button id="tapbtn"><span id="tapword"></span><span id="tapsub"></span></button>
+  <div class="rowh"><button id="tapstop">Stop</button><span id="tapcount" class="hint"></span></div>
+</div>
+
+<style>
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:30;background:var(--black);color:#fff;border:1px solid var(--lime);padding:8px 16px;border-radius:14px;width:max-content;max-width:min(94vw,520px);display:flex;align-items:center;gap:12px;min-height:44px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){#toast{bottom:auto;top:10px}}
+#toast button{background:var(--lime);color:var(--black);padding:0 12px;flex:none;margin-right:-8px}
+dialog{border:0;border-radius:20px;padding:20px;background:var(--card);color:var(--ink);max-width:min(92vw,380px)}
+dialog::backdrop{background:rgba(13,14,10,.6)}
+dialog p{margin:0 0 16px;font-size:18px}
+dialog .row{justify-content:flex-end}
+</style>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+<dialog id="ask"><p id="asktext"></p><div class="row"><button id="askno">Cancel</button><button id="askyes" class="go"></button></div></dialog>
+<div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>

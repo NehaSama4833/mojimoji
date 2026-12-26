@@ -1,0 +1,77 @@
+{
+ "name": "whisper-base",
+ "size": "base",
+ "version": 3,
+ "files": {
+  "encoder": {
+   "bytes": 23201556,
+   "sha256": "e4585ae0ba490dab89ee10f141c9ff21bb8b208a625ecc60cc6a807ffe1f32b6",
+   "parts": [
+    {
+     "file": "encoder-0.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "encoder-1.wasm",
+     "bytes": 468413,
+     "skip": 27
+    }
+   ]
+  },
+  "cross": {
+   "bytes": 3180734,
+   "sha256": "5cf3fdefece4f0253c2f958ef42f18e9809a6647449f71ab734180ecfe5cd07b",
+   "parts": [
+    {
+     "file": "cross-0.wasm",
+     "bytes": 2380846,
+     "skip": 28
+    }
+   ]
+  },
+  "words": {
+   "bytes": 23426672,
+   "sha256": "0cbeeea1afcdee72d3ae0960052e246ca13f5dbb7a1fdff7f5ac140ee8fa7e46",
+   "parts": [
+    {
+     "file": "words-0.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "words-1.wasm",
+     "bytes": 1500571,
+     "skip": 27
+    }
+   ]
+  },
+  "table": {
+   "bytes": 26554880,
+   "sha256": "2ec0dd43f49575462c01ec5f609901b5ee30f3e6b83d8f320643caa2348bb889",
+   "parts": [
+    {
+     "file": "table-0.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "table-1.wasm",
+     "bytes": 3633062,
+     "skip": 28
+    }
+   ]
+  },
+  "tokens": {
+   "bytes": 357314,
+   "sha256": "00ff1b63cf399a3f2cf903b1fcdc8c580662b9c5bb1333d29c8b8bcff6fef6c7",
+   "parts": [
+    {
+     "file": "tokens-0.wasm",
+     "bytes": 217161,
+     "skip": 27
+    }
+   ]
+  }
+ }
+}

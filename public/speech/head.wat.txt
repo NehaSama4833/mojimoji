@@ -1,0 +1,24 @@
+;; scores every text piece: for each row of the 8-bit table, the sum of table[i] * h[i]
+;; w: table (n rows of 768 unsigned bytes)   h: 768 whole numbers of 16 bits (for the base model: 512, so 1024 below instead of 1536)   out: n floats   c: correction, s: scale
+(module
+  (memory (export "mem") 1)
+  (func (export "score") (param $w i32) (param $h i32) (param $out i32) (param $n i32) (param $c i32) (param $s f32)
+    (local $e i32) (local $p i32) (local $a v128) (local $b v128) (local $v v128) (local $x v128)
+    (loop $rows
+      (local.set $a (v128.const i32x4 0 0 0 0)) (local.set $b (v128.const i32x4 0 0 0 0))
+      (local.set $p (local.get $h)) (local.set $e (i32.add (local.get $h) (i32.const 1536)))
+      (loop $cols
+        (local.set $v (v128.load (local.get $w)))
+        (local.set $x (v128.load offset=16 (local.get $w)))
+        (local.set $a (i32x4.add (local.get $a) (i32x4.dot_i16x8_s (i16x8.extend_low_i8x16_u (local.get $v)) (v128.load (local.get $p)))))
+        (local.set $b (i32x4.add (local.get $b) (i32x4.dot_i16x8_s (i16x8.extend_high_i8x16_u (local.get $v)) (v128.load offset=16 (local.get $p)))))
+        (local.set $a (i32x4.add (local.get $a) (i32x4.dot_i16x8_s (i16x8.extend_low_i8x16_u (local.get $x)) (v128.load offset=32 (local.get $p)))))
+        (local.set $b (i32x4.add (local.get $b) (i32x4.dot_i16x8_s (i16x8.extend_high_i8x16_u (local.get $x)) (v128.load offset=48 (local.get $p)))))
+        (local.set $w (i32.add (local.get $w) (i32.const 32)))
+        (br_if $cols (i32.lt_u (local.tee $p (i32.add (local.get $p) (i32.const 64))) (local.get $e))))
+      (local.set $a (i32x4.add (local.get $a) (local.get $b)))
+      (f32.store (local.get $out) (f32.mul (local.get $s) (f32.convert_i32_s (i32.sub
+        (i32.add (i32.add (i32x4.extract_lane 0 (local.get $a)) (i32x4.extract_lane 1 (local.get $a))) (i32.add (i32x4.extract_lane 2 (local.get $a)) (i32x4.extract_lane 3 (local.get $a))))
+        (local.get $c)))))
+      (local.set $out (i32.add (local.get $out) (i32.const 4)))
+      (br_if $rows (local.tee $n (i32.sub (local.get $n) (i32.const 1)))))))

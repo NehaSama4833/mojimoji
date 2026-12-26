@@ -1,0 +1,107 @@
+{
+ "name": "whisper-small",
+ "size": "small",
+ "version": 1,
+ "files": {
+  "encoder": {
+   "bytes": 92248791,
+   "sha256": "0b64f67380aa889bc9acdb87ef7bff5e7e43f47e9659b7f77821ee8bc13fae02",
+   "parts": [
+    {
+     "file": "encoder-0.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "encoder-1.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "encoder-2.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "encoder-3.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "encoder-4.wasm",
+     "bytes": 2735037,
+     "skip": 28
+    }
+   ]
+  },
+  "cross": {
+   "bytes": 14236695,
+   "sha256": "fde9fd6e4805947044052aedce2791907370c59e5eff60a6fc19a9124ec23f99",
+   "parts": [
+    {
+     "file": "cross-0.wasm",
+     "bytes": 10523560,
+     "skip": 28
+    }
+   ]
+  },
+  "words": {
+   "bytes": 101692431,
+   "sha256": "91426a30802e42d0a59827510b3b8bf94333633e9f282c301772d5adf17eb671",
+   "parts": [
+    {
+     "file": "words-0.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "words-1.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "words-2.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "words-3.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "words-4.wasm",
+     "bytes": 11849291,
+     "skip": 28
+    }
+   ]
+  },
+  "table": {
+   "bytes": 39832320,
+   "sha256": "b77cf1a211000e8911837fd1a0f60287f82e74796c3aa696122f3d1b53fe0409",
+   "parts": [
+    {
+     "file": "table-0.wasm",
+     "bytes": 14680092,
+     "skip": 28
+    },
+    {
+     "file": "table-1.wasm",
+     "bytes": 11437946,
+     "skip": 28
+    }
+   ]
+  },
+  "tokens": {
+   "bytes": 357314,
+   "sha256": "00ff1b63cf399a3f2cf903b1fcdc8c580662b9c5bb1333d29c8b8bcff6fef6c7",
+   "parts": [
+    {
+     "file": "tokens-0.wasm",
+     "bytes": 217161,
+     "skip": 27
+    }
+   ]
+  }
+ }
+}
