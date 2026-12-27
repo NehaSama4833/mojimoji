@@ -72,7 +72,7 @@ body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,
 #shome,#squick,#sline,#sideas,#sfriend,#sbook{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 #dbook{background:var(--black);color:#fff}#bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#bmore[hidden],#bcv[hidden]{display:none}
 #bmode{grid-template-columns:repeat(2,minmax(0,1fr))}#sbook .big{background:#fff;color:var(--black)}#sbook .big.go{background:var(--black);color:#fff}#btitle{background:#fff;color:var(--black);font-size:18px;min-height:56px;border:2px solid var(--black)}
-#bstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#bstyles button{background:#fff;color:var(--black);font-size:14px;height:auto;min-height:48px;line-height:1.2;padding:6px 4px;border-radius:14px}#bstyles button[aria-pressed=true]{background:var(--black);color:#fff}
+#bstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:392px;overflow-y:auto;overscroll-behavior:contain}#bstyles button{background:#fff;color:var(--black);font-size:14px;height:auto;min-height:48px;line-height:1.2;padding:5px 4px;border-radius:14px;display:grid;gap:4px;align-content:start}#bstyles canvas{display:block;width:100%;border-radius:9px}#bstyles button[aria-pressed=true]{background:var(--black);color:#fff}
 #bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bgrid{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:14px!important}#bgrid>div:not(#bwrite){display:grid;gap:6px;width:100%;max-width:360px}#bgrid canvas{display:block;width:100%;border-radius:10px;cursor:pointer}#bgrid .bsv{background:#fff;color:var(--black);min-height:44px}
 #bsize{grid-template-columns:repeat(2,minmax(0,1fr))}#bwrite{display:grid;gap:8px;width:100%;max-width:360px}#bwrite[hidden]{display:none}#bword{background:#fff;color:var(--black);font-size:18px;min-height:52px;border:2px solid var(--black)}
 #bcv{width:60%;justify-self:center;border-radius:14px}
@@ -5047,7 +5047,7 @@ $('syncline').addEventListener('click', () => startTap(null, 'line'));
 // =====================================================================
 // our own drawings for the collage designs: a sun, a moon and a star with faces, music notes, folk borders
 // =====================================================================
-const HW = 'Parisienne,"Dancing Script",cursive';
+const HW = 'Parisienne,"Dancing Script",cursive', HAND = '"Segoe Print","Bradley Hand","Dancing Script",cursive', BOLD = '"Archivo Narrow","Arial Narrow",sans-serif', TYPE = '"Courier New",monospace', SERIF = 'Georgia,"Times New Roman",serif';
 let handAsked = null;
 const needHand = () => handAsked ||= new FontFace('Parisienne', 'url(fonts/parisienne.woff2)').load().then(f => { document.fonts.add(f); }).catch(() => {});
 function artFace(g, s, col) { // closed-lip face with lashes and rosy cheeks, s = size
@@ -5106,10 +5106,59 @@ function folkFront(g, W, H, seed) { // drawn over the photos, at the edges
 function ticket(g, x, y, w, h, rot, col) { g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = col; g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = h * 0.25; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(60,30,110,.55)'; g.lineWidth = h * 0.06; g.strokeRect(-w / 2 + h * 0.14, -h / 2 + h * 0.14, w - h * 0.28, h * 0.72); g.fillStyle = col; for (let k = -h / 2; k < h / 2; k += h * 0.25) for (const sx of [-w / 2, w / 2]) { g.beginPath(); g.arc(sx, k + h * 0.12, h * 0.09, 0, TAU); g.fill(); } g.restore(); }
 
 // =====================================================================
+// more scrapbook designs, all drawn by us. back: the page. front: what lies over the photos, mostly near the edges
+// =====================================================================
+const dot = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+const skyWash = (g, W, H, cols) => { const q = g.createLinearGradient(0, 0, 0, H); cols.forEach((c, i) => q.addColorStop(i / (cols.length - 1), c)); g.fillStyle = q; g.fillRect(0, 0, W, H); };
+const spot = (r, W, H) => [r() < 0.5 ? W * (0.03 + r() * 0.07) : W * (0.9 + r() * 0.07), H * (0.06 + r() * 0.88)]; // near a side
+function flower(g, x, y, R, petal, mid, n = 8) { for (let i = 0; i < n; i++) { const a = i * TAU / n; g.fillStyle = petal; g.beginPath(); g.ellipse(x + Math.cos(a) * R * 0.6, y + Math.sin(a) * R * 0.6, R * 0.5, R * 0.24, a, 0, TAU); g.fill(); } dot(g, x, y, R * 0.34, mid); }
+function cloud(g, x, y, s, col = '#fff') { for (const [dx, dy, r] of [[-1, 0.2, 0.6], [-0.3, -0.2, 0.85], [0.5, 0, 0.7], [1.1, 0.25, 0.45]]) dot(g, x + dx * s, y + dy * s, r * s, col); g.fillStyle = col; g.fillRect(x - s, y + s * 0.2, s * 2.1, s * 0.6); }
+function arcs(g, x, y, R, cols, from = Math.PI, to = TAU) { g.lineCap = 'butt'; cols.forEach((c, i) => { g.strokeStyle = c; g.lineWidth = R * 0.11; g.beginPath(); g.arc(x, y, R - i * R * 0.11, from, to); g.stroke(); }); }
+function mandala(g, x, y, R, col) { g.save(); g.strokeStyle = col; g.lineWidth = R * 0.018; for (const d of [1, 0.72, 0.42]) { g.beginPath(); g.arc(x, y, R * d, 0, TAU); g.stroke(); } for (let i = 0; i < 24; i++) { const a = i * TAU / 24; g.beginPath(); g.ellipse(x + Math.cos(a) * R * 0.86, y + Math.sin(a) * R * 0.86, R * 0.14, R * 0.055, a, 0, TAU); g.stroke(); dot(g, x + Math.cos(a) * R * 1.12, y + Math.sin(a) * R * 1.12, R * 0.022, col); } for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.beginPath(); g.ellipse(x + Math.cos(a) * R * 0.56, y + Math.sin(a) * R * 0.56, R * 0.15, R * 0.07, a, 0, TAU); g.stroke(); } g.restore(); }
+const MORE_BOOKS = [
+  { name: 'Ocean day', ink: '#083a52', font: HW, frame: 'white', st: ['🐚', '🐠', '⭐'],
+    back(g, W, H) { skyWash(g, W, H, ['#bfe9f2', '#4fb6cf', '#0f6f94']); for (let y = H * 0.08, k = 0; y < H; y += 120, k++) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 8; g.beginPath(); for (let x = -40; x <= W + 40; x += 16) g.lineTo(x, y + Math.sin(x / 55 + k * 2) * 18); g.stroke(); } g.fillStyle = '#f0dcae'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 20) g.lineTo(x, H - 90 - Math.sin(x / 120) * 35); g.lineTo(W, H); g.fill(); },
+    front(g, W, H, s) { const r = mulberry32(s); for (let i = 0; i < 16; i++) { const [x, y] = spot(r, W, H); g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 8 + r() * 24, 0, TAU); g.stroke(); } } },
+  { name: 'Garden', ink: '#24401c', font: HW, frame: 'white', st: ['🦋', '🐝'],
+    back(g, W, H, s) { skyWash(g, W, H, ['#e8f4d9', '#a9cf8b']); const r = mulberry32(s); g.strokeStyle = '#5d8a45'; g.lineWidth = 5; for (let x = 0; x < W; x += 24) { g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + r() * 40 - 20, H - 90, x + r() * 70 - 35, H - 90 - r() * 130); g.stroke(); } for (let i = 0; i < 40; i++) { g.globalAlpha = 0.5; flower(g, r() * W, r() * H, 14 + r() * 18, '#fff', '#ffd23f', 6); } g.globalAlpha = 1; },
+    front(g, W, H, s) { const r = mulberry32(s + 9); for (let i = 0; i < 10; i++) { const [x, y] = spot(r, W, H); flower(g, x, y, 34 + r() * 40, ['#fff', '#ff8fb1', '#ffb347', '#b28dff'][i % 4], '#f7c600'); } for (let x = 30; x < W; x += 90) flower(g, x + r() * 30, H - 20 - r() * 30, 34, '#fff', '#f7c600'); } },
+  { name: 'Marigold', ink: '#7a1f0b', font: SERIF, frame: 'arch', st: [],
+    back(g, W, H) { skyWash(g, W, H, ['#8c1c36', '#5a0f2a']); mandala(g, 0, H * 0.55, 330, 'rgba(255,205,110,.5)'); mandala(g, W, H * 0.3, 280, 'rgba(255,205,110,.5)'); g.strokeStyle = '#e6b450'; g.lineWidth = 10; g.strokeRect(22, 22, W - 44, H - 44); g.lineWidth = 3; g.strokeRect(40, 40, W - 80, H - 80); },
+    front(g, W, H) { for (let x = 0; x <= W; x += 46) { const y = 34 + Math.abs(Math.sin(x / W * Math.PI * 4)) * 62; flower(g, x, y, 30, x / 46 % 2 ? '#ff9d0a' : '#ffc414', '#d96a00', 12); } for (const x of [54, W - 54]) for (let y = 90, i = 0; y < H * 0.32; y += 46, i++) flower(g, x, y, 24, i % 2 ? '#ff9d0a' : '#ffc414', '#d96a00', 12); } },
+  { name: 'Diwali lights', ink: '#ffe9a8', font: HW, frame: 'white', st: ['✨', '🪔'],
+    back(g, W, H, s) { skyWash(g, W, H, ['#150a33', '#3a1257', '#6b2048']); const r = mulberry32(s); for (let i = 0; i < 70; i++) { g.globalAlpha = 0.1 + r() * 0.25; dot(g, r() * W, r() * H, 8 + r() * 34, '#ffc95e'); } g.globalAlpha = 1; mandala(g, W / 2, H + 60, 420, 'rgba(255,190,90,.45)'); },
+    front(g, W, H) { g.save(); for (const [y0, d] of [[30, 55], [H - 95, -45]]) { g.strokeStyle = '#3d2c14'; g.lineWidth = 5; g.beginPath(); for (let x = 0; x <= W; x += 15) g.lineTo(x, y0 + Math.sin(x / W * Math.PI * 3) * d); g.stroke(); for (let x = 30, i = 0; x < W; x += 72, i++) { const y = y0 + Math.sin(x / W * Math.PI * 3) * d + 20, c = ['#ffd36b', '#ff7ab0', '#7ee7ff', '#a6ff8f'][i % 4]; g.shadowColor = c; g.shadowBlur = 30; dot(g, x, y, 13, c); g.shadowBlur = 0; } } g.restore(); } },
+  { name: 'Retro 70s', ink: '#5a2410', font: BOLD, frame: 'round', st: ['✌️', '🌼'],
+    back(g, W, H) { g.fillStyle = '#f2e3c2'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H * 0.45); for (let i = 0; i < 24; i++) { g.rotate(TAU / 24); g.fillStyle = 'rgba(232,150,60,.22)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-150, -H); g.lineTo(150, -H); g.fill(); } g.restore(); const c = ['#b8401e', '#e0701f', '#f2a93b', '#6e8b57', '#2f6673']; arcs(g, -40, H + 40, 520, c, -Math.PI / 2, 0); arcs(g, W + 40, -40, 450, c, Math.PI / 2, Math.PI); },
+    front(g, W, H, s) { const r = mulberry32(s + 2); for (let i = 0; i < 6; i++) { const [x, y] = spot(r, W, H); flower(g, x, y, 30 + r() * 30, ['#e0701f', '#b8401e', '#2f6673'][i % 3], '#f2e3c2', 6); } } },
+  { name: 'Outer space', ink: '#d9f3ff', font: TYPE, frame: 'round', st: ['🚀', '👽', '🛸'],
+    back(g, W, H, s) { skyWash(g, W, H, ['#05061a', '#141145', '#05061a']); const r = mulberry32(s); for (let i = 0; i < 260; i++) { g.globalAlpha = 0.2 + r() * 0.8; dot(g, r() * W, r() * H, 1 + r() * 3, '#fff'); } g.globalAlpha = 1; },
+    front(g, W, H, s) { const f = s % 2; dot(g, f ? 60 : W - 60, 130, 120, '#ff8a5c'); g.strokeStyle = '#ffd9a0'; g.lineWidth = 16; g.beginPath(); g.ellipse(f ? 60 : W - 60, 130, 210, 46, -0.35, 0, TAU); g.stroke(); dot(g, f ? W - 40 : 40, H - 120, 95, '#7ac7ff'); dot(g, f ? W - 80 : 75, H - 150, 24, 'rgba(255,255,255,.4)'); } },
+  { name: 'Comic book', ink: '#111', font: BOLD, frame: 'comic', st: ['💥', '💬', '⚡'], per: 4, pack: true,
+    back(g, W, H, s) { g.fillStyle = ['#ffd60a', '#ff5c5c', '#38bdf8'][s % 3]; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); for (let i = 0; i < 36; i++) { g.rotate(TAU / 36); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-60, -H); g.lineTo(60, -H); g.fill(); } g.restore(); for (let y = 0, k = 0; y < H; y += 28, k++) for (let x = k % 2 ? 14 : 0; x < W; x += 28) dot(g, x, y, 4, 'rgba(0,0,0,.13)'); },
+    front(g, W, H, s) { const f = s % 2, x = f ? 170 : W - 170, y = H * 0.5, word = ['BOOM', 'WOW', 'OMG', 'YAY'][s % 4]; starShape(g, x, y, 150, 95, 12, '#111'); starShape(g, x, y, 132, 86, 12, '#fff'); g.fillStyle = '#e11d48'; g.font = `700 70px ${BOLD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, x, y, 170); } },
+  { name: 'Old computer', ink: '#fff', font: TYPE, frame: 'win', st: ['💾', '🖱️'],
+    back(g, W, H) { g.fillStyle = '#0f8b8d'; g.fillRect(0, 0, W, H); g.fillStyle = '#c3c7cb'; g.fillRect(0, H - 76, W, 76); g.fillStyle = '#fff'; g.fillRect(12, H - 64, 170, 52); g.fillStyle = '#111'; g.font = `700 34px ${TYPE}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('▶ start', 30, H - 38); g.textAlign = 'right'; g.fillText('11:11', W - 30, H - 38); },
+    front() {} },
+  { name: 'Old album', ink: '#4a3018', font: HW, frame: 'corners', st: [], tone: 'sepia(0.75) contrast(0.95)',
+    back(g, W, H, s) { g.fillStyle = '#3b2a1e'; g.fillRect(0, 0, W, H); const r = mulberry32(s); for (let i = 0; i < 2500; i++) { g.globalAlpha = 0.25; dot(g, r() * W, r() * H, 1 + r() * 2.5, r() < 0.5 ? '#6b4e36' : '#20150d'); } g.globalAlpha = 1; g.strokeStyle = '#c9a66b'; g.lineWidth = 3; g.strokeRect(30, 30, W - 60, H - 60); },
+    front(g, W, H) { for (const [x, y, sx, sy] of [[30, 30, 1, 1], [W - 30, 30, -1, 1], [30, H - 30, 1, -1], [W - 30, H - 30, -1, -1]]) { g.strokeStyle = '#c9a66b'; g.lineWidth = 4; for (const d of [50, 80]) { g.beginPath(); g.arc(x, y, d, Math.atan2(sy, 0), Math.atan2(0, sx), sx * sy > 0); g.stroke(); } } } },
+  { name: 'Cloud dream', ink: '#3b2a6b', font: HW, frame: 'round', st: ['🌈', '🎈', '💫'],
+    back(g, W, H, s) { skyWash(g, W, H, ['#8ec5ff', '#d7c8ff', '#ffd6e7']); const r = mulberry32(s); arcs(g, s % 2 ? W * 0.15 : W * 0.85, H * 0.5, 480, ['#ff7a7a', '#ffb45c', '#ffe66d', '#8ee08e', '#74c0fc', '#b197fc']); for (let i = 0; i < 9; i++) { g.globalAlpha = 0.85; cloud(g, r() * W, r() * H, 60 + r() * 60); } g.globalAlpha = 1; },
+    front(g, W, H) { for (let x = -20; x < W; x += 190) cloud(g, x + 60, H - 25, 85); } },
+  { name: 'Rainy day', ink: '#eaf4ff', font: HW, frame: 'white', st: ['☂️', '☕'],
+    back(g, W, H, s) { skyWash(g, W, H, ['#3d4a63', '#66788f', '#2f3a4f']); const r = mulberry32(s); g.strokeStyle = 'rgba(210,230,255,.45)'; g.lineWidth = 3; for (let i = 0; i < 320; i++) { const x = r() * W, y = r() * H, l = 20 + r() * 40; g.beginPath(); g.moveTo(x, y); g.lineTo(x - l * 0.25, y + l); g.stroke(); } },
+    front(g, W, H, s) { cloud(g, s % 2 ? 110 : W - 160, 55, 80, '#d5deea'); const r = mulberry32(s + 5); for (let i = 0; i < 14; i++) { const [x, y] = spot(r, W, H); dot(g, x, y, 8 + r() * 10, 'rgba(200,225,255,.7)'); dot(g, x - 3, y - 3, 3, '#fff'); } } },
+  { name: 'Movie night', ink: '#ffe28a', font: BOLD, frame: 'film', st: ['🍿', '🎬'], per: 5, pack: true,
+    back(g, W, H) { g.fillStyle = '#4c0711'; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 90) { const q = g.createLinearGradient(x, 0, x + 90, 0); q.addColorStop(0, 'rgba(0,0,0,.55)'); q.addColorStop(0.5, 'rgba(255,60,60,.18)'); q.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = q; g.fillRect(x, 0, 90, H); } },
+    front(g, W, H, s) { for (const y of [22, H - 22]) for (let x = 26; x < W; x += 58) { dot(g, x, y, 15, '#ffe28a'); dot(g, x - 4, y - 4, 5, '#fff'); } ticket(g, s % 2 ? 190 : W - 190, H * 0.5, 280, 100, s % 2 ? -0.2 : 0.2, '#ffd166'); g.fillStyle = '#4c0711'; g.font = `700 40px ${BOLD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.translate(s % 2 ? 190 : W - 190, H * 0.5); g.rotate(s % 2 ? -0.2 : 0.2); g.fillText('ADMIT ONE', 0, 2); g.restore(); } }
+];
+
+// =====================================================================
 // scrapbook pages for Instagram (up to 80 photos), and a year recap video from photos and videos
 // =====================================================================
 let PH = 1350; // 1350: an Instagram post. 1920: a story
-const BOOK_MAX = 80, PW = 1080, HAND = '"Segoe Print","Bradley Hand","Dancing Script",cursive', BOLD = '"Archivo Narrow","Arial Narrow",sans-serif', TYPE = '"Courier New",monospace', SERIF = 'Georgia,"Times New Roman",serif';
+const BOOK_MAX = 80, PW = 1080;
 // bg: what the page is made of. frame: how each photo sits on it
 const BOOKS = [
   { name: 'Folk night', bg: 'folk', c: ['#a8322b', '#d9c48f'], frame: 'bare', ink: '#141010', font: HW, st: [], per: 5 },
@@ -5136,10 +5185,12 @@ const CELLS = [
   [[.04, .04, .48, .33], [.52, .06, .44, .31], [.12, .37, .76, .29], [.04, .67, .46, .29], [.5, .68, .46, .28]],
   [[.04, .04, .45, .3], [.51, .05, .45, .3], [.05, .355, .45, .3], [.5, .365, .45, .3], [.04, .67, .45, .29], [.51, .68, .45, .28]]
 ];
+BOOKS.push(...MORE_BOOKS);
 let book = [], bookVids = 0, bookStyle = 0, bookSeed = 1, bookMode = 'pages', bookFiles = null, bookStop = false, bookBusy = false, recapSong = null;
 
 function bookBack(g, B, W, H, seed) {
   if (B.bg === 'folk') { folkBack(g, W, H, seed); return; }
+  if (B.back) { g.save(); B.back(g, W, H, seed); g.restore(); return; }
   const [a, b, c] = B.c, r = mulberry32(seed * 131 + 7), u = W / 1080; g.fillStyle = a; g.fillRect(0, 0, W, H);
   if (B.bg === 'team') { g.fillStyle = b; g.font = `700 ${150 * u}px ${BOLD}`; g.textBaseline = 'middle'; const t = `${bookTitle()}  `.repeat(6); for (let y = 70 * u, i = 0; y < H; y += 150 * u, i++) g.fillText(t, -(i % 4) * 170 * u, y); return; }
   if (B.bg === 'plain' || B.bg === 'glow') { const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, a); q.addColorStop(B.bg === 'glow' ? 0.5 : 1, b); if (c) q.addColorStop(1, c); g.fillStyle = q; g.fillRect(0, 0, W, H); }
@@ -5157,7 +5208,7 @@ function bookBack(g, B, W, H, seed) {
 function bookCard(g, B, img, x, y, w, h, seed, zoom = 1) {
   const r = mulberry32(seed * 977 + 3), m = Math.min(w, h), iw = img.videoWidth || img.width, ih = img.videoHeight || img.height;
   const rot = B.frame === 'none' ? 0 : (r() - 0.5) * (B.frame === 'film' ? 0.06 : 0.13), side = m * (B.frame === 'none' ? 0 : B.frame === 'film' ? 0.035 : 0.045);
-  const top = B.frame === 'film' ? m * 0.11 : side, bot = B.frame === 'polaroid' || B.frame === 'pin' ? m * 0.15 : top;
+  const top = B.frame === 'film' ? m * 0.11 : B.frame === 'win' ? m * 0.13 : side, bot = B.frame === 'polaroid' || B.frame === 'pin' ? m * 0.15 : top;
   if (B.frame === 'mat' || B.frame === 'bare') { // collages: the photo fills its place
     const b = B.frame === 'mat' ? Math.max(8, m * 0.028) : 0; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(B.frame === 'mat' ? (r() - 0.5) * 0.06 : 0);
     g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = m * 0.06; g.shadowOffsetY = m * 0.02; g.fillStyle = '#f6efe0'; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = 'transparent';
@@ -5167,17 +5218,22 @@ function bookCard(g, B, img, x, y, w, h, seed, zoom = 1) {
   const fit = clamp((w * 0.95 - side * 2) / (h * 0.95 - top - bot), 0.55, 1.8), shape = clamp(iw / ih, fit * 0.82, fit * 1.22); let pw = w * 0.95 - side * 2, ph = pw / shape; if (ph > h * 0.95 - top - bot) { ph = h * 0.95 - top - bot; pw = ph * shape; }
   const W = pw + side * 2, H = ph + top + bot, x0 = -W / 2, y0 = -H / 2;
   g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot);
-  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = m * 0.05; g.shadowOffsetY = m * 0.02; g.fillStyle = B.frame === 'film' ? '#050505' : '#fdfbf6';
-  if (B.frame === 'torn') { tornPath(g, x0 - side, y0 - side, W + side * 2, H + side * 2, seed * 53 + 7); g.fill(); } else if (B.frame === 'round' || B.frame === 'none') { rrect(g, x0, y0, W, H, m * (B.frame === 'round' ? 0.09 : 0.015)); g.fill(); } else g.fillRect(x0, y0, W, H);
+  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = m * 0.05; g.shadowOffsetY = m * 0.02; g.fillStyle = B.frame === 'film' ? '#050505' : B.frame === 'comic' ? '#111' : B.frame === 'win' ? '#c3c7cb' : '#fdfbf6';
+  if (B.frame === 'arch') { archPath(g, x0, y0, W, H); g.fill(); } else if (B.frame === 'torn') { tornPath(g, x0 - side, y0 - side, W + side * 2, H + side * 2, seed * 53 + 7); g.fill(); } else if (B.frame === 'round' || B.frame === 'none') { rrect(g, x0, y0, W, H, m * (B.frame === 'round' ? 0.09 : 0.015)); g.fill(); } else g.fillRect(x0, y0, W, H);
   g.shadowColor = 'transparent';
   if (B.frame === 'stamp') { g.fillStyle = B.c[0]; const d = m * 0.022; for (let px = x0; px <= -x0 + 1; px += d * 2.6) for (const py of [y0, -y0]) { g.beginPath(); g.arc(px, py, d, 0, TAU); g.fill(); } for (let py = y0; py <= -y0 + 1; py += d * 2.6) for (const px of [x0, -x0]) { g.beginPath(); g.arc(px, py, d, 0, TAU); g.fill(); } }
   if (B.frame === 'film') { g.fillStyle = '#e8e2d0'; for (let px = x0 + m * 0.03; px < -x0 - m * 0.04; px += m * 0.085) for (const py of [y0 + m * 0.03, -y0 - m * 0.08]) { rrect(g, px, py, m * 0.04, m * 0.05, m * 0.008); g.fill(); } }
-  g.save(); if (B.frame === 'round') rrect(g, x0 + side, y0 + top, pw, ph, m * 0.06); else { g.beginPath(); g.rect(x0 + side, y0 + top, pw, ph); } g.clip();
-  g.translate(x0 + side + pw / 2, y0 + top + ph / 2); g.scale(zoom, zoom); drawCover(g, img, iw, ih, -pw / 2, -ph / 2, pw, ph); g.restore();
+  g.save(); if (B.frame === 'arch') { archPath(g, x0 + side, y0 + top, pw, ph); } else if (B.frame === 'round') rrect(g, x0 + side, y0 + top, pw, ph, m * 0.06); else { g.beginPath(); g.rect(x0 + side, y0 + top, pw, ph); } g.clip();
+  g.translate(x0 + side + pw / 2, y0 + top + ph / 2); g.scale(zoom, zoom); if (B.tone) g.filter = B.tone; drawCover(g, img, iw, ih, -pw / 2, -ph / 2, pw, ph); g.restore();
+  if (B.frame === 'arch') { g.strokeStyle = '#e6b450'; g.lineWidth = m * 0.014; archPath(g, x0, y0, W, H); g.stroke(); }
+  if (B.frame === 'comic') { g.strokeStyle = '#fff'; g.lineWidth = m * 0.012; g.strokeRect(x0 + side * 0.5, y0 + side * 0.5, W - side, H - side); }
+  if (B.frame === 'win') { g.fillStyle = '#10247a'; g.fillRect(x0 + side, y0 + side, pw, top - side * 1.6); g.fillStyle = '#fff'; g.font = `700 ${m * 0.055}px ${TYPE}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('memory.jpg', x0 + side * 1.6, y0 + side + (top - side * 1.6) / 2, pw * 0.6); g.textAlign = 'right'; g.fillText('_ □ ×', -x0 - side * 1.5, y0 + side + (top - side * 1.6) / 2, pw * 0.35); }
+  if (B.frame === 'corners') for (const [cx, cy, sx, sy] of [[x0, y0, 1, 1], [-x0, y0, -1, 1], [x0, -y0, 1, -1], [-x0, -y0, -1, -1]]) { g.fillStyle = '#c9a66b'; g.beginPath(); g.moveTo(cx - sx * side * 0.3, cy - sy * side * 0.3); g.lineTo(cx + sx * m * 0.16, cy - sy * side * 0.3); g.lineTo(cx - sx * side * 0.3, cy + sy * m * 0.16); g.closePath(); g.fill(); }
   if (B.frame === 'tape') for (const s of [-1, 1]) { g.save(); g.translate(s * W * 0.4, y0); g.rotate(-s * 0.6); g.globalAlpha = 0.82; g.fillStyle = FUNK[(seed + s + 7) % FUNK.length][0]; g.fillRect(-m * 0.11, -m * 0.03, m * 0.22, m * 0.06); g.restore(); }
   if (B.frame === 'pin') { g.fillStyle = FUNK[seed % FUNK.length][0]; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = m * 0.02; g.shadowOffsetY = m * 0.012; g.beginPath(); g.arc(0, y0 + m * 0.03, m * 0.032, 0, TAU); g.fill(); }
   g.restore();
 }
+function archPath(g, x, y, w, h) { const r = w / 2, up = Math.min(r, h * 0.45); g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + up); g.ellipse(x + r, y + up, r, up, 0, Math.PI, TAU); g.lineTo(x + w, y + h); g.closePath(); }
 function bookWords(g, B, text, x, y, size, max) {
   g.save(); g.font = `700 ${size}px ${B.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   if (B.name !== 'Magazine') { g.strokeStyle = B.ink[1] === 'f' ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.85)'; g.lineWidth = size * 0.18; g.strokeText(text, x, y, max); }
@@ -5255,7 +5311,10 @@ function bookPage(cvs, page, i, live) { // live: videos that are playing, by the
   const hits = page.hits = [], pic = n => (live && live.get(n)) || book[n].img, flip = (i + bookSeed) % 2;
   const put = (n, x, y, w, h) => { bookCard(g, B, pic(n), x, y, w, h, bookSeed * 31 + n); hits.push([n, x, y, w, h]); };
   const words = () => { for (const [n, x, y, w, h] of hits) if (book[n].cap) bookCaption(g, book[n].cap, x + w / 2, y + h - Math.min(70, h * 0.16), w * 0.92, Math.min(84, Math.max(46, w * 0.13))); };
-  if (B.name === 'Folk night') {
+  if (B.pack) {
+    page.list.forEach((n, k) => { const [x, y, w, h] = PACK[page.list.length - 1][k]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
+    g.save(); B.front(g, PW, PH, bookSeed + i); g.restore(); bookStickers(g, B, PW, PH, bookSeed + i); words(); if (page.title) bookTag(g, B, bookTitle(), PW / 2, PH * 0.94, 100, -0.04);
+  } else if (B.name === 'Folk night') {
     folkArt(g, PW, PH, bookSeed + i);
     page.list.forEach((n, k) => { const [x, y, w, h] = FOLK[Math.min(5, page.list.length - 1)][k % 6]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
     folkFront(g, PW, PH, bookSeed + i); words();
@@ -5271,11 +5330,11 @@ function bookPage(cvs, page, i, live) { // live: videos that are playing, by the
     else { bookBleed(g, page, i, pic, hits); words(); }
   } else if (page.cover) {
     if (B.name === 'Newspaper') { put(0, 40, 340, PW - 80, PH - 370); bookMast(g); bookTag(g, B, bookTitle().toUpperCase(), PW / 2, 290, 96, -0.02); }
-    else { put(0, 70, 280, PW - 140, PH - 330); bookExtra(g, B, bookSeed); bookTag(g, B, bookTitle(), PW / 2, 170, 140, -0.04); }
+    else { put(0, 70, 280, PW - 140, PH - 330); bookExtra(g, B, bookSeed); if (B.front) { g.save(); B.front(g, PW, PH, bookSeed); g.restore(); } bookTag(g, B, bookTitle(), PW / 2, 170, 140, -0.04); }
     words(); bookStickers(g, B, PW, PH, bookSeed + i);
   } else {
     page.list.forEach((n, k) => { const [x, y, w, h] = CELLS[page.list.length - 1][k]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
-    bookExtra(g, B, bookSeed + i); words(); bookStickers(g, B, PW, PH, bookSeed + i);
+    bookExtra(g, B, bookSeed + i); if (B.front) { g.save(); B.front(g, PW, PH, bookSeed + i); g.restore(); } words(); bookStickers(g, B, PW, PH, bookSeed + i);
   }
   return cvs;
 }
@@ -5423,11 +5482,19 @@ function recapReel() {
   return [card(bookTitle(), 'a little recap'), ...items, card('that was it', 'see you next year')];
 }
 
-$('dbook').addEventListener('click', () => { show('book'); bookShow(); Promise.all([needHand(), document.fonts?.load('700 40px "Archivo Narrow"')]).then(() => { if (vw === 'book' && !bookBusy) bookShow(); }).catch(() => {}); });
+$('dbook').addEventListener('click', () => { show('book'); bookShow(); Promise.all([needHand(), document.fonts?.load('700 40px "Archivo Narrow"')]).then(() => { if (vw === 'book' && !bookBusy) { bookShow(); designPreviews(); } }).catch(() => {}); });
 $('bmode').addEventListener('click', e => { const m = e.target.dataset.m; if (!m || bookBusy || m === bookMode) return; bookMode = m; bookShow(); });
 $('bsize').addEventListener('click', e => { const h = +e.target.dataset.h; if (h && !bookBusy) { PH = h; bookShow(); } });
 $('bwok').addEventListener('click', bookWrote); $('bword').addEventListener('keydown', e => { if (e.key === 'Enter') bookWrote(); });
-BOOKS.forEach((B, i) => { const b = mk('button', '', B.name); b.setAttribute('aria-pressed', i === 0); b.addEventListener('click', () => { if (bookBusy) return; bookStyle = i; for (const x of $('bstyles').children) x.setAttribute('aria-pressed', x === b); bookShow(); }); $('bstyles').append(b); });
+function designPreviews() { // a tiny page on every button, with a plain picture in it
+  const pic = mk('canvas'); pic.width = 300; pic.height = 375; const p = pic.getContext('2d'); skyWash(p, 300, 375, ['#ffb88c', '#de6262']); dot(p, 205, 110, 45, '#fff2b3'); p.fillStyle = '#5b2a50'; p.beginPath(); p.moveTo(0, 300); p.lineTo(100, 190); p.lineTo(180, 270); p.lineTo(240, 225); p.lineTo(300, 290); p.lineTo(300, 375); p.lineTo(0, 375); p.fill();
+  const keep = [bookStyle, PH]; PH = 1350;
+  [...$('bstyles').children].forEach((btn, i) => { const B = BOOKS[i], c = btn.firstChild, g = c.getContext('2d'); bookStyle = i; g.setTransform(c.width / PW, 0, 0, c.height / PH, 0, 0); bookBack(g, B, PW, PH, 3);
+    if (B.name === 'Folk night') folkArt(g, PW, PH, 2);
+    bookCard(g, B, pic, 210, 290, 660, 780, 7); if (B.front) { g.save(); B.front(g, PW, PH, 2); g.restore(); } if (B.name === 'Folk night') folkFront(g, PW, PH, 2); if (B.name === 'Newspaper') bookMast(g); bookExtra(g, B, 2); bookStickers(g, B, PW, PH, 2); });
+  [bookStyle, PH] = keep;
+}
+BOOKS.forEach((B, i) => { const b = mk('button'), c = mk('canvas'); c.width = 144; c.height = 180; b.append(c, mk('span', '', B.name)); b.setAttribute('aria-pressed', i === 0); b.addEventListener('click', () => { if (bookBusy) return; bookStyle = i; for (const x of $('bstyles').children) x.setAttribute('aria-pressed', x === b); bookShow(); }); $('bstyles').append(b); });
 $('badd').addEventListener('click', () => $('fbook').click());
 $('fbook').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) bookAdd(fs); });
 $('bsong').addEventListener('click', () => $('fbsong').click());
