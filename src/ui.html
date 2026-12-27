@@ -6,8 +6,8 @@
 <title>mojimoji</title>
 <meta name="claude:search" content="A phone-friendly reel maker for people who do not edit. Trends: pick a trend such as pink word flash, scrapbook or before and after, then add a clip, photos, a song and words. Scrapbook pages for Instagram, a year recap video, and birthday and farewell reels.">
 <meta name="description" content="Make a reel without editing. Trends turns your clips, photos and songs into a trend. Scrapbook makes pages for Instagram and a recap of your year. Everything runs on your device.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe4">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141210">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdf6e3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131313">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@500;600;700&family=Bangers&family=Permanent+Marker&family=Playfair+Display:ital,wght@1,600&family=Poppins:wght@700;800&family=Roboto:wght@400;500&family=Special+Elite&family=Tilt+Neon&family=VT323&display=swap" rel="stylesheet">
@@ -70,8 +70,8 @@
   <div class="pills" id="fday" role="group" aria-label="The day"><button data-f="birthday">Birthday</button><button data-f="farewell">Farewell</button></div>
   <input type="text" id="fname" class="inp" maxlength="20" placeholder="Their name" aria-label="Their name" autocomplete="off">
   <p class="kicker">How should it look?</p>
-  <div class="looks three" id="flook" role="group" aria-label="How it looks"><button data-f="scrap"><canvas width="180" height="225"></canvas><b>Scrapbook</b></button><button data-f="months"><canvas width="180" height="225"></canvas><b>Month by month</b></button><button data-f="wrapped"><canvas width="180" height="225"></canvas><b>Recap cards</b></button></div>
-  <p class="hint">The words are written for you. You can change them after.</p>
+  <div class="looks three" id="flook" role="group" aria-label="How it looks"><button data-f="poster"><canvas width="270" height="480"></canvas><b>Poster</b></button><button data-f="letter"><canvas width="270" height="480"></canvas><b>Letter</b></button><button data-f="chat"><canvas width="270" height="480"></canvas><b>Chat</b></button></div>
+  <details class="box"><summary>Change the words</summary><div><textarea id="fwords" rows="9" aria-label="The words"></textarea><p class="hint">One line is one screen. ~ turns into their name.</p></div></details>
   <div class="dock"><button class="go" id="fgo">Add their photos</button></div>
   </div>
 
@@ -398,4 +398,4 @@
 
 <div id="toast" role="status" hidden><span></span><button hidden></button></div>
 <dialog id="ask"><p id="asktext"></p><div class="row"><button id="askno">Cancel</button><button id="askyes" class="go"></button></div></dialog>
-<div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="flown" accept="image/*,video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>
+<div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="flown" accept="image/*,video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*,video/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>

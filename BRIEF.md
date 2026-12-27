@@ -5,7 +5,7 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 ## Rules
 - The first screen must stay simple. One question and a few big buttons. Test every screen at 360 px wide.
 - One job on each screen: pick a style (every choice shows what it looks like), add your things, save.
-- Look: warm paper, ink, one tomato accent. Instrument Serif for headings, DM Sans for the rest (both in public/fonts, OFL). Colours are the variables at the top of `style.css`. No new colours on screen.
+- Look: brutalist. Black borders, hard offset shadows, flat blocks of colour, big uppercase headings. Archivo Black for headings, Space Grotesk for the rest (both in public/fonts, OFL). Colours are the variables at the top of `style.css`.
 - No meme features on screen. Removed on 2026-12-27; do not bring them back unless asked.
 - Simple words on screen. Buttons at least 44 px tall, text at least 13 px, light and dark.
 - No AI credit lines, "generated with" lines or co-authors in commits, files or history.
@@ -30,13 +30,13 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 | `speed.js` | The speed curve for slow motion |
 | `meme.js` | Finds a meme for a word, own memes, the meme picker |
 | `ideas.js` | "What happened today?": the hand-written ideas, their topic words, asking Claude |
-| `friends.js` | "For a friend": the three days and their ready Hinglish words |
 | `files.js` | joining several videos, and saving the sound out of a video |
 | `looks.js` | Brat words on the video, scrapbook dressing, the flash edit |
 | `pick.js` | adding several photos and videos, plain steps, the speed curve, matching words to a song |
 | `art.js` | our own drawings for the collage designs; font in public/fonts (Parisienne, OFL) |
 | `themes.js` | twelve more scrapbook designs |
 | `recap.js` | the year recap templates |
+| `cards.js` | For a friend: the words, and three looks of its own (poster, letter, chat). Also the brutalist recap |
 | `tools/paint-demo.js` | paints the 12 sample pictures in `public/demo` used by every preview |
 | `book.js` | scrapbook pages for Instagram (12 designs, up to 80 photos) and the year recap video |
 | `film.js` | "Film it now": shots per trend, countdown, recording, the camera-app way and joining |
@@ -61,7 +61,7 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 - On an own website there is no `window.claude`, and a paid AI needs a small server so the key stays secret. Start there with a free list of about 60 ideas written by hand, picked by words like exam, hostel, food, friends, late, rain, money.
 
 ## Step 4: reels for friends
-- Pick birthday, farewell or fest, type a name, add photos. Fill an existing trend (scrap, months, wrapped) with ready funny words in Hinglish. No AI.
+- Pick birthday or farewell, type a name, pick a look, add photos. The looks are its own (poster, letter, chat), not the trends. The words are ready and can be changed (one line is one screen, `~` is the name). No AI.
 
 ## Step 5: film inside the trend
 - First a 10 line test page: does `getUserMedia` give a camera, in Chrome, on a phone, and inside Claude? If not, use `<input type="file" accept="video/*" capture>`.

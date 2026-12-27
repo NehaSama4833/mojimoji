@@ -252,7 +252,7 @@ const TRENDS = {
   none: { label: 'None', how: '', pair: '' },
   dream: { label: 'Flash edit', how: 'Zooms, double pictures and warm flashes on every beat. No words.', pair: 'The song you are lip syncing to' },
   reveal: { label: 'Zoom-out reveal', how: 'Starts close up, then pulls back to show everything. It zooms out when your second caption starts.', pair: 'Good with a voiceover, or a song with a pause before the beat.' },
-  scrap: { label: 'Scrapbook', how: 'Your clips sit on scrapbook pages that flip. Uses your photos if you add some.', pair: 'Good with “Superfriend” by SOFY.' },
+  scrap: { label: 'Page flip', how: 'Your clips sit on scrapbook pages that flip. Uses your photos if you add some.', pair: 'Good with “Superfriend” by SOFY.' },
   nest: { label: 'Photo in a photo', how: 'Zooms through pictures that sit inside each other. Uses your photos, or 8 moments from your video.', pair: 'Good with “vintage vuitton” by earfzilla.' },
   months: { label: 'Month by month', how: 'Your year in 12 parts, each with its month. Add your photos in order, starting with January.', pair: 'Good with “Coming Up Roses” by Harry Styles.' },
   switch: { label: 'Before → after', how: 'One hard cut from your “before” to your “after”. With photos, the first is before and the second is after.', pair: 'Good with any song that has a clear drop.' },

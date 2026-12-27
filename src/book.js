@@ -29,8 +29,8 @@ const CELLS = [
   [[.04, .04, .48, .33], [.52, .06, .44, .31], [.12, .37, .76, .29], [.04, .67, .46, .29], [.5, .68, .46, .28]],
   [[.04, .04, .45, .3], [.51, .05, .45, .3], [.05, .355, .45, .3], [.5, .365, .45, .3], [.04, .67, .45, .29], [.51, .68, .45, .28]]
 ];
-BOOKS.push(...MORE_BOOKS);
-let book = [], bookVids = 0, bookStyle = 0, bookSeed = 1, bookMode = 'pages', bookFiles = null, bookStop = false, bookBusy = false, recapSong = null;
+BOOKS.unshift(MORE_BOOKS.shift()); BOOKS.push(...MORE_BOOKS); // the brutalist page is listed first
+let book = [], bookVids = 0, bookStyle = 1, bookSeed = 1, bookMode = 'pages', bookFiles = null, bookStop = false, bookBusy = false, recapSong = null;
 
 function bookBack(g, B, W, H, seed) {
   if (B.bg === 'folk') { folkBack(g, W, H, seed); return; }
@@ -51,7 +51,7 @@ function bookBack(g, B, W, H, seed) {
 // one photo, in its frame, inside the box x y w h
 function bookCard(g, B, img, x, y, w, h, seed, zoom = 1) {
   const r = mulberry32(seed * 977 + 3), m = Math.min(w, h), iw = img.videoWidth || img.width, ih = img.videoHeight || img.height;
-  const rot = B.frame === 'none' ? 0 : (r() - 0.5) * (B.frame === 'film' ? 0.06 : 0.13), side = m * (B.frame === 'none' ? 0 : B.frame === 'film' ? 0.035 : 0.045);
+  const rot = B.frame === 'none' ? 0 : (r() - 0.5) * (B.frame === 'film' ? 0.06 : 0.13), side = m * (B.frame === 'none' ? 0 : B.frame === 'brut' ? 0.026 : B.frame === 'film' ? 0.035 : 0.045);
   const top = B.frame === 'film' ? m * 0.11 : B.frame === 'win' ? m * 0.13 : side, bot = B.frame === 'polaroid' || B.frame === 'pin' ? m * 0.15 : top;
   if (B.frame === 'mat' || B.frame === 'bare') { // collages: the photo fills its place
     const b = B.frame === 'mat' ? Math.max(8, m * 0.028) : 0; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(B.frame === 'mat' ? (r() - 0.5) * 0.06 : 0);
@@ -63,7 +63,7 @@ function bookCard(g, B, img, x, y, w, h, seed, zoom = 1) {
   const W = pw + side * 2, H = ph + top + bot, x0 = -W / 2, y0 = -H / 2;
   g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot);
   g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = m * 0.05; g.shadowOffsetY = m * 0.02; g.fillStyle = B.frame === 'film' ? '#050505' : B.frame === 'comic' ? '#111' : B.frame === 'win' ? '#c3c7cb' : '#fdfbf6';
-  if (B.frame === 'arch') { archPath(g, x0, y0, W, H); g.fill(); } else if (B.frame === 'torn') { tornPath(g, x0 - side, y0 - side, W + side * 2, H + side * 2, seed * 53 + 7); g.fill(); } else if (B.frame === 'round' || B.frame === 'none') { rrect(g, x0, y0, W, H, m * (B.frame === 'round' ? 0.09 : 0.015)); g.fill(); } else g.fillRect(x0, y0, W, H);
+  if (B.frame === 'brut') { g.shadowColor = 'transparent'; g.fillStyle = '#111'; g.fillRect(x0 + m * 0.045, y0 + m * 0.045, W, H); g.fillRect(x0, y0, W, H); } else if (B.frame === 'arch') { archPath(g, x0, y0, W, H); g.fill(); } else if (B.frame === 'torn') { tornPath(g, x0 - side, y0 - side, W + side * 2, H + side * 2, seed * 53 + 7); g.fill(); } else if (B.frame === 'round' || B.frame === 'none') { rrect(g, x0, y0, W, H, m * (B.frame === 'round' ? 0.09 : 0.015)); g.fill(); } else g.fillRect(x0, y0, W, H);
   g.shadowColor = 'transparent';
   if (B.frame === 'stamp') { g.fillStyle = B.c[0]; const d = m * 0.022; for (let px = x0; px <= -x0 + 1; px += d * 2.6) for (const py of [y0, -y0]) { g.beginPath(); g.arc(px, py, d, 0, TAU); g.fill(); } for (let py = y0; py <= -y0 + 1; py += d * 2.6) for (const px of [x0, -x0]) { g.beginPath(); g.arc(px, py, d, 0, TAU); g.fill(); } }
   if (B.frame === 'film') { g.fillStyle = '#e8e2d0'; for (let px = x0 + m * 0.03; px < -x0 - m * 0.04; px += m * 0.085) for (const py of [y0 + m * 0.03, -y0 - m * 0.08]) { rrect(g, px, py, m * 0.04, m * 0.05, m * 0.008); g.fill(); } }
@@ -217,11 +217,12 @@ async function bookAdd(files) {
 function bookClear() { for (const x of book) if (x.url) URL.revokeObjectURL(x.url); book = []; bookFiles = null; bookShow(); }
 
 // ---- the screen: first pick a style, then add your photos ----
-let bookStep = 'pick';
+let bookStep = 'pick', otherPile = [], friendPile = false; // your photos and your friend's are never mixed
+function usePile(friend) { if (friend === friendPile) return; [book, otherPile] = [otherPile, book]; friendPile = friend; }
 function bookShow() {
-  const n = book.length, pages = bookMode === 'pages', make = bookStep === 'make', R = recapNow(), grid = $('bgrid'); bookFiles = null; mine = null;
-  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages;
-  $('bname').textContent = make ? pages ? BOOKS[bookStyle].name : R.name : pages ? 'Scrapbook' : 'Year recap';
+  const n = book.length, pages = bookMode === 'pages', friend = bookMode === 'friend', make = bookStep === 'make', R = friend ? { min: 1 } : recapNow(), grid = $('bgrid'); bookFiles = null; mine = null;
+  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages; $('btitle').hidden = pages || friend;
+  $('bname').textContent = friend ? `For ${friendName()}` : make ? pages ? BOOKS[bookStyle].name : R.name : pages ? 'Scrapbook' : 'Year recap';
   $('bask').textContent = pages ? 'Pick a design for your pages.' : 'Pick a style. Your photos play oldest first.';
   [...$('btpl').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.id === recapId));
   [...$('bstyles').children].forEach((x, i) => x.setAttribute('aria-pressed', i === bookStyle));
@@ -229,7 +230,7 @@ function bookShow() {
   if (!make) return;
   const hero = $('bprev'), tall = pages ? 450 : 640; if (hero.height !== tall) hero.height = tall;
   $('bhero').hidden = pages && n > 0; if (pages && !n && demoDone) drawDesign(hero, bookStyle);
-  const chips = pages ? ['Up to 100 photos', 'Videos move', 'Tap a photo to write on it'] : [`${R.min} or more photos`, `Best with ${R.best}`, `Song idea: ${R.song}`];
+  const chips = pages ? ['Up to 100 photos', 'Videos move', 'Tap a photo to write on it'] : friend ? [FRIEND_LOOKS.find(l => l.id === friendLook).name, `Song idea: ${FRIEND_SONG[friendDay]}`] : [`${R.min} or more photos`, `Best with ${R.best}`, `Song idea: ${R.song}`];
   $('binfo').textContent = ''; for (const c of chips) $('binfo').append(mk('span', '', c));
   $('badd').textContent = n ? 'Add more' : 'Add photos and videos'; $('badd').className = !n ? 'go' : pages ? 'wide' : '';
   $('bsong').hidden = pages || !n; $('bsong').textContent = recapSong ? `♪ ${recapSong.name.replace(/\.\w+$/, '').slice(0, 18)}` : 'Add a song';
@@ -293,7 +294,7 @@ async function bookFilm(items, o = {}) { // items: { len, draw(g, t, videos), cl
   const was = bookBusy, hero = $('bhero').hidden; bookBusy = true; bookStop = false; c.hidden = false; $('bstop').hidden = false; $('bsave').hidden = true; $('bhero').hidden = true; $('bout').hidden = true; $('bout').pause(); c.width = o.w || 720; c.height = o.h || 1280;
   const g = c.getContext('2d'); ensureAC(); await ac.resume(); const out = ac.createMediaStreamDestination(); let song = null;
   const hush = ac.createConstantSource(); hush.offset.value = 0; hush.connect(out); hush.start(); // without any sound going in, some browsers cut the video short
-  if (recapSong && bookMode === 'recap') try { song = ac.createBufferSource(); song.buffer = await ac.decodeAudioData(await recapSong.arrayBuffer()); song.loop = true; song.connect(out); song.connect(ac.destination); } catch (e) { song = null; status('That song can\'t be read here. Making it without.'); }
+  if (recapSong && bookMode !== 'pages') try { song = ac.createBufferSource(); song.buffer = await ac.decodeAudioData(await recapSong.arrayBuffer()); song.loop = true; song.connect(out); song.connect(ac.destination); } catch (e) { song = null; status('That song can\'t be read here. Making it without.'); }
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   const vs = c.captureStream(30), rec = new MediaRecorder(new MediaStream([...vs.getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: mime, videoBitsPerSecond: 8e6 });
   const parts = []; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const done = new Promise(r => { rec.onstop = r; });
@@ -355,11 +356,12 @@ $('bmake').addEventListener('click', async () => { if (bookBusy || !book.length)
 async function makeRecap() {
   BEAT = 0; bookBusy = true;
   if (recapSong) try { ensureAC(); await ac.resume(); BEAT = findBeat(await ac.decodeAudioData(await recapSong.arrayBuffer())); } catch (e) {}
-  await needHand(); bookBusy = false;
-  const R = recapNow(), list = [...book].sort((a, b) => a.at - b.at);
-  await bookVideo(R.build ? R.build(list, bookTitle()) : recapReel(), `mojimoji-${R.id}`);
+  await needCardFonts(); bookBusy = false;
+  const list = [...book].sort((a, b) => a.at - b.at);
+  if (bookMode === 'friend') return bookVideo(friendItems(list), `mojimoji-${friendDay}`);
+  const R = recapNow(); await bookVideo(R.build ? R.build(list, bookTitle()) : recapReel(), `mojimoji-${R.id}`);
 }
 $('breel').addEventListener('click', () => { if (!bookBusy && book.length) bookVideo(pagesReel(), 'mojimoji-scrapbook'); });
 $('bstop').addEventListener('click', () => { bookStop = true; });
 $('bsave').addEventListener('click', bookHand);
-$('bback').addEventListener('click', () => { if (bookBusy) { bookStop = true; return; } $('bout').pause(); if (bookStep === 'make') { bookStep = 'pick'; bookShow(); toTop(); } else show('start'); });
+$('bback').addEventListener('click', () => { if (bookBusy) { bookStop = true; return; } $('bout').pause(); if (bookMode === 'friend') show('friend'); else if (bookStep === 'make') { bookStep = 'pick'; bookShow(); toTop(); } else show('start'); });

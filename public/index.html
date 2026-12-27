@@ -6,48 +6,47 @@
 <title>mojimoji</title>
 <meta name="claude:search" content="A phone-friendly reel maker for people who do not edit. Trends: pick a trend such as pink word flash, scrapbook or before and after, then add a clip, photos, a song and words. Scrapbook pages for Instagram, a year recap video, and birthday and farewell reels.">
 <meta name="description" content="Make a reel without editing. Trends turns your clips, photos and songs into a trend. Scrapbook makes pages for Instagram and a recap of your year. Everything runs on your device.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe4">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141210">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdf6e3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131313">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@500;600;700&family=Bangers&family=Permanent+Marker&family=Playfair+Display:ital,wght@1,600&family=Poppins:wght@700;800&family=Roboto:wght@400;500&family=Special+Elite&family=Tilt+Neon&family=VT323&display=swap" rel="stylesheet">
 <style>
-/* mojimoji: warm paper, ink, one tomato accent. One job on each screen */
-@font-face{font-family:"Instrument Serif";src:url(fonts/serif.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Instrument Serif";font-style:italic;src:url(fonts/serif-italic.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"DM Sans";font-weight:400;src:url(fonts/sans-400.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"DM Sans";font-weight:500;src:url(fonts/sans-500.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"DM Sans";font-weight:700;src:url(fonts/sans-700.woff2) format("woff2");font-display:swap}
+/* mojimoji: brutalist. Black borders, hard shadows, flat colour, big type. One job on each screen */
+@font-face{font-family:"Archivo Black";src:url(fonts/head.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Space Grotesk";font-weight:400;src:url(fonts/sans-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Space Grotesk";font-weight:500;src:url(fonts/sans-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/sans-700.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light dark;
---paper:light-dark(#f4efe4,#141210);--card:light-dark(#fffcf6,#1f1c18);--soft:light-dark(#eae3d4,#2b2721);
---ink:light-dark(#201b15,#f3ede1);--mute:light-dark(#696052,#aea593);--line:light-dark(#ddd3c0,#3a342b);
---accent:light-dark(#bd3a1e,#ff7d5c);--on-accent:light-dark(#fff8f0,#230e07);--tint:light-dark(#f8e3da,#3a2219);
---serif:"Instrument Serif","Iowan Old Style",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
---shadow:0 1px 2px rgba(48,34,16,.07),0 8px 24px -12px rgba(48,34,16,.22)}
+--paper:light-dark(#fdf6e3,#131313);--card:light-dark(#fff,#212121);--soft:light-dark(#efe7cf,#2e2e2e);
+--ink:light-dark(#111,#f7f2e6);--mute:light-dark(#4a473f,#bbb5a6);--line:var(--ink);
+--accent:#ff5b2e;--on-accent:#111;--yellow:#ffd23f;--pink:#ff90c2;--blue:#7fc8ff;--green:#b9f36b;
+--tint:light-dark(#ffe58a,#4a3a00);--drop:light-dark(#111,#ff5b2e);
+--head:"Archivo Black","Arial Black",sans-serif;--sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+--edge:2.5px solid var(--line);--shadow:4px 4px 0 var(--drop)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ol,ul{margin:0;padding:0}
-h1,h2{font-family:var(--serif);font-weight:400;line-height:1.02;letter-spacing:-.005em;text-wrap:balance}
-h1{font-size:clamp(40px,11.5vw,58px)}h2{font-size:34px}h3{font-size:15px;font-weight:700}
+h1,h2{font-family:var(--head);font-weight:400;line-height:1.04;text-transform:uppercase;text-wrap:balance}
+h1{font-size:clamp(32px,9.4vw,52px)}h2{font-size:26px}h3{font-size:15px;font-weight:700}
 button,select,input,textarea{font:inherit;color:inherit}
-button,select{min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 20px;cursor:pointer;font-weight:500}
+button,select{min-height:48px;border-radius:6px;border:var(--edge);background:var(--card);padding:0 18px;cursor:pointer;font-weight:700}
 button{touch-action:manipulation}
-button:active:not(:disabled){transform:scale(.975)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:active:not(:disabled){translate:2px 2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 button:disabled{opacity:.4;cursor:default}
-.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.go{background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow);text-transform:uppercase}.go:active:not(:disabled){box-shadow:1px 1px 0 var(--drop)}
 .big{min-height:56px;width:100%;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.2}
 .ic{width:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;flex:none}
 [hidden]{display:none!important}
 body:not(.ai) [data-ai]{display:none!important}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hint{color:var(--mute);font-size:14px}
-.inp,textarea{width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+.inp,textarea{width:100%;min-height:52px;border-radius:6px;border:var(--edge);background:var(--card);padding:0 14px}
 textarea{min-height:120px;padding:14px 16px;resize:vertical;line-height:1.5}
 .inp::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
-select{border-radius:14px}
 input[type=range]{accent-color:var(--accent);width:100%;height:44px;margin:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -57,62 +56,65 @@ body[data-view=start] .start,body[data-view=ideas] .start,body[data-view=friend]
 body[data-view=start] .app,body[data-view=ideas] .app,body[data-view=friend] .app,body[data-view=book] .app,body[data-view=trends] .app{display:none}
 .start .in{max-width:560px;margin:0 auto;padding:0 20px 28px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start;min-height:100%}
 #shome,#sideas,#sfriend,#sbook,#bpick,#bdo{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;margin:0 -20px;padding:12px 20px 8px;background:linear-gradient(var(--paper) 78%,transparent)}
-.top h2{font-size:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0}
-.brand{display:flex;align-items:baseline;gap:8px;padding:18px 0 0}
-.logo,.brand b{font:italic 400 30px/1 var(--serif);white-space:nowrap}
-.brand span{font-size:13px;color:var(--mute)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;margin:0 -20px;padding:10px 20px;background:var(--paper);border-bottom:var(--edge)}
+.top h2{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 0 0}
+.brand b{font:400 19px/1 var(--head);text-transform:uppercase;white-space:nowrap;background:#111;color:var(--yellow);padding:8px 10px;rotate:-2deg;box-shadow:3px 3px 0 var(--accent)}
+.brand span{font-size:13px;font-weight:700}
 .sub{color:var(--mute);font-size:15px;margin-top:-8px}
 .fine{color:var(--mute);font-size:13px;text-align:center;padding:4px 0}
-.kicker{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.kicker{font:400 13px/1.4 var(--head);text-transform:uppercase}
 
-/* home: four things you can make */
-.makes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
-.make{display:grid;gap:2px;padding:0;background:none;border:0;border-radius:18px;text-align:left;align-content:start;height:auto;line-height:1.25}
-.make canvas{display:block;width:100%;height:auto;aspect-ratio:8/9;object-fit:cover;border-radius:18px;background:var(--soft);box-shadow:var(--shadow);margin-bottom:8px}
-.make b{font:400 26px/1.05 var(--serif)}.make span{color:var(--mute);font-size:13px;font-weight:400}
-.links{display:grid;gap:0;border-top:1px solid var(--line)}
-.links>button:not(.go){display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 2px;min-height:60px;text-align:left}
-.links>button:not(.go)::after{content:"→";color:var(--accent);font-size:20px}
-.links .go{margin-top:12px}
+/* home: four things you can make, each on its own block of colour */
+.makes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+.make{display:grid;gap:2px;padding:0 0 10px;text-align:left;align-content:start;height:auto;line-height:1.25;background:var(--yellow);color:#111;box-shadow:var(--shadow);overflow:hidden}
+#drecap{background:var(--pink)}#dbook{background:var(--blue)}#dfriend{background:var(--green)}
+.make canvas{display:block;width:100%;height:auto;aspect-ratio:8/9;object-fit:cover;border-bottom:var(--edge);border-color:#111;margin-bottom:6px;background:var(--soft)}
+.make b{font:400 17px/1.15 var(--head);text-transform:uppercase;padding:0 9px}.make span{font-size:13px;font-weight:500;padding:0 9px}
+.links{display:grid;gap:12px}
+.links>button:not(.go){display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;min-height:56px;text-align:left;box-shadow:var(--shadow)}
+.links>button:not(.go)::after{content:"→";font:400 22px/1 var(--head)}
 
 /* ideas */
 #today{font-size:18px;min-height:56px}
 #ideas{display:grid;gap:12px;overflow-wrap:anywhere}#ideas:empty{display:none}#ideas:empty+#imore,#iline:empty{display:none}
-.idea{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;line-height:1.4;box-shadow:var(--shadow)}
-.idea h2{font-size:28px}.idea small{font-size:13px;font-weight:700;color:var(--mute)}.idea ol{padding-left:22px}.idea .big{margin-top:6px}
+.idea{display:flex;flex-direction:column;gap:8px;background:var(--card);border:var(--edge);border-radius:8px;padding:18px;line-height:1.4;box-shadow:var(--shadow)}
+.idea h2{font-size:21px}.idea small{font-size:13px;font-weight:700;color:var(--mute)}.idea ol{padding-left:22px}.idea .big{margin-top:6px}
 
 /* choosing between a few things */
-.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:var(--soft)}
-.pills button{background:none;border:0;min-height:44px;line-height:1.15;padding:4px 8px}
-.pills button[aria-pressed=true]{background:var(--card);box-shadow:var(--shadow);font-weight:700}
+.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:var(--edge);border-radius:6px;overflow:hidden;background:var(--card)}
+.pills button{background:none;border:0;border-radius:0;min-height:48px;line-height:1.15;padding:4px 8px}
+.pills button+button{border-left:var(--edge)}
+.pills button[aria-pressed=true]{background:var(--yellow);color:#111;text-transform:uppercase}
 
 /* looks to pick from: a picture that shows what you get, and its name */
-.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
-.looks.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
-.looks button{display:grid;gap:2px;align-content:start;padding:0;background:none;border:0;border-radius:18px;height:auto;text-align:left;line-height:1.25}
-.looks canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:18px;background:var(--soft);box-shadow:var(--shadow);margin-bottom:6px}
-.looks b{font-size:15px;font-weight:500}.looks small{font-size:13px;color:var(--mute);font-weight:400}
-.looks.three canvas{border-radius:14px}.looks.three button{text-align:center;justify-items:center}.looks.three b{font-size:13px}
-#btpl canvas{aspect-ratio:9/16}
-.looks button[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--accent)}
+.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+.looks.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.looks button{display:grid;gap:2px;align-content:start;padding:0;background:none;border:0;height:auto;text-align:left;line-height:1.25}
+.looks canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;border:var(--edge);border-radius:6px;background:var(--soft);box-shadow:var(--shadow);margin-bottom:8px}
+.looks b{font-size:15px}.looks small{font-size:13px;color:var(--mute);font-weight:500}
+.looks.three button{text-align:center;justify-items:center}
+#btpl canvas,#flook canvas{aspect-ratio:9/16}
+.looks button[aria-pressed=true] canvas{box-shadow:6px 6px 0 var(--accent),0 0 0 3px var(--accent);border-color:#111}
+.looks button[aria-pressed=true] b{background:var(--yellow);color:#111;padding:0 6px;justify-self:start}
+.looks.three button[aria-pressed=true] b{justify-self:center}
 
 /* making a recap or pages */
 #bhero{display:grid;justify-items:center}
-#bprev,#bcv,#bout{display:block;width:auto;height:auto;max-width:100%;max-height:38dvh;border-radius:20px;box-shadow:var(--shadow);background:var(--soft);justify-self:center}
+#bprev,#bcv,#bout{display:block;width:auto;height:auto;max-width:100%;max-height:38dvh;border:var(--edge);border-radius:6px;box-shadow:6px 6px 0 var(--drop);background:var(--soft);justify-self:center}
 #bcv,#bout{max-height:56dvh}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.chips span{background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;line-height:1.3}
+.chips span{background:var(--card);border:2px solid var(--line);border-radius:4px;padding:5px 10px;font-size:13px;font-weight:500;line-height:1.3}
 #bthumbs{display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none}#bthumbs:empty{display:none}#bthumbs::-webkit-scrollbar{display:none}
-#bthumbs canvas{width:54px;height:68px;border-radius:10px;flex:none}
-#bnote{text-align:center;font-weight:500}#bnote:empty{display:none}
+#bthumbs canvas{width:54px;height:68px;border:2px solid var(--line);border-radius:4px;flex:none}
+#bnote{text-align:center;font-weight:700}#bnote:empty{display:none}
 #bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 #bgrid{display:grid;gap:18px;justify-items:center}#bgrid:empty{display:none}
 #bgrid>div:not(#bwrite){display:grid;gap:8px;width:100%;max-width:380px}
-#bgrid canvas{display:block;width:100%;border-radius:14px;cursor:pointer;box-shadow:var(--shadow)}
+#bgrid canvas{display:block;width:100%;border:var(--edge);border-radius:6px;cursor:pointer;box-shadow:var(--shadow)}
 #bwrite{display:grid;gap:8px;width:100%;max-width:380px}
 .quiet{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;justify-self:center}
-.dock{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 -20px -28px;padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 18px)}
+.dock{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 -20px -28px;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:var(--paper);border-top:var(--edge)}
 .dock button{width:100%;padding:0 12px;min-height:56px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
 .dock .go,.dock #bstop,.dock button.wide{grid-column:1/-1}
 .dock:has(#bsave:not([hidden])) #bmake{display:none}
@@ -124,56 +126,57 @@ body[data-view=trends] .gal{display:block}
 .gal .in{max-width:1120px;margin:0 auto;padding:4px 20px 32px}
 .gal .top{margin:0;max-width:1120px;margin:0 auto}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 12px}
-.tgrid h3{grid-column:1/-1;font:400 26px/1.1 var(--serif);padding-top:14px}
-.tgrid button{display:grid;gap:2px;padding:0;background:none;border:0;border-radius:18px;text-align:left;line-height:1.25;align-content:start;height:auto}
-.tgrid canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:18px;background:var(--soft);box-shadow:var(--shadow);margin-bottom:7px}
-.tgrid b{font-weight:500;font-size:16px}.tgrid span{color:var(--mute);font-size:13px;font-weight:400}
-body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;display:grid;place-items:center;border:3px dashed var(--accent);border-radius:26px;background:rgba(20,18,16,.75);color:#fff;font:400 44px/1 var(--serif);pointer-events:none}
+.tgrid h3{grid-column:1/-1;font:400 17px/1.3 var(--head);text-transform:uppercase;padding-top:16px}
+.tgrid button{display:grid;gap:2px;padding:0;background:none;border:0;text-align:left;line-height:1.25;align-content:start;height:auto}
+.tgrid canvas{display:block;width:100%;aspect-ratio:4/5;border:var(--edge);border-radius:6px;background:var(--soft);box-shadow:var(--shadow);margin-bottom:8px}
+.tgrid b{font-size:16px}.tgrid span{color:var(--mute);font-size:13px;font-weight:400}
+body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;display:grid;place-items:center;border:4px dashed var(--accent);border-radius:8px;background:rgba(17,17,17,.8);color:#fff;font:400 34px/1.1 var(--head);pointer-events:none}
 @media(min-width:760px){
 .start .in{max-width:980px;padding:0 40px 40px}
 #sideas,#sfriend,#sbook{max-width:620px;width:100%;justify-self:center}
-.makes{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-#shome h1{padding-top:5vh}.links{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;border:0}
+.makes{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+#shome h1{padding-top:5vh}.links{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
 .looks{grid-template-columns:repeat(3,minmax(0,1fr))}
-.dock{margin:0;padding-left:0;padding-right:0}
+.dock{margin:0;padding-left:0;padding-right:0;border:0}
+.top{border:0}
 }
 
 /* ---------- the editor ---------- */
 html{background:var(--paper)}
 .app{background:var(--paper);height:100vh;height:100dvh;display:grid;grid-template:"bar" auto "stage" minmax(0,1fr) "panels" auto "tabs" auto/minmax(0,1fr)}
 body.open .app{grid-template-rows:auto auto minmax(0,1fr) auto}
-.bar{grid-area:bar;display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 14px}
-.bar .logo{margin-right:auto;font:400 22px/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar{grid-area:bar;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 14px}
+.bar .logo{margin-right:auto;font:400 14px/1.2 var(--head);text-transform:uppercase;overflow:hidden;max-height:34px;min-width:0}
 .bar #save{white-space:nowrap;padding:0 18px;min-height:44px}
 .stage{grid-area:stage;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:4px;padding:0 14px}
-.screen{position:relative;height:100%;border-radius:18px;overflow:hidden;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.screen{position:relative;height:100%;border-radius:6px;overflow:hidden;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 body.open .screen{height:clamp(150px,36dvh,420px)}body[data-view=set] .screen,body[data-view=vlog] .screen{height:clamp(140px,31dvh,420px)}#songwords{min-height:98px}
-#cv{display:block;position:relative;z-index:1;border-radius:18px;background:#000;box-shadow:var(--shadow)}
+#cv{display:block;position:relative;z-index:1;border:var(--edge);border-radius:6px;background:#000}
 .screen .srcv{position:absolute;inset:30%;width:40%;height:40%;object-fit:contain;opacity:.02;pointer-events:none;z-index:0}
-#bigplay{position:absolute;z-index:2;width:72px;height:72px;min-height:0;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(255,252,246,.92);color:#201b15;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#bigplay{position:absolute;z-index:2;width:72px;height:72px;min-height:0;border:3px solid #111;border-radius:8px;padding:0;display:grid;place-items:center;background:var(--yellow);color:#111;pointer-events:none;box-shadow:5px 5px 0 #111}
 #bigplay svg{width:30px;height:30px}
 body.playing #bigplay,body.open #bigplay{display:none}
 #outv{position:absolute;inset:0;width:100%;height:100%;z-index:4}
 #busy{position:absolute;inset:0;z-index:3;background:rgba(20,18,16,.82);color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;text-align:center;cursor:default}
 #busy button{background:rgba(255,255,255,.16);border:0;color:#fff}
-.meter{width:min(240px,60vw);height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .2s}
+.meter{width:min(240px,60vw);height:14px;border:2px solid var(--line);background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 .transport{display:flex;gap:8px;align-items:center}
 .transport input{flex:1}
 #play{background:none;border:0;padding:0;width:44px;min-height:44px;display:grid;place-items:center}
 #time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 #donehint{display:grid;gap:8px;justify-items:center;text-align:center;padding:0 8px}#donehint p:not(:empty){padding-bottom:10px}#donehint button{margin-bottom:10px}
 body.open #donehint,body:not([data-view=edit]) .transport,body:not([data-view=edit]) .tabs,body:not([data-view=edit]) #undo,body:not([data-view=edit]) #save,body[data-view=make] #fresh,body[data-view=save] #fresh{display:none}
-#egtag{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2;background:rgba(20,18,16,.72);color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;pointer-events:none}
+#egtag{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;background:var(--yellow);color:#111;border:2px solid #111;padding:2px 10px;font-size:13px;font-weight:700;pointer-events:none}
 .panels{grid-area:panels;display:none;overflow:auto;overscroll-behavior:contain;padding:14px 20px 28px;scroll-padding:12px}
 body.open .panels{display:block}
-body[data-view=edit].open .panels{background:radial-gradient(circle at 100% 100%,var(--card) 25px,var(--paper) 26px) 0 0/26px 26px no-repeat,radial-gradient(circle at 0 100%,var(--card) 25px,var(--paper) 26px) 100% 0/26px 26px no-repeat,var(--card);box-shadow:0 -6px 22px -14px rgba(48,34,16,.35);margin-top:6px}
+body[data-view=edit].open .panels{background:var(--card);border-top:var(--edge);margin-top:8px}
 body[data-view=edit] .panels .inp,body[data-view=edit] .panels textarea,body[data-view=edit] .panels button:not(.go):not([aria-pressed=true]):not(.sw):not(.tile){background:var(--paper)}
 .panel{display:grid;gap:16px;max-width:560px;margin:0 auto;align-content:start;grid-template-columns:minmax(0,1fr)}
 .panel .panel{margin:0;max-width:none}
-.tabs{grid-area:tabs;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
-.tabs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:0 2px;background:none;border:0;font-size:13px;line-height:1;color:var(--mute);border-radius:16px}
-.tabs button[aria-selected=true]{background:var(--tint);color:var(--accent);font-weight:700}
+.tabs{grid-area:tabs;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:var(--edge)}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:0 2px;background:none;border:2.5px solid transparent;font-size:13px;line-height:1;border-radius:6px}
+.tabs button[aria-selected=true]{background:var(--yellow);color:#111;border-color:#111}
 body[data-door=vlog] .tabs button{order:2}body[data-door=vlog] #t-meme{order:0}body[data-door=vlog] #t-sound{order:1}
 @media(max-width:559px) and (max-height:470px){body.open .bar,body.open .tabs,body.open .transport{display:none!important}body.open .screen{height:42dvh}}
 @media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){
@@ -182,19 +185,20 @@ body[data-door=vlog] .tabs button{order:2}body[data-door=vlog] #t-meme{order:0}b
 .stage{padding:0 8px 16px 20px}
 body.open .screen{height:100%}body.open.at0:not(.playing)[data-view=edit] #bigplay{display:grid}
 .tabs{background:none;border:0;padding:0 20px 8px 12px}
-.panels{padding:16px 20px 32px}body[data-view=edit].open .panels{margin:0 16px 16px 0;background:var(--card)}.panel{margin:0}
+.panels{padding:16px 20px 32px}body[data-view=edit].open .panels{margin:0 16px 16px 0;border:var(--edge);border-radius:8px}.panel{margin:0}
 }
 .seg,.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .seg button{padding:0 16px;min-height:44px}
-.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.seg .sw{width:44px;padding:0;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.seg .sw[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}.seg:has(.sw){gap:14px;padding:6px}
+.seg button[aria-pressed=true]{background:var(--yellow);color:#111;box-shadow:3px 3px 0 var(--drop)}
+.seg .sw{width:44px;padding:0;border:var(--edge);border-radius:6px;background:var(--c);box-shadow:none}.seg .sw[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}.seg:has(.sw){gap:14px;padding:6px}
 .f{display:grid;gap:6px}
 .f>span,.rowh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .f>span{font-weight:500}
 .f b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--mute)}
 .check{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;line-height:1.3}
 .check input{width:22px;height:22px;margin:0;accent-color:var(--accent);flex:none}
-.box{border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.box{border:var(--edge);border-radius:8px;padding:14px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+details.box{padding:0 14px}details.box[open]{padding-bottom:14px}
 details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500;list-style:none}
 details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:"";margin:0 6px 0 auto;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}
@@ -203,14 +207,14 @@ details>div{display:grid;gap:16px;padding-top:4px;grid-template-columns:minmax(0
 
 /* setting up a trend */
 #seth{font-size:34px}#sethow{margin-top:4px}
-.need{display:grid;grid-template-columns:44px minmax(0,1fr) 26px;gap:0 14px;align-items:center;text-align:left;width:100%;height:auto;padding:12px 14px;border-radius:20px;background:var(--card);border:1.5px dashed var(--line);line-height:1.3}
-.need>svg:first-child{grid-row:1/3;width:44px;height:44px;padding:11px;border-radius:14px;background:var(--tint);color:var(--accent)}
+.need{display:grid;grid-template-columns:44px minmax(0,1fr) 26px;gap:0 14px;align-items:center;text-align:left;width:100%;height:auto;padding:12px 14px;border-radius:8px;background:var(--card);border:2.5px dashed var(--line);line-height:1.3}
+.need>svg:first-child{grid-row:1/3;width:44px;height:44px;padding:9px;border:2px solid #111;border-radius:4px;background:var(--yellow);color:#111}
 .need b{font-size:16px;font-weight:700;align-self:end;overflow-wrap:anywhere}.need span{color:var(--mute);font-size:14px;font-weight:400;align-self:start;grid-column:2}
-.need>svg:last-child{grid-column:3;grid-row:1/3;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--accent);color:var(--on-accent);visibility:hidden}
-.need.ok{border-style:solid}.need.ok>svg:last-child{visibility:visible}
+.need>svg:last-child{grid-column:3;grid-row:1/3;width:26px;height:26px;padding:3px;border:2px solid #111;border-radius:4px;background:var(--green);color:#111;visibility:hidden}
+.need.ok{border-style:solid;box-shadow:var(--shadow)}.need.ok>svg:last-child{visibility:visible}
 #filmgo{margin-top:-6px}
 #setgo{position:sticky;bottom:-18px;z-index:4;box-shadow:0 -12px 18px 2px var(--paper),0 22px 0 var(--paper)}
-#setgo:disabled{position:static;box-shadow:none;opacity:1;background:var(--soft);border-color:var(--soft);color:var(--mute)}
+#setgo:disabled{position:static;box-shadow:none;opacity:1;background:var(--soft);border-style:dashed;color:var(--mute)}
 #picked{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#picked div{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#222}
 #picked img,#picked video{width:100%;height:100%;object-fit:cover;display:block}#picked span{position:absolute;left:0;bottom:0;background:#000b;color:#fff;font-size:13px;padding:2px 6px;border-radius:0 8px 0 0}
 #picked button{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;border:0;background:#000b;color:#fff;font-size:22px;border-radius:0 0 0 12px}
@@ -233,15 +237,15 @@ details>div{display:grid;gap:16px;padding-top:4px;grid-template-columns:minmax(0
 .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:84px;gap:10px;overflow-x:auto;margin:0 -20px;padding:5px 20px 8px;scrollbar-width:none}
 .tiles::-webkit-scrollbar{display:none}
 .tile{display:grid;gap:7px;padding:0;background:none;border:0;align-content:start;height:auto;font-size:13px;font-weight:400;line-height:1.15;border-radius:14px;text-align:center}
-.tile canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:14px;background:var(--soft)}
-.tile[aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--accent)}
+.tile canvas{display:block;width:100%;aspect-ratio:4/5;border:var(--edge);border-radius:6px;background:var(--soft)}
+.tile[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--accent);border-color:#111}
 .tile[aria-pressed=true]{font-weight:700}
 @media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.tiles{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));overflow:visible;margin:0;padding:4px 0 8px}}
 .wordlook{display:grid;gap:14px}
 
 /* captions */
 #lines{display:grid;gap:6px}
-.cl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;border:1px solid var(--line);border-radius:16px;padding:2px}
+.cl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;border:2px solid var(--line);border-radius:6px;padding:2px}
 .cl .ct{background:none!important;border:0;padding:0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .cl input{border:0;background:none;height:44px;width:100%;font-size:16px;padding:0 6px;border-radius:10px}
 .cl.now{background:var(--tint);border-color:var(--accent)}
@@ -249,21 +253,21 @@ details>div{display:grid;gap:16px;padding-top:4px;grid-template-columns:minmax(0
 #ltools{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 6px 6px}
 #ltools button{padding:0 6px;font-size:14px}
 .place{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.spots{display:grid;grid-template-columns:repeat(3,44px);grid-auto-rows:44px;gap:4px;padding:6px;border:1px solid var(--line);border-radius:18px;width:max-content}
-.spots button{min-height:0;padding:0;border:0;border-radius:12px;position:relative;background:var(--soft)!important}
+.spots{display:grid;grid-template-columns:repeat(3,44px);grid-auto-rows:44px;gap:4px;padding:6px;border:var(--edge);border-radius:8px;width:max-content}
+.spots button{min-height:0;padding:0;border:0;border-radius:4px;position:relative;background:var(--soft)!important}
 .spots button::after{content:"";position:absolute;left:28%;right:28%;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--mute)}
 .spots button[aria-pressed=true]{background:var(--accent)!important}.spots button[aria-pressed=true]::after{background:var(--on-accent)}
-#tl{display:block;width:100%;height:112px;border-radius:14px;background:var(--soft);touch-action:none;cursor:grab}
-.tappad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px}
-#tapbtn{min-height:min(34dvh,260px);width:100%;border-radius:20px;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-content:center;gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#tapword{font:400 48px/1.05 var(--serif);overflow-wrap:anywhere}#tapword.long{font-size:30px}
+#tl{display:block;width:100%;height:112px;border:var(--edge);border-radius:6px;background:var(--soft);touch-action:none;cursor:grab}
+.tappad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:4px solid var(--line);padding:12px;display:grid;gap:8px}
+#tapbtn{min-height:min(34dvh,260px);width:100%;border-radius:8px;border:var(--edge);background:var(--accent);color:var(--on-accent);display:grid;place-content:center;gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tapword{font:400 36px/1.1 var(--head);overflow-wrap:anywhere}#tapword.long{font-size:30px}
 @media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.tappad{left:auto;top:0;width:clamp(340px,38vw,440px);align-content:center;border-radius:0}}
 
 /* shape of the video */
 .shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.shapes button{display:grid;justify-items:center;align-content:end;gap:8px;height:auto;padding:12px 4px 10px;font-size:13px;line-height:1.15;border-radius:16px}
+.shapes button{display:grid;justify-items:center;align-content:end;gap:8px;height:auto;padding:12px 4px 10px;font-size:13px;line-height:1.15;border-radius:6px}
 .shapes i{display:block;border:2px solid currentColor;border-radius:5px}
-.shapes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.shapes button[aria-pressed=true]{background:var(--yellow);color:#111}
 
 /* memes (nothing on screen leads here, kept for later) */
 #mwords{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -273,7 +277,7 @@ details>div{display:grid;gap:16px;padding-top:4px;grid-template-columns:minmax(0
 .mw.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
 .mw.cut{opacity:.45;text-decoration:line-through}
 .ptop{position:sticky;top:-14px;z-index:3;background:var(--card);margin:-14px -20px 0;padding:10px 20px 6px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
-.ptop b{font:400 24px/1.1 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptop b{font:400 18px/1.2 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:3px 20px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.scroll button{flex:none}
 #ptabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
 .ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 10px}
@@ -281,20 +285,20 @@ details>div{display:grid;gap:16px;padding-top:4px;grid-template-columns:minmax(0
 
 /* filming */
 #film{position:fixed;inset:0;z-index:40;background:#141210;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:12px;text-align:center}
-#film .top{display:block;position:static;margin:0;padding:0;background:none}#film .top b{display:block;font:400 30px/1.15 var(--serif)}#film .top span{font-size:14px;opacity:.8}
+#film .top{display:block;position:static;margin:0;padding:0;background:none}#film .top b{display:block;font:400 22px/1.2 var(--head)}#film .top span{font-size:14px;opacity:.8}
 #film .mid{position:relative;min-height:0;display:grid;place-items:center}#fview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#fview.mirror{transform:scaleX(-1)}
-#fbig{position:absolute;inset:0;display:grid;place-items:center;font:400 130px/1 var(--serif);text-shadow:0 4px 24px #000;pointer-events:none}
+#fbig{position:absolute;inset:0;display:grid;place-items:center;font:400 120px/1 var(--head);text-shadow:0 4px 24px #000;pointer-events:none}
 #film[data-state=rec] #fbig{place-items:start end;font-size:48px;padding:8px 16px;color:#ff6b5a}
 #film .meter{height:6px;justify-self:center}#film .foot{display:grid;gap:8px}#film .foot .row{justify-content:center}
 #film button:not(.go){background:#2b2721;border-color:#2b2721;color:#fff}
 
 /* messages: at the top, so they never sit on the buttons */
-#toast{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--paper);padding:6px 8px 6px 18px;border-radius:999px;width:max-content;max-width:min(94vw,520px);display:flex;align-items:center;gap:10px;min-height:48px;font-size:14px;line-height:1.3;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;background:var(--yellow);color:#111;font-weight:700;padding:6px 8px 6px 14px;border:2.5px solid #111;border-radius:6px;width:max-content;max-width:min(94vw,520px);display:flex;align-items:center;gap:10px;min-height:48px;font-size:14px;line-height:1.3;box-shadow:5px 5px 0 #111}
 #toast:not(:has(button:not([hidden]))){padding-right:18px}
-#toast button{background:var(--accent);border:0;color:var(--on-accent);padding:0 14px;min-height:44px;margin:-3px -5px -3px 0;flex:none}
-dialog{border:0;border-radius:26px;padding:24px;background:var(--card);color:var(--ink);max-width:min(92vw,380px)}
+#toast button{background:var(--accent);border:2px solid #111;color:var(--on-accent);padding:0 14px;min-height:44px;margin:-3px -5px -3px 0;flex:none}
+dialog{border:var(--edge);border-radius:8px;box-shadow:8px 8px 0 var(--drop);padding:22px;background:var(--card);color:var(--ink);max-width:min(92vw,380px)}
 dialog::backdrop{background:rgba(20,18,16,.6)}
-dialog p{margin:0 0 18px;font:400 26px/1.15 var(--serif)}
+dialog p{margin:0 0 18px;font:400 19px/1.3 var(--head)}
 dialog .row{justify-content:flex-end}
 </style>
 </head>
@@ -354,8 +358,8 @@ dialog .row{justify-content:flex-end}
   <div class="pills" id="fday" role="group" aria-label="The day"><button data-f="birthday">Birthday</button><button data-f="farewell">Farewell</button></div>
   <input type="text" id="fname" class="inp" maxlength="20" placeholder="Their name" aria-label="Their name" autocomplete="off">
   <p class="kicker">How should it look?</p>
-  <div class="looks three" id="flook" role="group" aria-label="How it looks"><button data-f="scrap"><canvas width="180" height="225"></canvas><b>Scrapbook</b></button><button data-f="months"><canvas width="180" height="225"></canvas><b>Month by month</b></button><button data-f="wrapped"><canvas width="180" height="225"></canvas><b>Recap cards</b></button></div>
-  <p class="hint">The words are written for you. You can change them after.</p>
+  <div class="looks three" id="flook" role="group" aria-label="How it looks"><button data-f="poster"><canvas width="270" height="480"></canvas><b>Poster</b></button><button data-f="letter"><canvas width="270" height="480"></canvas><b>Letter</b></button><button data-f="chat"><canvas width="270" height="480"></canvas><b>Chat</b></button></div>
+  <details class="box"><summary>Change the words</summary><div><textarea id="fwords" rows="9" aria-label="The words"></textarea><p class="hint">One line is one screen. ~ turns into their name.</p></div></details>
   <div class="dock"><button class="go" id="fgo">Add their photos</button></div>
   </div>
 
@@ -682,7 +686,7 @@ dialog .row{justify-content:flex-end}
 
 <div id="toast" role="status" hidden><span></span><button hidden></button></div>
 <dialog id="ask"><p id="asktext"></p><div class="row"><button id="askno">Cancel</button><button id="askyes" class="go"></button></div></dialog>
-<div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="flown" accept="image/*,video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>
+<div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="flown" accept="image/*,video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*,video/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>
 
 <script>
 // when this page runs inside Claude, "Save" goes through Claude's own download
@@ -3347,7 +3351,7 @@ const RECIPES = {
   brat: { label: 'Brat edit', style: 'brat', words: 1, cut: 1, need: 'Words and a song', how: 'Small soft lowercase words written straight on your video, one after another, with the song.', say: 'its giving|main character|energy', gap: 0.9, from: 0.1 },
   hardedit: { label: 'Hard edit', style: 'hardedit', words: 1, cut: 1, need: 'Words and a song', how: 'Zooms, shakes and white flashes on every beat, with bold words on top.', say: 'they|never|saw me|coming', gap: 0.45, from: 0.05 },
   dream: { label: 'Flash edit (no words)', trend: 'dream', need: 'A video and a song', from: 0.9 },
-  scrap: { label: 'Scrapbook', trend: 'scrap', need: 'Photos or a video', from: 0.9 },
+  scrap: { label: 'Page flip', trend: 'scrap', need: 'Photos or a video', from: 0.9 },
   switch: { label: 'Before and after', trend: 'switch', need: 'Two photos or a video', from: 1.2, pics: [2, 11] },
   paper: { label: 'Cut-out letters', style: 'paper', words: 1, cut: 1, need: 'Words and a song', how: 'Your words in letters cut out of paper, like a ransom note.', say: 'main|character|energy', gap: 0.45, from: 0.2 },
   nest: { label: 'Photo in a photo', trend: 'nest', need: 'Photos or a video', from: 0.3 },
@@ -3713,7 +3717,7 @@ const TRENDS = {
   none: { label: 'None', how: '', pair: '' },
   dream: { label: 'Flash edit', how: 'Zooms, double pictures and warm flashes on every beat. No words.', pair: 'The song you are lip syncing to' },
   reveal: { label: 'Zoom-out reveal', how: 'Starts close up, then pulls back to show everything. It zooms out when your second caption starts.', pair: 'Good with a voiceover, or a song with a pause before the beat.' },
-  scrap: { label: 'Scrapbook', how: 'Your clips sit on scrapbook pages that flip. Uses your photos if you add some.', pair: 'Good with “Superfriend” by SOFY.' },
+  scrap: { label: 'Page flip', how: 'Your clips sit on scrapbook pages that flip. Uses your photos if you add some.', pair: 'Good with “Superfriend” by SOFY.' },
   nest: { label: 'Photo in a photo', how: 'Zooms through pictures that sit inside each other. Uses your photos, or 8 moments from your video.', pair: 'Good with “vintage vuitton” by earfzilla.' },
   months: { label: 'Month by month', how: 'Your year in 12 parts, each with its month. Add your photos in order, starting with January.', pair: 'Good with “Coming Up Roses” by Harry Styles.' },
   switch: { label: 'Before → after', how: 'One hard cut from your “before” to your “after”. With photos, the first is before and the second is after.', pair: 'Good with any song that has a clear drop.' },
@@ -4592,62 +4596,6 @@ $('imore').addEventListener('click', () => { nextIdeas(); $('imore').closest('.s
 $('iback').addEventListener('click', () => show('start'));
 
 // =====================================================================
-// for a friend: pick the day, type the name, add photos. An existing trend gets ready words in ready words. No AI
-// =====================================================================
-// ~ is the friend's name. Long messages are cut into short lines so they can be read. trend: the one that's picked at first, you can change it
-const FRIEND = {
-  birthday: { trend: 'scrap', words: [
-    "HAPPYYY BIRTHDAYYYYY ~ 😭❤️",
-    "Genuinely so grateful to",
-    "have you in my",
-    "life, even if your",
-    "brain sometimes concerns me.",
-    "I hope life gives you",
-    "all the happiness, love and",
-    "success you deserve.",
-    "Never change (actually, maybe change",
-    "a little). Love you loads,",
-    "you absolute menace. ❤️"
-  ] },
-  farewell: { trend: 'months', words: [
-    "I hate that we're at a",
-    "point where we have to say",
-    "goodbye, but I'm so glad our",
-    "paths crossed. 🥹",
-    "Thank you for all the",
-    "memories, the laughs and the",
-    "countless stupid moments I'll probably",
-    "never stop talking about.",
-    "I hope life takes you",
-    "to places you've always dreamed",
-    "of and gives you everything",
-    "you deserve.",
-    "This isn't goodbye, just a",
-    "change of location for the",
-    "same idiots. Stay in touch,",
-    "you have no choice."
-  ] }
-};
-let friendDay = 'birthday', friendTrend = 'scrap';
-function friendPress() {
-  for (const b of $('fday').children) b.setAttribute('aria-pressed', String(b.dataset.f === friendDay));
-  for (const b of $('flook').children) b.setAttribute('aria-pressed', String(b.dataset.f === friendTrend));
-}
-for (const b of $('fday').children) b.addEventListener('click', () => { friendDay = b.dataset.f; friendTrend = FRIEND[friendDay].trend; friendPress(); });
-for (const b of $('flook').children) b.addEventListener('click', () => { friendTrend = b.dataset.f; friendPress(); });
-const friendName = () => $('fname').value.trim().replace(/\s+/g, ' ');
-$('dfriend').addEventListener('click', () => { friendPress(); show('friend'); });
-$('fback').addEventListener('click', () => show('start'));
-$('fgo').addEventListener('click', () => { if (!friendName()) { status('Type your friend\'s name first.'); $('fname').focus(); return; } $('ffriend').click(); });
-$('ffriend').addEventListener('change', async e => {
-  const fs = [...e.target.files].filter(isImg); e.target.value = ''; if (!fs.length) return;
-  const name = friendName(), words = FRIEND[friendDay].words.map(s => s.replace('~', () => name)).join('\n');
-  S = startOver('trend'); clearMedia(); clearSong(); parse(); ideaNow = null;
-  pickTrendTile(friendTrend); $('songwords').value = words; S.minShots = Math.min(30, Math.round(words.split(/\s+/).length * 0.42 / (friendTrend === 'scrap' ? 1.8 : 1.1))); // long enough to read every word, however few the photos
-  await addMedia(fs, true); // true: a new reel, even if these photos were used before
-});
-
-// =====================================================================
 // film inside the trend: each shot says what to do, counts 3-2-1, records, and goes on to the next
 // =====================================================================
 // what to film for each trend. months needs 12 photos, so it isn't filmed
@@ -4921,6 +4869,7 @@ $('syncline').addEventListener('click', () => startTap(null, 'line'));
 // our own drawings for the collage designs: a sun, a moon and a star with faces, music notes, folk borders
 // =====================================================================
 const HW = 'Parisienne,"Dancing Script",cursive', HAND = '"Segoe Print","Bradley Hand","Dancing Script",cursive', BOLD = '"Archivo Narrow","Arial Narrow",sans-serif', TYPE = '"Courier New",monospace', SERIF = 'Georgia,"Times New Roman",serif';
+const HEAD = '"Archivo Black","Arial Black",sans-serif', GRO = '"Space Grotesk",system-ui,sans-serif', POPS = ['#ff5b2e', '#ffd23f', '#7fc8ff', '#ff90c2', '#b9f36b'];
 let handAsked = null;
 const needHand = () => handAsked ||= new FontFace('Parisienne', 'url(fonts/parisienne.woff2)').load().then(f => { document.fonts.add(f); }).catch(() => {});
 function artFace(g, s, col) { // closed-lip face with lashes and rosy cheeks, s = size
@@ -4989,6 +4938,9 @@ function cloud(g, x, y, s, col = '#fff') { for (const [dx, dy, r] of [[-1, 0.2, 
 function arcs(g, x, y, R, cols, from = Math.PI, to = TAU) { g.lineCap = 'butt'; cols.forEach((c, i) => { g.strokeStyle = c; g.lineWidth = R * 0.11; g.beginPath(); g.arc(x, y, R - i * R * 0.11, from, to); g.stroke(); }); }
 function mandala(g, x, y, R, col) { g.save(); g.strokeStyle = col; g.lineWidth = R * 0.018; for (const d of [1, 0.72, 0.42]) { g.beginPath(); g.arc(x, y, R * d, 0, TAU); g.stroke(); } for (let i = 0; i < 24; i++) { const a = i * TAU / 24; g.beginPath(); g.ellipse(x + Math.cos(a) * R * 0.86, y + Math.sin(a) * R * 0.86, R * 0.14, R * 0.055, a, 0, TAU); g.stroke(); dot(g, x + Math.cos(a) * R * 1.12, y + Math.sin(a) * R * 1.12, R * 0.022, col); } for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.beginPath(); g.ellipse(x + Math.cos(a) * R * 0.56, y + Math.sin(a) * R * 0.56, R * 0.15, R * 0.07, a, 0, TAU); g.stroke(); } g.restore(); }
 const MORE_BOOKS = [
+  { name: 'Brutalist', ink: '#111', font: HEAD, frame: 'brut', st: [],
+    back(g, W, H, s) { g.fillStyle = POPS[s % POPS.length]; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(0,0,0,.16)'; for (let x = 89; x < W; x += 90) g.fillRect(x, 0, 2, H); for (let y = 89; y < H; y += 90) g.fillRect(0, y, W, 2); },
+    front(g, W, H, s) { g.save(); g.font = `400 38px ${HEAD}`; g.textBaseline = 'middle'; g.textAlign = 'left'; for (const [y, from] of [[0, -40], [H - 64, -260]]) { g.fillStyle = '#111'; g.fillRect(0, y, W, 64); g.fillStyle = POPS[(s + 1) % POPS.length]; g.fillText('MEMORIES ✱ MEMORIES ✱ MEMORIES ✱ MEMORIES ✱', from, y + 34); } g.restore(); } },
   { name: 'Ocean day', ink: '#083a52', font: HW, frame: 'white', st: ['🐚', '🐠', '⭐'],
     back(g, W, H) { skyWash(g, W, H, ['#bfe9f2', '#4fb6cf', '#0f6f94']); for (let y = H * 0.08, k = 0; y < H; y += 120, k++) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 8; g.beginPath(); for (let x = -40; x <= W + 40; x += 16) g.lineTo(x, y + Math.sin(x / 55 + k * 2) * 18); g.stroke(); } g.fillStyle = '#f0dcae'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 20) g.lineTo(x, H - 90 - Math.sin(x / 120) * 35); g.lineTo(W, H); g.fill(); },
     front(g, W, H, s) { const r = mulberry32(s); for (let i = 0; i < 16; i++) { const [x, y] = spot(r, W, H); g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 8 + r() * 24, 0, TAU); g.stroke(); } } },
@@ -5131,6 +5083,7 @@ function tArchive(L, title) { // a maroon title, then pairs side by side
 }
 // name, how many it needs at least, how many look best, a song that would suit it (the person adds it themselves)
 const RECAPS = [
+  { id: 'brutal', name: 'Brutalist', min: 4, best: '20 to 30', song: '“360” by Charli xcx', build: tBrutal },
   { id: 'scrap', name: 'Scrapbook frames', min: 2, best: '15 to 30', song: '“Iktara” from Wake Up Sid' },
   { id: 'digicam', name: 'Digicam', min: 6, best: '15 to 25', song: '“Teenage Dream” by Katy Perry', build: tDigicam },
   { id: 'tv', name: 'Old TV', min: 6, best: '15 to 20', song: '“Purani Jeans” by Ali Haider', build: tTV },
@@ -5145,8 +5098,119 @@ const RECAPS = [
   { id: 'hundred', name: 'In 100 photos', min: 30, best: '100', song: '“Dog Days Are Over” by Florence + The Machine', build: tHundred },
   { id: 'archive', name: 'Archiving', min: 8, best: '20 to 30', song: '“Kabira” from Yeh Jawaani Hai Deewani', build: tArchive }
 ];
-let recapId = 'scrap';
+let recapId = 'brutal';
 const recapNow = () => RECAPS.find(r => r.id === recapId);
+
+// =====================================================================
+// for a friend: three looks of its own (not the trends), with words ready to change. No AI
+// =====================================================================
+// each piece of text is one screen. ~ is the friend's name
+const FRIEND = {
+  birthday: ['HAPPYYY BIRTHDAYYYYY ~ 😭❤️', 'Genuinely so grateful to have you in my life,', 'even if your brain sometimes concerns me.', 'I hope life gives you all the happiness, love and success you deserve.', 'Never change (actually, maybe change a little).', 'Love you loads, you absolute menace. ❤️'],
+  farewell: ['I hate that we’re at a point where we have to say goodbye,', 'but I’m so glad our paths crossed. 🥹', 'Thank you for all the memories, the laughs', 'and the countless stupid moments I’ll probably never stop talking about.', 'I hope life takes you to places you’ve always dreamed of', 'and gives you everything you deserve.', 'This isn’t goodbye, just a change of location for the same idiots.', 'Stay in touch, you have no choice.']
+};
+const FRIEND_SONG = { birthday: '“Happy Birthday” by Stevie Wonder', farewell: '“Yaaron” by KK' };
+const BLACK = '#111';
+const needCardFonts = () => Promise.all([needHand(), document.fonts?.load(`400 60px "Archivo Black"`), document.fonts?.load(`500 40px "Space Grotesk"`), document.fonts?.load(`700 40px "Space Grotesk"`)]).catch(() => {});
+
+// the photos are shared out over the screens of words; with few photos they come round again
+function screens(list, texts, draw) {
+  const n = list.length, P = texts.length, out = []; let used = 0;
+  texts.forEach((text, i) => {
+    const take = n >= P ? Math.floor((n - used) / (P - i)) : 1, group = n >= P ? list.slice(used, used + take) : [list[i % n]]; used += take;
+    const each = Math.max(0.7, Math.max(2.4, text.split(/\s+/).length * 0.34 + 1) / group.length);
+    group.forEach((x, k) => out.push(scene(x, each, (g, t, im) => draw(g, { i, k, t: k * each + t, tk: t, len: each * group.length, text, im, x }))));
+  });
+  return out;
+}
+
+// ---- brutalist poster: flat colour, black borders, hard shadows, a ticker ----
+function hardBox(g, x, y, w, h, fill_, edge = 10, drop = 20) { g.fillStyle = BLACK; g.fillRect(x + drop, y + drop, w, h); g.fillRect(x, y, w, h); g.fillStyle = fill_; g.fillRect(x + edge, y + edge, w - edge * 2, h - edge * 2); }
+function ticker(g, words, y, h, t, bg, ink, dir = 1) {
+  g.save(); g.fillStyle = bg; g.fillRect(0, y, RW, h); g.font = `400 ${h * 0.55}px ${HEAD}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = ink;
+  const s = `${words} ✱ `, w = g.measureText(s).width || 400; for (let x = -((t * 140 * dir) % w + w) % w; x < RW; x += w) g.fillText(s, x, y + h / 2 + 3); g.restore();
+}
+function poster(g, o, top, name) {
+  const bg = POPS[(o.i + 1) % POPS.length]; flat(g, bg);
+  ticker(g, `${top} ✱ ${name.toUpperCase()}`, 0, 110, o.t + o.i * 3, BLACK, bg);
+  hardBox(g, 50, 160, 600, 700, BLACK); const z = 1.02 + 0.08 * Math.exp(-o.tk / 0.08); fill(g, o.im, 62, 172, 576, 676, z);
+  g.font = `400 58px ${HEAD}`; const F = fitLines(g, px => `400 ${px}px ${HEAD}`, o.text.toUpperCase(), 540, 5, o.size || (o.i ? 52 : 68), 30), lh = F.px * 1.16, h = F.L.length * lh + 70, y = 1200 - h, pop = o.k ? 1 : 1 + 0.07 * Math.exp(-o.t / 0.09);
+  g.save(); g.translate(360, y + h / 2); g.scale(pop, pop); g.rotate((o.i % 2 ? 1 : -1) * 0.012); hardBox(g, -320, -h / 2, 620, h, '#fff'); g.fillStyle = BLACK; g.font = `400 ${F.px}px ${HEAD}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  F.L.forEach((l, j) => g.fillText(l, -10, -h / 2 + 35 + lh * (j + 0.5), 570)); g.restore();
+  g.save(); g.translate(625, 185); g.rotate(o.t * 0.8); starShape(g, 0, 0, 82, 52, 10, BLACK); starShape(g, 0, 0, 68, 44, 10, '#fff'); g.restore(); text(g, String(o.i + 1).padStart(2, '0'), 625, 187, 34, HEAD, BLACK, 90, 400);
+}
+function cPoster(list, { name, day, texts }) {
+  const top = day === 'birthday' ? 'HAPPY BIRTHDAY' : 'BYE FOR NOW';
+  return screens(list, texts, (g, o) => poster(g, o, top, name));
+}
+
+// the same poster as a year recap: one photo and its month at a time
+function tBrutal(L, title) {
+  const month = x => new Date(x.at).toLocaleString('en', { month: 'long' });
+  return [still(onBeat(1.6), (g, t) => { flat(g, POPS[1]); ticker(g, title.toUpperCase(), 0, 110, t, BLACK, POPS[1]); ticker(g, title.toUpperCase(), RH - 110, 110, t, BLACK, POPS[1], -1); const s = 1 + 0.1 * Math.exp(-t / 0.1); g.save(); g.translate(360, 640); g.scale(s, s); hardBox(g, -310, -230, 600, 440, '#fff'); text(g, 'RECAP', -10, -90, 116, HEAD, BLACK, 540, 400); text(g, title.toUpperCase(), -10, 80, 76, HEAD, BLACK, 540, 400); g.restore(); }),
+    ...L.map((x, i) => { const len = onBeat(0.8); return scene(x, len, (g, t, im) => poster(g, { i, k: 0, t, tk: t, len, text: month(x), size: 96, im }, title.toUpperCase(), 'recap')); })];
+}
+
+// ---- a letter: an envelope opens, the words get written under a taped photo ----
+function paperSheet(g) {
+  flat(g, '#b98b63'); g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 30; g.shadowOffsetY = 12; g.fillStyle = '#fdf8ea'; g.fillRect(36, 50, 648, 1180); g.restore();
+  g.strokeStyle = 'rgba(70,110,170,.25)'; g.lineWidth = 2; for (let y = 184; y < 1210; y += 86) { g.beginPath(); g.moveTo(36, y); g.lineTo(684, y); g.stroke(); }
+  g.strokeStyle = 'rgba(200,70,70,.45)'; g.beginPath(); g.moveTo(104, 50); g.lineTo(104, 1230); g.stroke();
+}
+function cLetter(list, { name, day, texts }) {
+  const envelope = still(2.2, (g, t) => {
+    flat(g, '#b98b63'); const open = clamp((t - 0.7) / 0.7, 0, 1), up = clamp((t - 1.3) / 0.8, 0, 1);
+    g.save(); g.translate(360, 700);
+    g.fillStyle = '#e4c79a'; g.fillRect(-270, -170, 540, 340);
+    if (open >= 0.5) { g.fillStyle = '#d3b283'; g.beginPath(); g.moveTo(-270, -170); g.lineTo(0, -170 - 220 * (open * 2 - 1)); g.lineTo(270, -170); g.fill(); }
+    g.fillStyle = '#fdf8ea'; g.fillRect(-235, -140 - up * 300, 470, 290); text(g, `for ${name}`, 0, -96 - up * 300, 76, HW, '#1f2a52', 420, 400);
+    g.fillStyle = '#e4c79a'; g.beginPath(); g.moveTo(-270, -170); g.lineTo(0, 40); g.lineTo(270, -170); g.lineTo(270, 170); g.lineTo(-270, 170); g.closePath(); g.fill();
+    g.strokeStyle = '#c29c69'; g.lineWidth = 3; g.beginPath(); g.moveTo(-270, 170); g.lineTo(0, 10); g.lineTo(270, 170); g.stroke();
+    if (open < 0.5) { g.fillStyle = '#d9b887'; g.beginPath(); g.moveTo(-270, -170); g.lineTo(0, -170 + 210 * (1 - open * 2)); g.lineTo(270, -170); g.fill(); dot(g, 0, 40 * (1 - open * 2) - 10 * open, 34, '#a8261b'); }
+    g.restore();
+  });
+  const pages = screens(list, texts, (g, o) => {
+    paperSheet(g); const r = mulberry32(o.i * 71 + 3);
+    g.save(); g.translate(384, 390 + (o.k ? 0 : 40 * Math.exp(-o.tk / 0.1))); g.rotate((r() - 0.5) * 0.12); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 20; g.shadowOffsetY = 8; g.fillStyle = '#fff'; g.fillRect(-232, -270, 464, 540); g.shadowColor = 'transparent'; fill(g, o.im, -212, -250, 424, 460, 1 + 0.03 * o.tk); g.fillStyle = 'rgba(245,213,71,.75)'; g.rotate(-0.05); g.fillRect(-90, -298, 180, 52); g.restore();
+    g.font = `400 84px ${HW}`; g.fillStyle = '#1f2a52'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    const F = fitLines(g, px => `400 ${px}px ${HW}`, o.text, 530, 5, 84, 48), all = F.L.join('').length; let left = Math.ceil(all * clamp(o.t / (o.len * 0.6), 0, 1));
+    g.font = `400 ${F.px}px ${HW}`; F.L.forEach((l, j) => { if (left > 0) g.fillText(l.slice(0, left), 126, 776 + j * 86); left -= l.length; });
+  });
+  const end = still(2.2, (g, t) => { paperSheet(g); text(g, day === 'birthday' ? 'happy birthday,' : 'see you soon,', 376, 520, 76, HW, '#1f2a52', 560, 400); text(g, name, 376, 640, 110, HW, '#1f2a52', 560, 400); const s = 1 + 0.08 * Math.sin(t * 7); g.save(); g.translate(376, 830); g.scale(s, s); text(g, '♥', 0, 0, 120, GRO, '#d5322a'); g.restore(); });
+  return [envelope, ...pages, end];
+}
+
+// ---- a chat: you send them photos and messages, one after the other ----
+function cChat(list, { name, texts }) {
+  const past = []; // what has been sent before each screen
+  texts.forEach((s, i) => past.push(s));
+  const face = list[0].img, pics = []; // the first photo of each screen, to scroll up later
+  const items = screens(list, texts, (g, o) => {
+    if (!o.k) pics[o.i] = o.x.img;
+    flat(g, '#efe6d6'); let y = 1225;
+    const bubble = (s, grow = 1) => { g.font = `500 38px ${GRO}`; const L = wrapText(g, s, 470), w = Math.max(...L.map(l => g.measureText(l).width)) + 56, h = L.length * 50 + 40; y -= h; g.save(); g.translate(690, y + h); g.scale(grow, grow); g.translate(-690, -y - h); g.fillStyle = '#c9f59a'; rrect(g, 690 - w, y, w, h, 28); g.fill(); g.strokeStyle = BLACK; g.lineWidth = 4; g.stroke(); g.fillStyle = BLACK; g.textAlign = 'left'; g.textBaseline = 'middle'; L.forEach((l, j) => g.fillText(l, 718 - w, y + 45 + j * 50)); g.restore(); y -= 18; };
+    const photo = (im, grow = 1) => { const w = 430, h = 500; y -= h; g.save(); g.translate(690, y + h); g.scale(grow, grow); g.translate(-690, -y - h); g.fillStyle = BLACK; rrect(g, 690 - w, y, w, h, 28); g.fill(); g.save(); rrect(g, 696 - w, y + 6, w - 12, h - 12, 22); g.clip(); fill(g, im, 696 - w, y + 6, w - 12, h - 12); g.restore(); g.restore(); y -= 18; };
+    const pop = t => 1 + 0.06 * Math.exp(-t / 0.07), typed = Math.min(0.7, o.len * 0.25);
+    if (o.t > typed) bubble(o.text, pop(o.t - typed)); else { y -= 70; g.fillStyle = '#c9f59a'; rrect(g, 560, y, 130, 70, 28); g.fill(); g.strokeStyle = BLACK; g.lineWidth = 4; g.stroke(); for (let d = 0; d < 3; d++) dot(g, 595 + d * 30, y + 35 - Math.max(0, Math.sin(o.t * 12 - d)) * 8, 8, BLACK); y -= 18; }
+    photo(o.im, pop(o.tk));
+    for (let i = o.i - 1; i >= 0 && y > 130; i--) { bubble(past[i]); photo(pics[i] || list[i % list.length].img); }
+    g.fillStyle = '#fff'; g.fillRect(0, 0, RW, 124); g.fillStyle = BLACK; g.fillRect(0, 124, RW, 6);
+    g.save(); g.beginPath(); g.arc(86, 62, 42, 0, TAU); g.clip(); fill(g, face, 44, 20, 84, 84); g.restore();
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `700 42px ${GRO}`; g.fillStyle = BLACK; g.fillText(name, 150, 48, 520); g.font = `500 26px ${GRO}`; g.fillStyle = '#4d4a42'; g.fillText('online', 150, 92);
+  });
+  const end = still(2, g => { flat(g, '#efe6d6'); text(g, '♥', 360, 560, 220, GRO, '#d5322a'); text(g, name, 360, 790, 90, GRO, BLACK, 600); });
+  return [...items, end];
+}
+
+const FRIEND_LOOKS = [{ id: 'poster', name: 'Poster', build: cPoster }, { id: 'letter', name: 'Letter', build: cLetter }, { id: 'chat', name: 'Chat', build: cChat }];
+let friendDay = 'birthday', friendLook = 'poster';
+const friendName = () => $('fname').value.trim().replace(/\s+/g, ' ');
+const friendTexts = () => $('fwords').value.split('\n').map(s => s.trim()).filter(Boolean);
+const defaultWords = () => FRIEND[friendDay].join('\n');
+function friendItems(list, id = friendLook, name = friendName() || 'bestie') {
+  const texts = friendTexts().length ? friendTexts() : FRIEND[friendDay];
+  return FRIEND_LOOKS.find(l => l.id === id).build(list, { name, day: friendDay, texts: texts.map(s => s.replaceAll('~', name)) });
+}
 
 // =====================================================================
 // scrapbook pages for Instagram (up to 80 photos), and a year recap video from photos and videos
@@ -5179,8 +5243,8 @@ const CELLS = [
   [[.04, .04, .48, .33], [.52, .06, .44, .31], [.12, .37, .76, .29], [.04, .67, .46, .29], [.5, .68, .46, .28]],
   [[.04, .04, .45, .3], [.51, .05, .45, .3], [.05, .355, .45, .3], [.5, .365, .45, .3], [.04, .67, .45, .29], [.51, .68, .45, .28]]
 ];
-BOOKS.push(...MORE_BOOKS);
-let book = [], bookVids = 0, bookStyle = 0, bookSeed = 1, bookMode = 'pages', bookFiles = null, bookStop = false, bookBusy = false, recapSong = null;
+BOOKS.unshift(MORE_BOOKS.shift()); BOOKS.push(...MORE_BOOKS); // the brutalist page is listed first
+let book = [], bookVids = 0, bookStyle = 1, bookSeed = 1, bookMode = 'pages', bookFiles = null, bookStop = false, bookBusy = false, recapSong = null;
 
 function bookBack(g, B, W, H, seed) {
   if (B.bg === 'folk') { folkBack(g, W, H, seed); return; }
@@ -5201,7 +5265,7 @@ function bookBack(g, B, W, H, seed) {
 // one photo, in its frame, inside the box x y w h
 function bookCard(g, B, img, x, y, w, h, seed, zoom = 1) {
   const r = mulberry32(seed * 977 + 3), m = Math.min(w, h), iw = img.videoWidth || img.width, ih = img.videoHeight || img.height;
-  const rot = B.frame === 'none' ? 0 : (r() - 0.5) * (B.frame === 'film' ? 0.06 : 0.13), side = m * (B.frame === 'none' ? 0 : B.frame === 'film' ? 0.035 : 0.045);
+  const rot = B.frame === 'none' ? 0 : (r() - 0.5) * (B.frame === 'film' ? 0.06 : 0.13), side = m * (B.frame === 'none' ? 0 : B.frame === 'brut' ? 0.026 : B.frame === 'film' ? 0.035 : 0.045);
   const top = B.frame === 'film' ? m * 0.11 : B.frame === 'win' ? m * 0.13 : side, bot = B.frame === 'polaroid' || B.frame === 'pin' ? m * 0.15 : top;
   if (B.frame === 'mat' || B.frame === 'bare') { // collages: the photo fills its place
     const b = B.frame === 'mat' ? Math.max(8, m * 0.028) : 0; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(B.frame === 'mat' ? (r() - 0.5) * 0.06 : 0);
@@ -5213,7 +5277,7 @@ function bookCard(g, B, img, x, y, w, h, seed, zoom = 1) {
   const W = pw + side * 2, H = ph + top + bot, x0 = -W / 2, y0 = -H / 2;
   g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot);
   g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = m * 0.05; g.shadowOffsetY = m * 0.02; g.fillStyle = B.frame === 'film' ? '#050505' : B.frame === 'comic' ? '#111' : B.frame === 'win' ? '#c3c7cb' : '#fdfbf6';
-  if (B.frame === 'arch') { archPath(g, x0, y0, W, H); g.fill(); } else if (B.frame === 'torn') { tornPath(g, x0 - side, y0 - side, W + side * 2, H + side * 2, seed * 53 + 7); g.fill(); } else if (B.frame === 'round' || B.frame === 'none') { rrect(g, x0, y0, W, H, m * (B.frame === 'round' ? 0.09 : 0.015)); g.fill(); } else g.fillRect(x0, y0, W, H);
+  if (B.frame === 'brut') { g.shadowColor = 'transparent'; g.fillStyle = '#111'; g.fillRect(x0 + m * 0.045, y0 + m * 0.045, W, H); g.fillRect(x0, y0, W, H); } else if (B.frame === 'arch') { archPath(g, x0, y0, W, H); g.fill(); } else if (B.frame === 'torn') { tornPath(g, x0 - side, y0 - side, W + side * 2, H + side * 2, seed * 53 + 7); g.fill(); } else if (B.frame === 'round' || B.frame === 'none') { rrect(g, x0, y0, W, H, m * (B.frame === 'round' ? 0.09 : 0.015)); g.fill(); } else g.fillRect(x0, y0, W, H);
   g.shadowColor = 'transparent';
   if (B.frame === 'stamp') { g.fillStyle = B.c[0]; const d = m * 0.022; for (let px = x0; px <= -x0 + 1; px += d * 2.6) for (const py of [y0, -y0]) { g.beginPath(); g.arc(px, py, d, 0, TAU); g.fill(); } for (let py = y0; py <= -y0 + 1; py += d * 2.6) for (const px of [x0, -x0]) { g.beginPath(); g.arc(px, py, d, 0, TAU); g.fill(); } }
   if (B.frame === 'film') { g.fillStyle = '#e8e2d0'; for (let px = x0 + m * 0.03; px < -x0 - m * 0.04; px += m * 0.085) for (const py of [y0 + m * 0.03, -y0 - m * 0.08]) { rrect(g, px, py, m * 0.04, m * 0.05, m * 0.008); g.fill(); } }
@@ -5367,11 +5431,12 @@ async function bookAdd(files) {
 function bookClear() { for (const x of book) if (x.url) URL.revokeObjectURL(x.url); book = []; bookFiles = null; bookShow(); }
 
 // ---- the screen: first pick a style, then add your photos ----
-let bookStep = 'pick';
+let bookStep = 'pick', otherPile = [], friendPile = false; // your photos and your friend's are never mixed
+function usePile(friend) { if (friend === friendPile) return; [book, otherPile] = [otherPile, book]; friendPile = friend; }
 function bookShow() {
-  const n = book.length, pages = bookMode === 'pages', make = bookStep === 'make', R = recapNow(), grid = $('bgrid'); bookFiles = null; mine = null;
-  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages;
-  $('bname').textContent = make ? pages ? BOOKS[bookStyle].name : R.name : pages ? 'Scrapbook' : 'Year recap';
+  const n = book.length, pages = bookMode === 'pages', friend = bookMode === 'friend', make = bookStep === 'make', R = friend ? { min: 1 } : recapNow(), grid = $('bgrid'); bookFiles = null; mine = null;
+  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages; $('btitle').hidden = pages || friend;
+  $('bname').textContent = friend ? `For ${friendName()}` : make ? pages ? BOOKS[bookStyle].name : R.name : pages ? 'Scrapbook' : 'Year recap';
   $('bask').textContent = pages ? 'Pick a design for your pages.' : 'Pick a style. Your photos play oldest first.';
   [...$('btpl').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.id === recapId));
   [...$('bstyles').children].forEach((x, i) => x.setAttribute('aria-pressed', i === bookStyle));
@@ -5379,7 +5444,7 @@ function bookShow() {
   if (!make) return;
   const hero = $('bprev'), tall = pages ? 450 : 640; if (hero.height !== tall) hero.height = tall;
   $('bhero').hidden = pages && n > 0; if (pages && !n && demoDone) drawDesign(hero, bookStyle);
-  const chips = pages ? ['Up to 100 photos', 'Videos move', 'Tap a photo to write on it'] : [`${R.min} or more photos`, `Best with ${R.best}`, `Song idea: ${R.song}`];
+  const chips = pages ? ['Up to 100 photos', 'Videos move', 'Tap a photo to write on it'] : friend ? [FRIEND_LOOKS.find(l => l.id === friendLook).name, `Song idea: ${FRIEND_SONG[friendDay]}`] : [`${R.min} or more photos`, `Best with ${R.best}`, `Song idea: ${R.song}`];
   $('binfo').textContent = ''; for (const c of chips) $('binfo').append(mk('span', '', c));
   $('badd').textContent = n ? 'Add more' : 'Add photos and videos'; $('badd').className = !n ? 'go' : pages ? 'wide' : '';
   $('bsong').hidden = pages || !n; $('bsong').textContent = recapSong ? `♪ ${recapSong.name.replace(/\.\w+$/, '').slice(0, 18)}` : 'Add a song';
@@ -5443,7 +5508,7 @@ async function bookFilm(items, o = {}) { // items: { len, draw(g, t, videos), cl
   const was = bookBusy, hero = $('bhero').hidden; bookBusy = true; bookStop = false; c.hidden = false; $('bstop').hidden = false; $('bsave').hidden = true; $('bhero').hidden = true; $('bout').hidden = true; $('bout').pause(); c.width = o.w || 720; c.height = o.h || 1280;
   const g = c.getContext('2d'); ensureAC(); await ac.resume(); const out = ac.createMediaStreamDestination(); let song = null;
   const hush = ac.createConstantSource(); hush.offset.value = 0; hush.connect(out); hush.start(); // without any sound going in, some browsers cut the video short
-  if (recapSong && bookMode === 'recap') try { song = ac.createBufferSource(); song.buffer = await ac.decodeAudioData(await recapSong.arrayBuffer()); song.loop = true; song.connect(out); song.connect(ac.destination); } catch (e) { song = null; status('That song can\'t be read here. Making it without.'); }
+  if (recapSong && bookMode !== 'pages') try { song = ac.createBufferSource(); song.buffer = await ac.decodeAudioData(await recapSong.arrayBuffer()); song.loop = true; song.connect(out); song.connect(ac.destination); } catch (e) { song = null; status('That song can\'t be read here. Making it without.'); }
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   const vs = c.captureStream(30), rec = new MediaRecorder(new MediaStream([...vs.getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: mime, videoBitsPerSecond: 8e6 });
   const parts = []; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const done = new Promise(r => { rec.onstop = r; });
@@ -5505,14 +5570,15 @@ $('bmake').addEventListener('click', async () => { if (bookBusy || !book.length)
 async function makeRecap() {
   BEAT = 0; bookBusy = true;
   if (recapSong) try { ensureAC(); await ac.resume(); BEAT = findBeat(await ac.decodeAudioData(await recapSong.arrayBuffer())); } catch (e) {}
-  await needHand(); bookBusy = false;
-  const R = recapNow(), list = [...book].sort((a, b) => a.at - b.at);
-  await bookVideo(R.build ? R.build(list, bookTitle()) : recapReel(), `mojimoji-${R.id}`);
+  await needCardFonts(); bookBusy = false;
+  const list = [...book].sort((a, b) => a.at - b.at);
+  if (bookMode === 'friend') return bookVideo(friendItems(list), `mojimoji-${friendDay}`);
+  const R = recapNow(); await bookVideo(R.build ? R.build(list, bookTitle()) : recapReel(), `mojimoji-${R.id}`);
 }
 $('breel').addEventListener('click', () => { if (!bookBusy && book.length) bookVideo(pagesReel(), 'mojimoji-scrapbook'); });
 $('bstop').addEventListener('click', () => { bookStop = true; });
 $('bsave').addEventListener('click', bookHand);
-$('bback').addEventListener('click', () => { if (bookBusy) { bookStop = true; return; } $('bout').pause(); if (bookStep === 'make') { bookStep = 'pick'; bookShow(); toTop(); } else show('start'); });
+$('bback').addEventListener('click', () => { if (bookBusy) { bookStop = true; return; } $('bout').pause(); if (bookMode === 'friend') show('friend'); else if (bookStep === 'make') { bookStep = 'pick'; bookShow(); toTop(); } else show('start'); });
 
 // =====================================================================
 // home, and picking a style: everything you can choose shows what it looks like
@@ -5527,15 +5593,18 @@ function buildRecap(id, list, title) {
   return { items, total: items.reduce((a, x) => a + x.len, 0) };
 }
 const sampleRecap = id => SAMPLE[id] ||= buildRecap(id, demoBook(id === 'hundred' ? 100 : id === 'globe' ? 30 : id === 'scrap' ? 8 : 12), 'my 2026');
+function buildFriend(list, id, name) { const beat = BEAT; BEAT = 0; const items = friendItems(list, id, name); BEAT = beat; return { items, total: items.reduce((a, x) => a + x.len, 0) }; }
+const sampleFriend = (id, name = friendName() || 'bestie') => SAMPLE[`${id}|${friendDay}|${name}|${$('fwords').value}`] ||= buildFriend(demoBook(6), id, name);
 function myRecap() { // what you are about to make, with your own photos (videos show one still moment)
-  const key = `${recapId}|${book.length}|${bookTitle()}|${bookStyle}`;
-  if (mine?.key !== key) mine = { key, ...buildRecap(recapId, [...book].sort((a, b) => a.at - b.at), bookTitle()) };
+  const friend = bookMode === 'friend', key = friend ? `${friendLook}|${friendDay}|${friendName()}|${$('fwords').value}|${book.length}` : `${recapId}|${book.length}|${bookTitle()}|${bookStyle}`;
+  const list = () => [...book].sort((a, b) => a.at - b.at);
+  if (mine?.key !== key) mine = { key, ...(friend ? buildFriend(list(), friendLook) : buildRecap(recapId, list(), bookTitle())) };
   return mine;
 }
-function drawRecap(c, P, T) {
+function drawRecap(c, P, T, at = 0.5) { // at: which part shows when the box is shorter than the video
   const g = c.getContext('2d'), k = c.width / RW; let t = T % P.total, it;
   for (it of P.items) { if (t < it.len) break; t -= it.len; }
-  g.setTransform(k, 0, 0, k, 0, (c.height - RH * k) / 2); it.draw(g, Math.min(t, it.len), new Map()); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.setTransform(k, 0, 0, k, 0, (c.height - RH * k) * at); it.draw(g, Math.min(t, it.len), new Map()); g.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 // ---- a page design ----
@@ -5548,7 +5617,7 @@ function drawDesign(c, i, list = demoBook(4)) { // one page in this design
 }
 
 // ---- the four pictures on the first screen ----
-const RECAP_SHOW = ['pile', 'popups', 'digicam', 'globe', 'collage'], BOOK_SHOW = [1, 14, 3, 25, 0];
+const RECAP_SHOW = ['brutal', 'pile', 'digicam', 'globe', 'collage'], BOOK_SHOW = [0, 2, 15, 4, 1];
 const bookPages = []; let madeNow = false; // at most one little picture is made in each turn of the clock
 function drawStrip(c, k, T) { // a frame from a trend's little moving picture
   let p = SPR[k]; if (!p) { if (madeNow) return false; madeNow = true; try { p = SPR[k] = drawSprite(k); } catch (e) { console.warn('example', k, e); return false; } }
@@ -5560,18 +5629,12 @@ function drawReel(c, T) { // words hitting on the beat over a moving picture
   fill(g, pic, 0, 0, W, H, 1.04 + 0.1 * Math.exp(-u * 5)); const flash = n % 3 === 2; if (flash) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff5fb0'; g.fillRect(0, 0, W, H); g.restore(); }
   g.save(); g.translate(W / 2, H / 2); const z = 1 + 0.3 * Math.exp(-u * 9); g.scale(z, z); g.font = `400 ${n % 3 === 1 ? 70 : 104}px Anton, "Arial Narrow", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.fillText(WORDS[n % 3].toUpperCase(), 0, 0, W - 40); g.restore();
 }
-function drawBirthday(c, T) {
-  const g = c.getContext('2d'), W = c.width, H = c.height, P = demoPics(), n = Math.floor(T / 2.4) % 3; g.fillStyle = ['#f6c7b6', '#cfe0c3', '#d9cdee'][n]; g.fillRect(0, 0, W, H);
-  const r = mulberry32(5); for (let i = 0; i < 40; i++) { const x = r() * W, y = (r() * H + T * (20 + r() * 30)) % H; g.save(); g.translate(x, y); g.rotate(r() * TAU + T); g.fillStyle = ['#bd3a1e', '#2f6f86', '#e0a12c', '#fffaf0'][i % 4]; g.fillRect(-5, -2.5, 10, 5); g.restore(); }
-  g.save(); g.translate(W / 2, H * 0.43); g.rotate([-0.05, 0.04, -0.02][n]); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 18; g.fillStyle = '#fffcf6'; g.fillRect(-120, -150, 240, 300); g.shadowColor = 'transparent'; fill(g, P[[3, 0, 9][n]].c, -106, -136, 212, 234); g.restore();
-  g.save(); g.font = `52px ${HW}`; g.textAlign = 'center'; g.fillStyle = '#201b15'; g.fillText('happy birthday!', W / 2, H * 0.89, W - 24); g.restore();
-}
 function drawHome(T) {
   drawReel($('hreel'), T);
-  drawRecap($('hrecap'), sampleRecap(RECAP_SHOW[Math.floor(T / 4) % RECAP_SHOW.length]), T);
+  const R = RECAP_SHOW[Math.floor(T / 4) % RECAP_SHOW.length]; drawRecap($('hrecap'), sampleRecap(R), T, R === 'brutal' ? 0.72 : 0.5);
   const n = Math.floor(T / 2) % BOOK_SHOW.length; if (!bookPages[n]) { const c = bookPages[n] = mk('canvas'); c.width = 360; c.height = 450; drawDesign(c, BOOK_SHOW[n]); }
   $('hbook').getContext('2d').drawImage(bookPages[n], 0, 0);
-  drawBirthday($('hfriend'), T);
+  const F = [['poster', 0.6], ['letter', 0.4], ['chat', 0.75]][Math.floor(T / 5) % 3]; drawRecap($('hfriend'), sampleFriend(F[0], 'bestie'), T, F[1]);
 }
 
 // ---- one clock moves whatever is on screen ----
@@ -5583,8 +5646,8 @@ function homeTick() {
   madeNow = false;
   const T = stillQ.matches ? 1.3 : performance.now() / 1000;
   if (vw === 'start') return drawHome(T);
-  if (vw === 'friend') { for (const b of $('flook').children) drawStrip(b.firstChild, b.dataset.f, T); return; }
-  if (bookStep === 'make') { if (bookMode === 'recap' && !$('bhero').hidden) drawRecap($('bprev'), book.length ? myRecap() : sampleRecap(recapId), T); return; }
+  if (vw === 'friend') { for (const b of $('flook').children) drawRecap(b.firstChild, sampleFriend(b.dataset.f), T + 2.4); return; }
+  if (bookStep === 'make') { if (bookMode !== 'pages' && !$('bhero').hidden) drawRecap($('bprev'), book.length ? myRecap() : bookMode === 'friend' ? sampleFriend(friendLook) : sampleRecap(recapId), T); return; }
   if (bookMode !== 'recap') { const all = $('bstyles').children; for (let k = 0; k < 3 && stylesDrawn < all.length; k++, stylesDrawn++) drawDesign(all[stylesDrawn].firstChild, stylesDrawn); return; }
   const seen = [...$('btpl').children].filter(b => onScreen(b.firstChild)); // a few each time, so the phone stays quick
   for (let k = 0; k < Math.min(4, seen.length); k++) { const b = seen[turn++ % seen.length]; drawRecap(b.firstChild, sampleRecap(b.dataset.id), T); }
@@ -5596,10 +5659,32 @@ function moveHome() {
 // ---- opening the recap or the scrapbook, and choosing a style ----
 const toTop = () => { $('sbook').closest('.start').scrollTop = 0; };
 function openBook(mode) {
-  bookMode = mode; bookStep = 'pick'; show('book'); bookShow(); toTop();
+  usePile(false); bookMode = mode; bookStep = 'pick'; show('book'); bookShow(); toTop();
   Promise.all([needHand(), loadDemo(), document.fonts?.load('700 40px "Archivo Narrow"')]).then(() => { if (vw !== 'book' || bookBusy) return; stylesDrawn = 0; bookShow(); }).catch(() => {});
 }
 function pickedStyle() { bookStep = 'make'; bookShow(); toTop(); }
+// ---- for a friend ----
+const edited = {}; let pileName = ''; // words you changed, by day. Whose photos are in the friend pile
+const friendHas = () => (friendPile ? book : otherPile).length && pileName === friendName();
+function friendShow() {
+  for (const b of $('fday').children) b.setAttribute('aria-pressed', String(b.dataset.f === friendDay));
+  for (const b of $('flook').children) b.setAttribute('aria-pressed', String(b.dataset.f === friendLook));
+  $('fwords').value = edited[friendDay] ?? defaultWords(); $('fgo').textContent = friendHas() ? 'Next' : 'Add their photos';
+}
+function openFriend() { usePile(true); bookMode = 'friend'; bookStep = 'make'; show('book'); bookShow(); toTop(); }
+for (const b of $('fday').children) b.addEventListener('click', () => { friendDay = b.dataset.f; friendShow(); });
+for (const b of $('flook').children) b.addEventListener('click', () => { friendLook = b.dataset.f; friendShow(); });
+$('fname').addEventListener('input', () => { $('fgo').textContent = friendHas() ? 'Next' : 'Add their photos'; });
+$('fwords').addEventListener('input', () => { edited[friendDay] = $('fwords').value; });
+$('dfriend').addEventListener('click', () => { friendShow(); show('friend'); $('fname').closest('.start').scrollTop = 0; Promise.all([needCardFonts(), loadDemo()]).catch(() => {}); });
+$('fback').addEventListener('click', () => show('start'));
+$('fgo').addEventListener('click', () => { if (bookBusy) return; if (!friendName()) { status('Type your friend\'s name first.'); $('fname').focus(); return; } if (friendHas()) openFriend(); else $('ffriend').click(); });
+$('ffriend').addEventListener('change', e => {
+  const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
+  usePile(true); if (pileName !== friendName()) { bookClear(); pileName = friendName(); }
+  openFriend(); bookAdd(fs);
+});
+
 $('drecap').addEventListener('click', () => openBook('recap'));
 $('dbook').addEventListener('click', () => openBook('pages'));
 $('dideas').addEventListener('click', () => { show('ideas'); $('today').focus(); });
@@ -5616,7 +5701,7 @@ BOOKS.forEach((B, i) => {
 for (const [name, keys] of [['Words on your video', ['wordflash', 'brat', 'hardedit', 'paper', 'negative', 'typewriter', 'xmastree']], ['With your photos', ['scrap', 'switch', 'nest', 'months', 'wrapped', 'year']], ['With your video', ['dream', 'reveal', 'window', 'songgag', 'slowmo']]]) {
   $('gtiles').append(mk('h3', '', name)); for (const k of keys) $('gtiles').append($('gtiles').querySelector(`[data-t="${k}"]`));
 }
-loadDemo(); needHand();
+loadDemo(); needCardFonts();
 
 // =====================================================================
 // sound: the song, the video's own sound, or both

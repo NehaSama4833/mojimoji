@@ -7,7 +7,7 @@ const RECIPES = {
   brat: { label: 'Brat edit', style: 'brat', words: 1, cut: 1, need: 'Words and a song', how: 'Small soft lowercase words written straight on your video, one after another, with the song.', say: 'its giving|main character|energy', gap: 0.9, from: 0.1 },
   hardedit: { label: 'Hard edit', style: 'hardedit', words: 1, cut: 1, need: 'Words and a song', how: 'Zooms, shakes and white flashes on every beat, with bold words on top.', say: 'they|never|saw me|coming', gap: 0.45, from: 0.05 },
   dream: { label: 'Flash edit (no words)', trend: 'dream', need: 'A video and a song', from: 0.9 },
-  scrap: { label: 'Scrapbook', trend: 'scrap', need: 'Photos or a video', from: 0.9 },
+  scrap: { label: 'Page flip', trend: 'scrap', need: 'Photos or a video', from: 0.9 },
   switch: { label: 'Before and after', trend: 'switch', need: 'Two photos or a video', from: 1.2, pics: [2, 11] },
   paper: { label: 'Cut-out letters', style: 'paper', words: 1, cut: 1, need: 'Words and a song', how: 'Your words in letters cut out of paper, like a ransom note.', say: 'main|character|energy', gap: 0.45, from: 0.2 },
   nest: { label: 'Photo in a photo', trend: 'nest', need: 'Photos or a video', from: 0.3 },

@@ -102,6 +102,7 @@ function tArchive(L, title) { // a maroon title, then pairs side by side
 }
 // name, how many it needs at least, how many look best, a song that would suit it (the person adds it themselves)
 const RECAPS = [
+  { id: 'brutal', name: 'Brutalist', min: 4, best: '20 to 30', song: '“360” by Charli xcx', build: tBrutal },
   { id: 'scrap', name: 'Scrapbook frames', min: 2, best: '15 to 30', song: '“Iktara” from Wake Up Sid' },
   { id: 'digicam', name: 'Digicam', min: 6, best: '15 to 25', song: '“Teenage Dream” by Katy Perry', build: tDigicam },
   { id: 'tv', name: 'Old TV', min: 6, best: '15 to 20', song: '“Purani Jeans” by Ali Haider', build: tTV },
@@ -116,5 +117,5 @@ const RECAPS = [
   { id: 'hundred', name: 'In 100 photos', min: 30, best: '100', song: '“Dog Days Are Over” by Florence + The Machine', build: tHundred },
   { id: 'archive', name: 'Archiving', min: 8, best: '20 to 30', song: '“Kabira” from Yeh Jawaani Hai Deewani', build: tArchive }
 ];
-let recapId = 'scrap';
+let recapId = 'brutal';
 const recapNow = () => RECAPS.find(r => r.id === recapId);

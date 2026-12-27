@@ -2,6 +2,7 @@
 // our own drawings for the collage designs: a sun, a moon and a star with faces, music notes, folk borders
 // =====================================================================
 const HW = 'Parisienne,"Dancing Script",cursive', HAND = '"Segoe Print","Bradley Hand","Dancing Script",cursive', BOLD = '"Archivo Narrow","Arial Narrow",sans-serif', TYPE = '"Courier New",monospace', SERIF = 'Georgia,"Times New Roman",serif';
+const HEAD = '"Archivo Black","Arial Black",sans-serif', GRO = '"Space Grotesk",system-ui,sans-serif', POPS = ['#ff5b2e', '#ffd23f', '#7fc8ff', '#ff90c2', '#b9f36b'];
 let handAsked = null;
 const needHand = () => handAsked ||= new FontFace('Parisienne', 'url(fonts/parisienne.woff2)').load().then(f => { document.fonts.add(f); }).catch(() => {});
 function artFace(g, s, col) { // closed-lip face with lashes and rosy cheeks, s = size
