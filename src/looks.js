@@ -32,7 +32,7 @@ function funkPage(i, w, h) {
   ctx.globalAlpha = 1;
 }
 function tape(x, y, rot, m, col) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = 0.85; ctx.fillStyle = col; ctx.fillRect(-m * 0.1, -m * 0.028, m * 0.2, m * 0.056); ctx.fillStyle = 'rgba(255,255,255,.65)'; for (let k = -0.09; k < 0.08; k += 0.045) ctx.fillRect(m * k, -m * 0.028, m * 0.016, m * 0.056); ctx.restore(); }
-function sticker(e, x, y, size, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = size * 0.12; ctx.shadowOffsetY = size * 0.05; ctx.fillStyle = '#000'; ctx.fillText(e, 0, 0); ctx.restore(); }
+function sticker(e, x, y, size, rot, g = ctx) { const ctx = g; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = size * 0.12; ctx.shadowOffsetY = size * 0.05; ctx.fillStyle = '#000'; ctx.fillText(e, 0, 0); ctx.restore(); }
 
 // =====================================================================
 // flash edit: no words. On every beat the picture punches in, doubles for a moment and flashes, in warm night colours

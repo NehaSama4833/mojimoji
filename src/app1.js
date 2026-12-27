@@ -12,7 +12,7 @@ const tabsNow = () => (DOOR_TABS[S.door] || DOOR_TABS.vlog).filter(k => allOpen(
 function show(v) {
   if (P.playing) pause();
   vw = v; document.body.dataset.view = v; $('toast').hidden = true;
-  $('shome').hidden = v !== 'start'; $('squick').hidden = v !== 'quick'; $('sline').hidden = v !== 'line'; $('sideas').hidden = v !== 'ideas'; $('sfriend').hidden = v !== 'friend';
+  $('shome').hidden = v !== 'start'; $('squick').hidden = v !== 'quick'; $('sline').hidden = v !== 'line'; $('sideas').hidden = v !== 'ideas'; $('sfriend').hidden = v !== 'friend'; $('sbook').hidden = v !== 'book';
   if (v === 'line') lineStart();
   for (const k of SIDE) $('p-' + k).hidden = k !== v;
   if (v !== 'save') { $('outv').pause(); $('outv').hidden = true; }
@@ -34,7 +34,7 @@ function setTab(t) {
   const have = tabsNow(); $('t-more').hidden = !ed || allOpen();
   if (ed) { if (t && !have.includes(t)) t = ''; if (!t && wideQ.matches) t = have[0]; tab = t; }
   for (const k of TABS) { const on = ed && k === t; $('t-' + k).hidden = !have.includes(k); $('t-' + k).setAttribute('aria-selected', String(on)); $('p-' + k).hidden = !on; }
-  document.body.classList.toggle('open', vw !== 'start' && vw !== 'quick' && vw !== 'line' && vw !== 'ideas' && vw !== 'friend' && vw !== 'trends' && (!ed || !!t));
+  document.body.classList.toggle('open', vw !== 'start' && vw !== 'quick' && vw !== 'line' && vw !== 'ideas' && vw !== 'friend' && vw !== 'book' && vw !== 'trends' && (!ed || !!t));
   $('panels').scrollTop = 0; fitCanvas(); if (pick && (!ed || t !== 'meme')) closePick();
   if (!ed) return;
   if (t === 'cap') renderLines();

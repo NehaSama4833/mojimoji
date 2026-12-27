@@ -54,8 +54,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <!-- ============ first screen: two doors ============ -->
 <style>
 .start{height:100vh;height:100dvh;overflow:auto;background:var(--lime);color:var(--black);display:none}
-body[data-view=start] .start,body[data-view=quick] .start,body[data-view=line] .start,body[data-view=ideas] .start,body[data-view=friend] .start{display:grid}
-body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,body[data-view=ideas] .app,body[data-view=friend] .app,body[data-view=trends] .app{display:none}
+body[data-view=start] .start,body[data-view=quick] .start,body[data-view=line] .start,body[data-view=ideas] .start,body[data-view=friend] .start,body[data-view=book] .start{display:grid}
+body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,body[data-view=ideas] .app,body[data-view=friend] .app,body[data-view=book] .app,body[data-view=trends] .app{display:none}
 .door.three{background:#fff;color:var(--black)}#dfriend canvas{height:96px;aspect-ratio:1}#dfriend i{margin:4px 0 0}
 .pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pills button{background:#fff;color:var(--black);min-height:52px;height:auto;line-height:1.2;padding:6px 4px;border-radius:14px}.pills button[aria-pressed=true]{background:var(--black);color:#fff;font-weight:500}
 #sfriend .big{background:#fff;color:var(--black)}#sfriend .big.go{background:var(--black);color:#fff}
@@ -69,7 +69,12 @@ body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,
 .idea{display:flex;flex-direction:column;gap:8px;background:#fff;color:var(--black);border-radius:22px;padding:16px;line-height:1.35}
 .idea h2{font-size:24px}.idea small{font-size:14px;font-weight:500}.idea ol{padding-left:22px}.idea .big{margin-top:auto}
 #sline .big{background:#fff;color:var(--black)}#sline .big.go{background:var(--black);color:#fff}
-#shome,#squick,#sline,#sideas,#sfriend{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#shome,#squick,#sline,#sideas,#sfriend,#sbook{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#dbook{background:var(--black);color:#fff}#bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#bmore[hidden],#bcv[hidden]{display:none}
+#bmode{grid-template-columns:repeat(2,minmax(0,1fr))}#sbook .big{background:#fff;color:var(--black)}#sbook .big.go{background:var(--black);color:#fff}#btitle{background:#fff;color:var(--black);font-size:18px;min-height:56px;border:2px solid var(--black)}
+#bstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#bstyles button{background:#fff;color:var(--black);font-size:14px;height:auto;min-height:48px;line-height:1.2;padding:6px 4px;border-radius:14px}#bstyles button[aria-pressed=true]{background:var(--black);color:#fff}
+#bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bgrid button{padding:0;height:auto;background:transparent;border-radius:10px;overflow:hidden}#bgrid canvas{display:block;width:100%}
+#bcv{width:60%;justify-self:center;border-radius:14px}
 #squick .big{background:#fff;color:var(--black)}#squick .big.go{background:var(--black);color:#fff;min-height:88px;font-size:22px;border-radius:22px}
 .start .in{margin:auto;width:100%;max-width:1120px;padding:18px 16px 24px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .logo{font-size:26px;white-space:nowrap;line-height:1}.logo span{font-size:.55em;font-weight:500;margin-left:6px}
@@ -83,7 +88,7 @@ body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,
 .door u{display:inline-flex;align-items:center;text-decoration:none;font-weight:500;background:var(--lime);color:var(--black);border-radius:12px;min-height:44px;padding:6px 16px}
 .door.two{background:var(--pink);color:var(--black)}.door.two u{background:var(--black);color:#fff}
 .start button:focus-visible{outline-color:var(--black);outline-offset:4px}
-@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.start .in{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;padding:32px 40px}.start .logo,.start p,#shome,#squick,#sline,#sideas,#sfriend{grid-column:1/-1}#shome{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}#shome h1,#today,#tgo,#thint,#dfriend{grid-column:1/-1}.door{padding:20px;gap:28px;border-radius:34px;font-size:18px}.door canvas{height:min(46dvh,430px);border-radius:22px}.door b{font-size:52px}.door i{margin:12px 0 22px}}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.start .in{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;padding:32px 40px}.start .logo,.start p,#shome,#squick,#sline,#sideas,#sfriend,#sbook{grid-column:1/-1}#shome{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}#shome h1,#today,#tgo,#thint,#dfriend{grid-column:1/-1}.door{padding:20px;gap:28px;border-radius:34px;font-size:18px}.door canvas{height:min(46dvh,430px);border-radius:22px}.door b{font-size:52px}.door i{margin:12px 0 22px}}
 @media(min-width:760px) and (max-width:1000px){.door{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
 body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;display:grid;place-items:center;border:4px dashed var(--lime);border-radius:26px;background:rgba(12,13,8,.72);color:#fff;font:700 38px/1 "Archivo Narrow",sans-serif;pointer-events:none}
 @media(max-height:480px) and (orientation:landscape){.start .in{padding:12px 20px;gap:12px}.start h1{font-size:28px}.door{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;gap:14px;padding:12px;font-size:16px;border-radius:24px}.door canvas{height:54dvh;border-radius:14px}.door b{font-size:30px}.door i{margin:6px 0 10px}}
@@ -98,6 +103,30 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <button class="door two" id="dtrend"><canvas id="demo2" width="360" height="640" role="img" aria-label="Examples of trends: big pink words, a scrapbook and a before and after"></canvas><span><b>Trends</b><i>Pick a trend, then drop in your clip, photos or a song.</i><u>See the trends</u></span></button>
   <button class="door" id="dmeme"><canvas id="demo" width="540" height="960" role="img" aria-label="Example: a little speech bubble talks while words and emojis pop up"></canvas><span><b>Quick meme</b><i>Type one line, or add your video.</i><u>Make a meme</u></span></button>
   <button class="door three" id="dfriend"><canvas id="demo3" width="360" height="360" role="img" aria-label="A little speech bubble with a birthday cake"></canvas><span><b>For a friend</b><i>Birthday, farewell or fest. Name and photos, done.</i></span></button>
+  <button class="big" id="dbook">📒 Scrapbook and year recap</button>
+  </div>
+  <div id="sbook" hidden>
+  <h1>Scrapbook</h1>
+  <div class="pills" id="bmode" role="group" aria-label="What to make"><button data-m="pages">Photo pages</button><button data-m="recap">Year recap</button></div>
+  <p id="bhelp"></p>
+  <input type="text" id="btitle" class="inp" maxlength="24" placeholder="Title, like: my 2026" aria-label="Title" autocomplete="off">
+  <button class="big go" id="badd">Add photos</button>
+  <p id="bnote" role="status"></p>
+  <div id="bstyles" role="group" aria-label="Design"></div>
+  <div id="bmore" hidden>
+  <button class="big" id="bsong">Add a song</button>
+  <button class="big go" id="bmake">Save all pages</button>
+  <button class="big" id="breel">Make these pages a reel</button>
+  <canvas id="bcv" hidden></canvas>
+  <button class="big" id="bstop" hidden>Stop</button>
+  <button class="big go" id="bsave" hidden>Save</button>
+  <button class="big" id="bshuffle">Mix it up</button>
+  <div id="bgrid"></div>
+  <p>Tap a page to save just that one.</p>
+  <button class="big" id="bclear">Remove all</button>
+  </div>
+  <input type="file" id="fbook" accept="image/*,video/*" multiple hidden><input type="file" id="fbsong" accept="audio/*,video/*" hidden>
+  <button class="big" id="bback">Back</button>
   </div>
   <div id="squick" hidden>
   <h1>Quick meme</h1>

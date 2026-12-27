@@ -32,6 +32,7 @@ mojimoji helps people make a funny reel or meme without knowing how to edit. It 
 | `files.js` | joining several videos, and saving the sound out of a video |
 | `looks.js` | Brat words on the video, scrapbook dressing, the flash edit |
 | `pick.js` | adding several photos and videos, plain steps, the speed curve, matching words to a song |
+| `book.js` | scrapbook pages for Instagram (12 designs, up to 80 photos) and the year recap video |
 | `film.js` | "Film it now": shots per trend, countdown, recording, the camera-app way and joining |
 | `draw.js` | Our own character `moji(g, mood, t)`, joke cards `CARDS`, scenes and effects `FXS` |
 | `snd.js` | 16 sounds made in code |
