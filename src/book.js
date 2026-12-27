@@ -1,9 +1,12 @@
 // =====================================================================
 // scrapbook pages for Instagram (up to 80 photos), and a year recap video from photos and videos
 // =====================================================================
-const BOOK_MAX = 80, PW = 1080, PH = 1350, HAND = '"Segoe Print","Bradley Hand","Dancing Script",cursive', BOLD = '"Archivo Narrow","Arial Narrow",sans-serif', TYPE = '"Courier New",monospace', SERIF = 'Georgia,"Times New Roman",serif';
+let PH = 1350; // 1350: an Instagram post. 1920: a story
+const BOOK_MAX = 80, PW = 1080, HAND = '"Segoe Print","Bradley Hand","Dancing Script",cursive', BOLD = '"Archivo Narrow","Arial Narrow",sans-serif', TYPE = '"Courier New",monospace', SERIF = 'Georgia,"Times New Roman",serif';
 // bg: what the page is made of. frame: how each photo sits on it
 const BOOKS = [
+  { name: 'Folk night', bg: 'folk', c: ['#a8322b', '#d9c48f'], frame: 'bare', ink: '#141010', font: HW, st: [], per: 5 },
+  { name: 'Purple collage', bg: 'team', c: ['#1b0f4a', '#2b1670'], frame: 'mat', ink: '#ffffff', font: BOLD, st: [], per: 7 },
   { name: 'Polaroid wall', bg: 'plain', c: ['#e9dfd0', '#d8cab4'], frame: 'polaroid', ink: '#2b2118', font: HAND, st: ['📌', '✨'] },
   { name: 'Pink washi', bg: 'dots', c: ['#ff8fbf', '#ffd3e6'], frame: 'tape', ink: '#3a0a22', font: HAND, st: ['🎀', '💖', '🌸'] },
   { name: 'Newspaper', bg: 'news', c: ['#efe9dc', '#55504744'], frame: 'white', ink: '#161512', font: SERIF, st: [] },
@@ -29,7 +32,9 @@ const CELLS = [
 let book = [], bookVids = 0, bookStyle = 0, bookSeed = 1, bookMode = 'pages', bookFiles = null, bookStop = false, bookBusy = false, recapSong = null;
 
 function bookBack(g, B, W, H, seed) {
+  if (B.bg === 'folk') { folkBack(g, W, H, seed); return; }
   const [a, b, c] = B.c, r = mulberry32(seed * 131 + 7), u = W / 1080; g.fillStyle = a; g.fillRect(0, 0, W, H);
+  if (B.bg === 'team') { g.fillStyle = b; g.font = `700 ${150 * u}px ${BOLD}`; g.textBaseline = 'middle'; const t = `${bookTitle()}  `.repeat(6); for (let y = 70 * u, i = 0; y < H; y += 150 * u, i++) g.fillText(t, -(i % 4) * 170 * u, y); return; }
   if (B.bg === 'plain' || B.bg === 'glow') { const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, a); q.addColorStop(B.bg === 'glow' ? 0.5 : 1, b); if (c) q.addColorStop(1, c); g.fillStyle = q; g.fillRect(0, 0, W, H); }
   g.fillStyle = b; g.strokeStyle = b;
   if (B.bg === 'dots') for (let y = 0, k = 0; y < H + 90 * u; y += 90 * u, k++) for (let x = k % 2 ? 45 * u : 0; x < W + 90 * u; x += 90 * u) { g.beginPath(); g.arc(x, y, 14 * u, 0, TAU); g.fill(); }
@@ -46,6 +51,11 @@ function bookCard(g, B, img, x, y, w, h, seed, zoom = 1) {
   const r = mulberry32(seed * 977 + 3), m = Math.min(w, h), iw = img.videoWidth || img.width, ih = img.videoHeight || img.height;
   const rot = B.frame === 'none' ? 0 : (r() - 0.5) * (B.frame === 'film' ? 0.06 : 0.13), side = m * (B.frame === 'none' ? 0 : B.frame === 'film' ? 0.035 : 0.045);
   const top = B.frame === 'film' ? m * 0.11 : side, bot = B.frame === 'polaroid' || B.frame === 'pin' ? m * 0.15 : top;
+  if (B.frame === 'mat' || B.frame === 'bare') { // collages: the photo fills its place
+    const b = B.frame === 'mat' ? Math.max(8, m * 0.028) : 0; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(B.frame === 'mat' ? (r() - 0.5) * 0.06 : 0);
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = m * 0.06; g.shadowOffsetY = m * 0.02; g.fillStyle = '#f6efe0'; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = 'transparent';
+    g.beginPath(); g.rect(-w / 2 + b, -h / 2 + b, w - 2 * b, h - 2 * b); g.clip(); g.scale(zoom, zoom); drawCover(g, img, iw, ih, -w / 2 + b, -h / 2 + b, w - 2 * b, h - 2 * b); g.restore(); return;
+  }
   // the frame takes the shape of the photo, as far as the box allows
   const fit = clamp((w * 0.95 - side * 2) / (h * 0.95 - top - bot), 0.55, 1.8), shape = clamp(iw / ih, fit * 0.82, fit * 1.22); let pw = w * 0.95 - side * 2, ph = pw / shape; if (ph > h * 0.95 - top - bot) { ph = h * 0.95 - top - bot; pw = ph * shape; }
   const W = pw + side * 2, H = ph + top + bot, x0 = -W / 2, y0 = -H / 2;
@@ -98,38 +108,74 @@ function bookMast(g) {
   g.fillStyle = '#efe9dc'; g.fillRect(40, 30, PW - 80, 170); g.fillStyle = '#161512'; g.fillRect(40, 30, PW - 80, 7); g.fillRect(40, 193, PW - 80, 7);
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 92px ${SERIF}`; g.fillText('THE DAILY MEMORY', PW / 2, 100, PW - 140); g.font = `italic 34px ${SERIF}`; g.fillText('special edition  •  everything that happened  •  priceless', PW / 2, 166, PW - 140);
 }
-function bookBleed(g, page, i) {
+function bookBleed(g, page, i, pic, hits) {
   g.fillStyle = '#fff'; g.fillRect(0, 0, PW, PH);
   const n = page.list.length, flip = (i + bookSeed) % 2, rows = n === 1 ? [1] : n === 2 ? [1, 1] : n === 3 ? [1, 2] : n === 4 ? [2, 2] : n === 5 ? [2, 1, 2] : [2, 2, 2], R = flip ? [...rows].reverse() : rows; let k = 0;
-  R.forEach((c, row) => { for (let j = 0; j < c; j++, k++) { const im = book[page.list[k]].img, x = j * PW / c, y = row * PH / R.length; drawCover(g, im, im.width, im.height, x + 7, y + 7, PW / c - 14, PH / R.length - 14); } });
+  R.forEach((c, row) => { for (let j = 0; j < c; j++, k++) { const im = pic(page.list[k]), x = j * PW / c, y = row * PH / R.length; drawCover(g, im, im.videoWidth || im.width, im.videoHeight || im.height, x + 7, y + 7, PW / c - 14, PH / R.length - 14); hits.push([page.list[k], x, y, PW / c, PH / R.length]); } });
 }
 
 // ---- the pages ----
 const bookTitle = () => $('btitle').value.trim() || `my ${new Date().getFullYear()}`;
-function bookPlan() { // page 1 is the cover, then up to 19 pages: 20 is the most Instagram takes in one post
-  const rest = book.length - 1, P = Math.min(19, Math.ceil(rest / 3)), pages = [{ cover: true, list: [0] }];
+// collages: where the photos go, by how many there are
+const PACK = [
+  [[.05, .07, .9, .84]],
+  [[.03, .03, .82, .48], [.15, .49, .82, .48]],
+  [[.02, .02, .96, .44], [.02, .45, .55, .53], [.46, .49, .52, .48]],
+  [[.02, .02, .72, .42], [.52, .24, .46, .34], [.02, .45, .52, .53], [.47, .58, .51, .39]],
+  [[.02, .015, .96, .39], [.02, .4, .39, .31], [.41, .39, .57, .3], [.02, .71, .5, .27], [.52, .69, .46, .29]],
+  [[.02, .015, .96, .34], [.015, .36, .37, .3], [.39, .35, .595, .3], [.015, .665, .45, .32], [.47, .655, .28, .33], [.75, .66, .235, .28]],
+  [[.02, .015, .96, .315], [.015, .335, .34, .28], [.365, .33, .62, .275], [.015, .62, .42, .365], [.44, .61, .235, .3], [.68, .61, .305, .19], [.68, .805, .305, .175]],
+  [[.02, .012, .96, .295], [.015, .312, .34, .27], [.365, .308, .62, .265], [.015, .59, .39, .25], [.415, .58, .24, .3], [.665, .58, .32, .21], [.015, .845, .39, .14], [.67, .8, .315, .185]]
+];
+const FOLK = [ // folk night: smaller photos, so the drawings show
+  [[.13, .2, .74, .58]],
+  [[.04, .09, .62, .38], [.34, .52, .62, .38]],
+  [[.03, .08, .5, .31], [.45, .36, .52, .31], [.06, .65, .55, .27]],
+  [[.03, .08, .46, .3], [.53, .15, .44, .3], [.04, .52, .47, .28], [.5, .62, .46, .3]],
+  [[.02, .03, .4, .26], [.6, .07, .37, .27], [.5, .39, .4, .25], [.05, .59, .5, .23], [.56, .72, .38, .22]],
+  [[.02, .03, .4, .25], [.6, .07, .37, .25], [.06, .34, .38, .24], [.53, .39, .4, .24], [.04, .62, .46, .23], [.56, .68, .39, .24]]
+];
+function bookPlan() { // 20 pages is the most Instagram takes in one post. Collages put photos on the cover too
+  const B = BOOKS[bookStyle], packed = !!B.per, first = packed ? 0 : 1, rest = book.length - first, per = B.per || 3;
+  const P = Math.min(20 - first, Math.ceil(rest / per)), pages = packed ? [] : [{ cover: true, list: [0] }];
   const counts = Array.from({ length: P }, (_, i) => Math.floor(rest / P) + (i < rest % P ? 1 : 0));
-  for (let i = 0; i + 1 < counts.length; i += 2) if (counts[i] < 6 && counts[i + 1] > 1 && (i + bookSeed) % 3) { counts[i]++; counts[i + 1]--; }
-  let n = 1; for (const c of counts) { pages.push({ list: Array.from({ length: c }, () => n++) }); }
+  let n = first; for (const c of counts) pages.push({ list: Array.from({ length: c }, () => n++) });
+  if (packed && pages[0]) pages[0].title = true;
   return pages;
 }
-function bookPage(cvs, page, i) {
+function bookPage(cvs, page, i, live) { // live: videos that are playing, by the number of the photo
   const g = cvs.getContext('2d'), B = BOOKS[bookStyle]; g.setTransform(cvs.width / PW, 0, 0, cvs.height / PH, 0, 0); bookBack(g, B, PW, PH, bookSeed + i);
-  if (B.name === 'Magazine') {
-    if (page.cover) { const im = book[0].img; drawCover(g, im, im.width, im.height, 0, 0, PW, PH); g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 30; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 210px ${BOLD}`; g.fillText(bookTitle().toUpperCase(), PW / 2, 190, PW - 60); g.restore(); bookTag(g, B, 'THE PHOTO ISSUE', PW / 2, PH - 110, 60, 0); }
-    else { bookBleed(g, page, i); bookTag(g, B, SAYS[(i + bookSeed) % SAYS.length], (i % 2 ? 0.3 : 0.7) * PW, PH * 0.93, 48, -0.04); }
-    return cvs;
-  }
-  if (page.cover) {
-    if (B.name === 'Newspaper') { bookCard(g, B, book[0].img, 40, 340, PW - 80, PH - 370, bookSeed * 7); bookMast(g); bookTag(g, B, bookTitle().toUpperCase(), PW / 2, 290, 96, -0.02); }
-    else { bookCard(g, B, book[0].img, 70, 280, PW - 140, PH - 330, bookSeed * 7); bookExtra(g, B, bookSeed); bookTag(g, B, bookTitle(), PW / 2, 170, 140, -0.04); }
+  const hits = page.hits = [], pic = n => (live && live.get(n)) || book[n].img, flip = (i + bookSeed) % 2;
+  const put = (n, x, y, w, h) => { bookCard(g, B, pic(n), x, y, w, h, bookSeed * 31 + n); hits.push([n, x, y, w, h]); };
+  const words = () => { for (const [n, x, y, w, h] of hits) if (book[n].cap) bookCaption(g, book[n].cap, x + w / 2, y + h - Math.min(70, h * 0.16), w * 0.92, Math.min(84, Math.max(46, w * 0.13))); };
+  if (B.name === 'Folk night') {
+    folkArt(g, PW, PH, bookSeed + i);
+    page.list.forEach((n, k) => { const [x, y, w, h] = FOLK[Math.min(5, page.list.length - 1)][k % 6]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
+    folkFront(g, PW, PH, bookSeed + i); words();
+    if (page.title) bookTag(g, B, bookTitle(), PW / 2, PH - 72, 96, -0.03);
+  } else if (B.name === 'Purple collage') {
+    page.list.forEach((n, k) => { const [x, y, w, h] = PACK[page.list.length - 1][k]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
+    const at = hits.length > 2 ? hits[1] : hits[0];
+    ticket(g, (flip ? 0.84 : 0.16) * PW, at[2] - 6, 250, 96, flip ? 0.08 : -0.08, '#d9ccff'); ticket(g, (flip ? 0.12 : 0.88) * PW, PH * 0.6, 170, 70, flip ? -0.5 : 0.5, '#f4eeda');
+    starShape(g, (flip ? 0.06 : 0.94) * PW, at[2] + 8, 62, 34, 8, '#fff'); starShape(g, (flip ? 0.06 : 0.94) * PW, at[2] + 8, 34, 16, 8, '#2b1670');
+    words(); if (page.title) bookTag(g, B, bookTitle(), PW / 2, at[2], 92, -0.04);
+  } else if (B.name === 'Magazine') {
+    if (page.cover) { const im = pic(0); drawCover(g, im, im.videoWidth || im.width, im.videoHeight || im.height, 0, 0, PW, PH); hits.push([0, 0, 0, PW, PH]); g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 30; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 210px ${BOLD}`; g.fillText(bookTitle().toUpperCase(), PW / 2, 190, PW - 60); g.restore(); bookTag(g, B, 'THE PHOTO ISSUE', PW / 2, PH - 110, 60, 0); }
+    else { bookBleed(g, page, i, pic, hits); words(); }
+  } else if (page.cover) {
+    if (B.name === 'Newspaper') { put(0, 40, 340, PW - 80, PH - 370); bookMast(g); bookTag(g, B, bookTitle().toUpperCase(), PW / 2, 290, 96, -0.02); }
+    else { put(0, 70, 280, PW - 140, PH - 330); bookExtra(g, B, bookSeed); bookTag(g, B, bookTitle(), PW / 2, 170, 140, -0.04); }
+    words(); bookStickers(g, B, PW, PH, bookSeed + i);
   } else {
-    const flip = (i + bookSeed) % 2;
-    page.list.forEach((n, k) => { const [x, y, w, h] = CELLS[page.list.length - 1][k]; bookCard(g, B, book[n].img, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH, bookSeed * 31 + n); });
-    bookExtra(g, B, bookSeed + i); bookTag(g, B, SAYS[(i + bookSeed) % SAYS.length], (flip ? 0.3 : 0.7) * PW, PH * 0.962, 50, flip ? 0.05 : -0.05);
+    page.list.forEach((n, k) => { const [x, y, w, h] = CELLS[page.list.length - 1][k]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
+    bookExtra(g, B, bookSeed + i); words(); bookStickers(g, B, PW, PH, bookSeed + i);
   }
-  bookStickers(g, B, PW, PH, bookSeed + i);
   return cvs;
+}
+function bookCaption(g, text, x, y, max, size) { // handwriting across the photo, readable on light and dark
+  g.save(); g.font = `${size}px ${HW}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const w = g.measureText(text).width; if (w > max) g.font = `${size * max / w}px ${HW}`;
+  g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = size * 0.25; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(30,14,10,.55)'; g.lineWidth = size * 0.07; g.strokeText(text, x, y); g.fillText(text, x, y); g.restore();
 }
 
 // ---- adding ----
@@ -145,19 +191,18 @@ async function bookAdd(files) {
   if (bookBusy) return; bookBusy = true; bookFiles = null; let bad = 0, over = 0;
   for (let i = 0; i < files.length; i++) {
     const f = files[i], vid = isVid(f); if (!vid && !isImg(f)) continue;
-    if (vid && bookMode === 'pages') { bad++; continue; }
     if (book.length >= BOOK_MAX) { over++; continue; }
     $('bnote').textContent = `Adding ${i + 1} of ${files.length}…`;
     try {
       if (vid) {
         const url = URL.createObjectURL(f), v = await openClip(url), d = isFinite(v.duration) ? v.duration : 0; await seekTo(v, d / 2);
-        const c = mk('canvas'); c.width = 320; c.height = Math.round(320 * v.videoHeight / v.videoWidth) || 320; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        const c = mk('canvas'); c.width = 800; c.height = Math.round(800 * v.videoHeight / v.videoWidth) || 800; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
         v.removeAttribute('src'); v.load(); book.push({ vid: true, url, dur: d, img: c, at: f.lastModified, name: f.name });
       } else book.push({ img: await smallPic(f, 1000), at: f.lastModified, name: f.name });
     } catch (e) { console.warn('book add', e); bad++; }
   }
   bookBusy = false;
-  bookShow(); if (bad || over) status(over ? `${BOOK_MAX} is the most. I kept the first ${BOOK_MAX}.` : bookMode === 'pages' ? `${bad} left out. Pages take photos; videos go in Year recap.` : `${bad} couldn't be opened here.`);
+  bookShow(); if (bad || over) status(over ? `${BOOK_MAX} is the most. I kept the first ${BOOK_MAX}.` : `${bad} couldn't be opened here.`);
 }
 function bookClear() { for (const x of book) if (x.url) URL.revokeObjectURL(x.url); book = []; bookFiles = null; bookShow(); }
 
@@ -165,14 +210,34 @@ function bookClear() { for (const x of book) if (x.url) URL.revokeObjectURL(x.ur
 function bookShow() {
   const n = book.length, pages = bookMode === 'pages', grid = $('bgrid'); bookFiles = null;
   for (const b of $('bmode').children) b.setAttribute('aria-pressed', b.dataset.m === bookMode);
-  $('bhelp').textContent = pages ? 'Add up to 80 photos. You get ready-made pages for one Instagram post.' : 'Add up to 80 photos and videos. You get one video of your year, oldest first. 3 seconds from the middle of each video.';
-  $('badd').textContent = n ? 'Add more' : pages ? 'Add photos' : 'Add photos and videos';
+  $('bhelp').textContent = pages ? 'Add up to 80 photos and videos. A page with a video moves. Tap a photo on a page to write on it.' : 'Add up to 80 photos and videos. You get one video of your year, oldest first. 3 seconds from the middle of each video.';
+  $('badd').textContent = n ? 'Add more' : 'Add photos and videos';
   $('bnote').textContent = n ? `${n} added.` : '';
   $('bmore').hidden = !n; $('bsong').hidden = pages; $('bshuffle').hidden = !pages; $('breel').hidden = !pages;
   $('bsong').textContent = recapSong ? `Song: ${recapSong.name.slice(0, 22)}` : 'Add a song (or keep your video sound)';
   $('bmake').textContent = pages ? 'Save all pages' : 'Make my recap video';
-  $('bsave').hidden = true; grid.textContent = ''; if (!n) return;
-  if (pages) bookPlan().forEach((p, i) => { const b = mk('button'), c = mk('canvas'); c.width = 270; c.height = 338; bookPage(c, p, i); b.append(c); b.setAttribute('aria-label', `Save page ${i + 1}`); b.addEventListener('click', async () => handOver(await pageBlob(p, i), `mojimoji-page-${i + 1}.jpg`)); grid.append(b); });
+  $('bsize').hidden = !pages; for (const b of $('bsize').children) b.setAttribute('aria-pressed', +b.dataset.h === PH);
+  grid.after($('bwrite')); $('bsave').hidden = true; $('bwrite').hidden = true; grid.textContent = ''; if (!n) return;
+  if (pages) bookPlan().forEach((p, i) => {
+    const d = mk('div'), c = mk('canvas'), save = mk('button', 'bsv', p.list.some(k => book[k].vid) ? `Save page ${i + 1} (video)` : `Save page ${i + 1}`); c.width = 270; c.height = Math.round(270 * PH / PW); bookPage(c, p, i);
+    c.addEventListener('click', e => { // which photo was tapped
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PW, y = (e.clientY - r.top) / r.height * PH, hit = [...p.hits].reverse().find(([, a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h);
+      if (hit) bookWrite(hit[0], c, p, i);
+    });
+    save.addEventListener('click', async () => { if (bookBusy) return; const f = await pageFile(p, i); if (f) handOver(f, f.name); });
+    d.append(c, save); grid.append(d);
+  });
+}
+let writing = null;
+function bookWrite(n, c, p, i) { if (bookBusy) return; writing = { n, c, p, i }; $('bwrite').hidden = false; $('bword').value = book[n].cap || ''; c.parentNode.after($('bwrite')); $('bword').focus(); }
+function bookWrote() { if (!writing) return; const { n, c, p, i } = writing; book[n].cap = $('bword').value.trim(); bookPage(c, p, i); $('bwrite').hidden = true; bookFiles = null; $('bsave').hidden = true; writing = null; }
+async function pageFile(p, i) { // a picture, or a short video if something on the page moves
+  const num = String(i + 1).padStart(2, '0');
+  if (!p.list.some(k => book[k].vid)) return new File([await pageBlob(p, i)], `mojimoji-${num}.jpg`, { type: 'image/jpeg' });
+  const clips = p.list.filter(k => book[k].vid).slice(0, 4).map(k => ({ key: k, url: book[k].url, start: Math.max(0, book[k].dur / 2 - 2.5) })), c = mk('canvas'); c.width = PW; c.height = PH;
+  bookPage(c, p, i); // the still parts are painted once
+  const item = { len: 5, clips, draw: (g, t, live) => { bookPage(c, p, i, live); g.drawImage(c, 0, 0); } };
+  return bookFilm([item], { w: PW, h: PH, name: `mojimoji-${num}` });
 }
 const pageBlob = (p, i) => { const c = mk('canvas'); c.width = PW; c.height = PH; bookPage(c, p, i); return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); };
 function zip(files) { // many pictures in one file, for browsers that can't share them all at once
@@ -187,9 +252,9 @@ function zip(files) { // many pictures in one file, for browsers that can't shar
   const size = dir.reduce((a, b) => a + b.length, 0);
   return new Blob([...parts, ...dir, le([[0x06054b50, 4], [0, 4], [files.length, 2], [files.length, 2], [size, 4], [at, 4], [0, 2]])], { type: 'application/zip' });
 }
-async function bookReady() { // step 1: make the pictures. Step 2 is its own tap, or phones refuse to open the share sheet
+async function bookReady() { // step 1: make the pages. Step 2 is its own tap, or phones refuse to open the share sheet
   const plan = bookPlan(), files = [];
-  for (let i = 0; i < plan.length; i++) { $('bnote').textContent = `Making page ${i + 1} of ${plan.length}…`; files.push(new File([await pageBlob(plan[i], i)], `mojimoji-${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' })); await sleep(0); }
+  for (let i = 0; i < plan.length; i++) { $('bnote').textContent = `Making page ${i + 1} of ${plan.length}…`; const f = await pageFile(plan[i], i); if (!f) return; files.push(f); await sleep(0); }
   bookFiles = files; $('bnote').textContent = `${files.length} pages are ready.`; $('bsave').hidden = false; $('bsave').textContent = 'Save them to my phone'; $('bsave').scrollIntoView({ block: 'nearest' });
 }
 async function bookHand() {
@@ -200,39 +265,44 @@ async function bookHand() {
 }
 
 // ---- the video: your pages as a reel, or your year ----
-async function bookFilm(items) { // items: { len, draw(g, t), video?, start? }
+async function bookFilm(items, o = {}) { // items: { len, draw(g, t, videos), clips? }. Gives back the video file
   const mime = window.MediaRecorder && MIMES.find(m => MediaRecorder.isTypeSupported(m)), c = $('bcv');
-  if (!mime || !c.captureStream) { status('This browser can\'t make videos. Try Chrome or Safari.'); return; }
-  bookBusy = true; bookStop = false; c.hidden = false; $('bstop').hidden = false; $('bsave').hidden = true; c.width = 720; c.height = 1280;
+  if (!mime || !c.captureStream) { status('This browser can\'t make videos. Try Chrome or Safari.'); return null; }
+  const was = bookBusy; bookBusy = true; bookStop = false; c.hidden = false; $('bstop').hidden = false; $('bsave').hidden = true; c.width = o.w || 720; c.height = o.h || 1280;
   const g = c.getContext('2d'); ensureAC(); await ac.resume(); const out = ac.createMediaStreamDestination(); let song = null;
   const hush = ac.createConstantSource(); hush.offset.value = 0; hush.connect(out); hush.start(); // without any sound going in, some browsers cut the video short
   if (recapSong && bookMode === 'recap') try { song = ac.createBufferSource(); song.buffer = await ac.decodeAudioData(await recapSong.arrayBuffer()); song.loop = true; song.connect(out); song.connect(ac.destination); } catch (e) { song = null; status('That song can\'t be read here. Making it without.'); }
-  items[0].draw(g, 0);
-  const vs = c.captureStream(30), rec = new MediaRecorder(new MediaStream([...vs.getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: mime, videoBitsPerSecond: 6e6 });
+  g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  const vs = c.captureStream(30), rec = new MediaRecorder(new MediaStream([...vs.getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: mime, videoBitsPerSecond: 8e6 });
   const parts = []; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const done = new Promise(r => { rec.onstop = r; });
-  rec.start(500); song?.start();
+  rec.start(500); rec.pause(); song?.start();
   c.scrollIntoView({ block: 'nearest' });
   for (let i = 0; i < items.length && !bookStop; i++) {
-    const it = items[i]; let v = null, src = null; $('bnote').textContent = `Recording ${i + 1} of ${items.length}. Keep this screen open.`;
-    if (it.url) try {
-      rec.pause(); // the clip loads while nothing is being recorded
-      v = await openClip(it.url); await seekTo(v, it.start);
-      if (!song) { src = ac.createMediaElementSource(v); src.connect(out); src.connect(ac.destination); } else v.muted = true;
-      await v.play().catch(() => { v.muted = true; return v.play(); });
-    } catch (e) { console.warn('recap clip', e); v = null; }
-    if (rec.state === 'paused') rec.resume(); const t0 = performance.now();
-    for (let t = 0; t < it.len && !bookStop; t = (performance.now() - t0) / 1000) { it.draw(g, t, v); await sleep(30); }
-    if (v) { v.pause(); src?.disconnect(); v.removeAttribute('src'); v.load(); }
+    const it = items[i], live = new Map(), srcs = []; $('bnote').textContent = items.length > 1 ? `Recording ${i + 1} of ${items.length}. Keep this screen open.` : 'Recording. Keep this screen open.';
+    if (it.clips?.length) {
+      rec.pause(); // the clips load while nothing is being recorded
+      for (const [k, clip] of it.clips.entries()) try {
+        const v = await openClip(clip.url); v.loop = true; await seekTo(v, clip.start);
+        if (!song && !k) { const src = ac.createMediaElementSource(v); src.connect(out); src.connect(ac.destination); srcs.push(src); } else v.muted = true;
+        await v.play().catch(() => { v.muted = true; return v.play(); }); live.set(clip.key, v);
+      } catch (e) { console.warn('recap clip', e); }
+    }
+    it.draw(g, 0, live); if (rec.state === 'paused') rec.resume(); const t0 = performance.now();
+    for (let t = 0; t < it.len && !bookStop; t = (performance.now() - t0) / 1000) { it.draw(g, t, live); await sleep(30); }
+    for (const v of live.values()) { v.pause(); v.removeAttribute('src'); v.load(); } for (const x of srcs) x.disconnect();
   }
-  rec.stop(); await done; try { song?.stop(); } catch (e) {} hush.stop(); vs.getTracks().forEach(x => x.stop()); bookBusy = false; $('bstop').hidden = true; c.hidden = true;
-  if (bookStop) { $('bnote').textContent = 'Stopped.'; return; }
-  const blob = new Blob(parts, { type: mime.split(';')[0] }), name = `mojimoji-${bookMode === 'pages' ? 'scrapbook' : 'recap'}.${mime.includes('mp4') ? 'mp4' : 'webm'}`;
-  bookFiles = [new File([blob], name, { type: blob.type })]; $('bnote').textContent = 'Your video is ready.'; $('bsave').hidden = false; $('bsave').textContent = 'Save the video'; $('bsave').scrollIntoView({ block: 'nearest' });
+  rec.stop(); await done; try { song?.stop(); } catch (e) {} hush.stop(); vs.getTracks().forEach(x => x.stop()); bookBusy = was; $('bstop').hidden = true; c.hidden = true;
+  if (bookStop) { $('bnote').textContent = 'Stopped.'; return null; }
+  return new File([new Blob(parts, { type: mime.split(';')[0] })], `${o.name || 'mojimoji-video'}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime.split(';')[0] });
+}
+async function bookVideo(items, name) {
+  const f = await bookFilm(items, { name }); if (!f) return;
+  bookFiles = [f]; $('bnote').textContent = 'Your video is ready.'; $('bsave').hidden = false; $('bsave').textContent = 'Save the video'; $('bsave').scrollIntoView({ block: 'nearest' });
 }
 function pagesReel() {
   const B = BOOKS[bookStyle];
-  return bookPlan().map((p, i) => { const page = mk('canvas'); page.width = 720; page.height = 900; bookPage(page, p, i);
-    return { len: 1.6, draw: (g, t) => { bookBack(g, B, 720, 1280, bookSeed); const z = 1 + 0.03 * t / 1.6 + 0.05 * Math.exp(-t / 0.09); g.save(); g.translate(360, 640); g.scale(z, z); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 30; g.drawImage(page, -340, -425, 680, 850); g.restore(); } }; });
+  return bookPlan().map((p, i) => { const page = mk('canvas'); page.width = 720; page.height = Math.round(720 * PH / PW); bookPage(page, p, i);
+    return { len: 1.6, draw: (g, t) => { bookBack(g, B, 720, 1280, bookSeed); const z = 1 + 0.03 * t / 1.6 + 0.05 * Math.exp(-t / 0.09); g.save(); g.translate(360, 640); g.scale(z, z); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 30; const h = Math.min(1240, 680 * PH / PW), w = h * PW / PH; g.drawImage(page, -w / 2, -h / 2, w, h); g.restore(); } }; });
 }
 function recapReel() {
   const B = BOOKS[bookStyle], list = [...book].sort((a, b) => a.at - b.at), months = new Set(list.map(x => new Date(x.at).toISOString().slice(0, 7))).size > 1;
@@ -240,14 +310,16 @@ function recapReel() {
   const card = (text, small) => ({ len: 2, draw: (g, t) => { bookBack(g, B, 720, 1280, bookSeed); const z = 1 + 0.12 * Math.exp(-t / 0.15); g.save(); g.translate(360, 640); g.scale(z, z); bookWords(g, B, text, 0, -30, 120, 640); bookWords(g, B, small, 0, 80, 46, 620); g.restore(); bookStickers(g, B, 720, 1280, bookSeed); } });
   const items = list.map((x, i) => {
     const len = Math.max(0.6, (x.vid ? Math.min(3, x.dur || 3) : 1.6) * k), label = months ? new Date(x.at).toLocaleString('en', { month: 'long' }).toLowerCase() : '';
-    return { len, url: x.vid ? x.url : null, start: x.vid ? Math.max(0, x.dur / 2 - len / 2) : 0,
-      draw: (g, t, v) => { bookBack(g, B, 720, 1280, bookSeed + i); bookCard(g, B, v && v.readyState > 1 ? v : x.img, 20, 100, 680, 1030, bookSeed * 31 + i, x.vid ? 1 : 1 + 0.07 * t / len); if (label) bookWords(g, B, label, 360, 1190, 64, 640); bookStickers(g, B, 720, 1280, bookSeed + i); } };
+    return { len, clips: x.vid ? [{ key: 0, url: x.url, start: Math.max(0, x.dur / 2 - len / 2) }] : [],
+      draw: (g, t, live) => { const v = live?.get(0); bookBack(g, B, 720, 1280, bookSeed + i); bookCard(g, B, v && v.readyState > 1 ? v : x.img, 20, 100, 680, 1030, bookSeed * 31 + i, x.vid ? 1 : 1 + 0.07 * t / len); if (label) bookWords(g, B, label, 360, 1190, 64, 640); bookStickers(g, B, 720, 1280, bookSeed + i); } };
   });
   return [card(bookTitle(), 'a little recap'), ...items, card('that was it', 'see you next year')];
 }
 
-$('dbook').addEventListener('click', () => { show('book'); bookShow(); document.fonts?.load('700 40px "Archivo Narrow"').then(() => { if (vw === 'book' && !bookBusy) bookShow(); }).catch(() => {}); });
-$('bmode').addEventListener('click', e => { const m = e.target.dataset.m; if (!m || bookBusy || m === bookMode) return; bookMode = m; if (m === 'pages') { for (const x of book) if (x.url) URL.revokeObjectURL(x.url); book = book.filter(x => !x.vid); } bookShow(); });
+$('dbook').addEventListener('click', () => { show('book'); bookShow(); Promise.all([needHand(), document.fonts?.load('700 40px "Archivo Narrow"')]).then(() => { if (vw === 'book' && !bookBusy) bookShow(); }).catch(() => {}); });
+$('bmode').addEventListener('click', e => { const m = e.target.dataset.m; if (!m || bookBusy || m === bookMode) return; bookMode = m; bookShow(); });
+$('bsize').addEventListener('click', e => { const h = +e.target.dataset.h; if (h && !bookBusy) { PH = h; bookShow(); } });
+$('bwok').addEventListener('click', bookWrote); $('bword').addEventListener('keydown', e => { if (e.key === 'Enter') bookWrote(); });
 BOOKS.forEach((B, i) => { const b = mk('button', '', B.name); b.setAttribute('aria-pressed', i === 0); b.addEventListener('click', () => { if (bookBusy) return; bookStyle = i; for (const x of $('bstyles').children) x.setAttribute('aria-pressed', x === b); bookShow(); }); $('bstyles').append(b); });
 $('badd').addEventListener('click', () => $('fbook').click());
 $('fbook').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) bookAdd(fs); });
@@ -256,8 +328,8 @@ $('fbsong').addEventListener('change', e => { recapSong = e.target.files[0] || r
 $('btitle').addEventListener('change', () => { if (!bookBusy) bookShow(); });
 $('bshuffle').addEventListener('click', () => { if (!bookBusy) { bookSeed++; bookShow(); } });
 $('bclear').addEventListener('click', () => { if (!bookBusy) bookClear(); });
-$('bmake').addEventListener('click', async () => { if (bookBusy || !book.length) return; if (bookMode === 'pages') { bookBusy = true; await bookReady(); bookBusy = false; } else await bookFilm(recapReel()); });
-$('breel').addEventListener('click', () => { if (!bookBusy && book.length) bookFilm(pagesReel()); });
+$('bmake').addEventListener('click', async () => { if (bookBusy || !book.length) return; if (bookMode === 'pages') { bookBusy = true; await bookReady(); bookBusy = false; } else await bookVideo(recapReel(), 'mojimoji-recap'); });
+$('breel').addEventListener('click', () => { if (!bookBusy && book.length) bookVideo(pagesReel(), 'mojimoji-scrapbook'); });
 $('bstop').addEventListener('click', () => { bookStop = true; });
 $('bsave').addEventListener('click', bookHand);
 $('bback').addEventListener('click', () => { if (bookBusy) { bookStop = true; return; } show('start'); });

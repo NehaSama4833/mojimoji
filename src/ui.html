@@ -73,7 +73,8 @@ body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,
 #dbook{background:var(--black);color:#fff}#bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#bmore[hidden],#bcv[hidden]{display:none}
 #bmode{grid-template-columns:repeat(2,minmax(0,1fr))}#sbook .big{background:#fff;color:var(--black)}#sbook .big.go{background:var(--black);color:#fff}#btitle{background:#fff;color:var(--black);font-size:18px;min-height:56px;border:2px solid var(--black)}
 #bstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#bstyles button{background:#fff;color:var(--black);font-size:14px;height:auto;min-height:48px;line-height:1.2;padding:6px 4px;border-radius:14px}#bstyles button[aria-pressed=true]{background:var(--black);color:#fff}
-#bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bgrid button{padding:0;height:auto;background:transparent;border-radius:10px;overflow:hidden}#bgrid canvas{display:block;width:100%}
+#bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bgrid{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:14px!important}#bgrid>div:not(#bwrite){display:grid;gap:6px;width:100%;max-width:360px}#bgrid canvas{display:block;width:100%;border-radius:10px;cursor:pointer}#bgrid .bsv{background:#fff;color:var(--black);min-height:44px}
+#bsize{grid-template-columns:repeat(2,minmax(0,1fr))}#bwrite{display:grid;gap:8px;width:100%;max-width:360px}#bwrite[hidden]{display:none}#bword{background:#fff;color:var(--black);font-size:18px;min-height:52px;border:2px solid var(--black)}
 #bcv{width:60%;justify-self:center;border-radius:14px}
 #squick .big{background:#fff;color:var(--black)}#squick .big.go{background:var(--black);color:#fff;min-height:88px;font-size:22px;border-radius:22px}
 .start .in{margin:auto;width:100%;max-width:1120px;padding:18px 16px 24px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
@@ -112,6 +113,7 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <input type="text" id="btitle" class="inp" maxlength="24" placeholder="Title, like: my 2026" aria-label="Title" autocomplete="off">
   <button class="big go" id="badd">Add photos</button>
   <p id="bnote" role="status"></p>
+  <div class="pills" id="bsize" role="group" aria-label="Size"><button data-h="1350">Post (4:5)</button><button data-h="1920">Story (9:16)</button></div>
   <div id="bstyles" role="group" aria-label="Design"></div>
   <div id="bmore" hidden>
   <button class="big" id="bsong">Add a song</button>
@@ -122,7 +124,7 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <button class="big go" id="bsave" hidden>Save</button>
   <button class="big" id="bshuffle">Mix it up</button>
   <div id="bgrid"></div>
-  <p>Tap a page to save just that one.</p>
+  <div id="bwrite" hidden><input type="text" id="bword" class="inp" maxlength="30" placeholder="Write on this photo" aria-label="Words for this photo"><button class="big go" id="bwok">Put it on</button></div>
   <button class="big" id="bclear">Remove all</button>
   </div>
   <input type="file" id="fbook" accept="image/*,video/*" multiple hidden><input type="file" id="fbsong" accept="audio/*,video/*" hidden>
