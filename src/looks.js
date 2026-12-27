@@ -1,7 +1,7 @@
 // =====================================================================
 // brat: your video stays as it is, with small soft lowercase words written straight on it, spread across, one after another
 // =====================================================================
-const bratC = document.createElement('canvas');
+const bratC = document.createElement('canvas'), bratSoft = document.createElement('canvas');
 function drawBrat(st, w, h) {
   const vis = visible(st); if (!vis || !vis.length) return;
   const fs = Math.min(w, h) * 0.075 * S.size / 8, lh = fs * 1.18, boxW = w * 0.86;
@@ -15,7 +15,9 @@ function drawBrat(st, w, h) {
     const sum = r.reduce((a, b) => a + b.wd, 0), gap = r.length > 1 ? Math.max(sp, (boxW - sum) / (r.length - 1)) : 0; let x = r.length > 1 ? x0 : x0 + (boxW - sum) / 2;
     for (const it of r) { g.globalAlpha = clamp((it.age + 0.02) / 0.14, 0, 1); g.fillText(it.s, x, y0 + i * lh + lh / 2); x += it.wd + gap; }
   });
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = fs * 0.22; ctx.filter = `blur(${Math.max(0.5, fs * 0.018)}px)`; ctx.drawImage(bratC, 0, 0); ctx.restore();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = fs * 0.22; if ('filter' in ctx) { ctx.filter = `blur(${Math.max(0.5, fs * 0.018)}px)`; ctx.drawImage(bratC, 0, 0); }
+  else { const s = sizeTo(bratSoft, Math.round(w * 0.6), Math.round(h * 0.6)); s.clearRect(0, 0, w, h); s.drawImage(bratC, 0, 0, bratSoft.width, bratSoft.height); ctx.drawImage(bratSoft, 0, 0, w, h); } // no filter in Safari: shrunk and stretched back
+  ctx.restore();
 }
 
 // =====================================================================

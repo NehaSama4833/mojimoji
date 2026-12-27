@@ -318,6 +318,7 @@ async function saveVideo() {
   if (tapI >= 0) stopTap();
   if (hearing) audio.pause();
   pause(); ensureAC(); outBlob = null;
+  if (!window.AudioEncoder && songFile) audio.play().then(() => audio.pause()).catch(() => {}); // older iPhones record the preview, and only a tap may start the song
   exporting = true; hiddenDuringRec = false; stopSave = false;
   show('save'); $('saveh').textContent = 'Saving your video'; $('savemeter').hidden = false; $('savebar').style.width = '0%';
   $('savetext').textContent = 'Keep this screen open.'; $('saveit').hidden = $('saveagain').hidden = $('postbox').hidden = true; $('postout').hidden = true; $('saveback').textContent = 'Stop';

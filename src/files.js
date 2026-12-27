@@ -15,8 +15,8 @@ async function joinMany(files, most = 30) { // most: seconds taken from each vid
       if (!isVid(f)) { // a photo stays for two seconds
         const im = new Image(); im.src = url; await im.decode(); const draw = () => drawCover(g, im, im.naturalWidth, im.naturalHeight, 0, 0, 720, 1280); draw(); go(); await hold(2, draw, i); durs.push(2);
       } else {
-        const v = document.createElement('video'); v.playsInline = true; v.src = url;
-        await new Promise((yes, no) => { v.onloadeddata = yes; v.onerror = no; setTimeout(no, 15000); v.load(); });
+        const v = document.createElement('video');
+        await loadFrames(v, url);
         try { ac.createMediaElementSource(v).connect(out); await v.play(); } catch (e) { v.muted = true; await v.play(); }
         const draw = () => drawCover(g, v, v.videoWidth, v.videoHeight, 0, 0, 720, 1280); draw(); go();
         const t0 = performance.now(); let seen = 0, last = performance.now();

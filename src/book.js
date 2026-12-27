@@ -107,9 +107,7 @@ async function smallPic(f, max) { // photos are made smaller at once, so 80 of t
   const bm = await createImageBitmap(f), s = Math.min(1, max / Math.max(bm.width, bm.height)), c = mk('canvas'); c.width = Math.round(bm.width * s); c.height = Math.round(bm.height * s);
   c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); bm.close(); return c;
 }
-function openClip(url) {
-  return new Promise((ok, no) => { const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.onloadeddata = () => ok(v); v.onerror = () => no(new Error('video')); v.src = url; setTimeout(() => no(new Error('slow video')), 15000); v.load(); });
-}
+const openClip = url => loadFrames(document.createElement('video'), url);
 const seekTo = (v, t) => new Promise(r => { const done = () => { v.onseeked = null; r(); }; v.onseeked = done; setTimeout(done, 2500); v.currentTime = t; });
 async function bookAdd(files) {
   if (bookBusy) return; bookBusy = true; bookFiles = null; let bad = 0, over = 0;

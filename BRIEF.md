@@ -71,6 +71,11 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 - First a 10 line test page: does `getUserMedia` give a camera, in Chrome, on a phone, and inside Claude? If not, use `<input type="file" accept="video/*" capture>`.
 - Then: each shot shows what to do, counts down 3-2-1, records the right length, and goes to the next. When all are filmed, open the finished trend.
 
+## iPhone (Safari)
+- No canvas `filter`: give every filter a stand-in (`tone` in recap.js).
+- A video shows no picture until it is played: open it with `loadFrames` in engine.js.
+- Sound starts only from a tap, and the silent switch mutes it unless `loudPlease` runs.
+
 ## Still to test
 - The captions with a real Hinglish voice, and everything on a real phone. So far it was tested with computer voices and simulated phones.
 - `public/index.html` needs the AI files from the second zip only for captions, memes from the voice, and face reactions. Trends work without them.

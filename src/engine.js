@@ -1231,7 +1231,10 @@ function clockT() {
 }
 function songNow() { return clockT() + S.songStart; }
 
-function ensureAC() {
+// iPhones: without this the ring/silent switch mutes the song
+function loudPlease() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
+function ensureAC(quiet) {
+  if (!quiet) loudPlease();
   try {
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1242,8 +1245,21 @@ function ensureAC() {
       dg = ac.createGain(); src.connect(gn); gn.connect(dg); dg.connect(ac.destination); if (msd) dg.connect(msd);
       for (const el of [vA, vB]) { try { const vs = ac.createMediaElementSource(el); vs.connect(ac.destination); if (msd) vs.connect(msd); } catch (e) {} }
     }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running') ac.resume();
   } catch (e) { /* plain playback still works */ }
+}
+// iPhones only let sound start from a tap. Some work starts it later, so it is woken on the tap itself
+document.addEventListener('click', () => ensureAC(true), true);
+
+// iPhones don't load a video's picture until it is played, so play it for a moment without sound
+function loadFrames(v, url) {
+  return new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('slow video')), 15000);
+    v.playsInline = true; v.preload = 'auto'; v.muted = true;
+    v.onloadeddata = () => { clearTimeout(t); v.onloadeddata = null; v.pause(); v.muted = false; ok(v); };
+    v.onerror = () => { clearTimeout(t); no(new Error('video')); };
+    v.src = url; v.load(); v.play()?.catch(() => {});
+  });
 }
 function setPlayBtn() {
   document.body.classList.toggle('playing', P.playing);

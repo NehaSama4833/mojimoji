@@ -11,8 +11,23 @@ function findBeat(buf) { // how far apart the beats are: the gap at which the lo
   return gap / 100;
 }
 const WARM = 'sepia(0.35) saturate(1.3) contrast(1.05)';
+const CAN_FILTER = 'filter' in CanvasRenderingContext2D.prototype; // Safari has none
+// the same colours without it: a brown wash for sepia, grey for less colour, the picture laid softly on itself for more
+function tone(g, f, draw, x, y, w, h) {
+  const n = k => +(f.match(new RegExp(k + '\\(([\\d.]+)'))?.[1] ?? (k === 'sepia' ? 0 : 1));
+  const wash = (mode, a, col) => { if (a <= 0) return; g.globalCompositeOperation = mode; g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.fillRect(x, y, w, h); };
+  g.save();
+  wash('color', n('sepia'), '#a8763e');
+  wash('saturation', 1 - n('saturate'), '#808080');
+  const more = Math.max(0, n('saturate') - 1) + 2 * Math.max(0, n('contrast') - 1);
+  if (more) { g.globalCompositeOperation = 'soft-light'; g.globalAlpha = Math.min(1, more); draw(); }
+  g.restore();
+}
 function fill(g, im, x, y, w, h, zoom = 1, filter) { // a picture filling a box, a little closer when zoom is above 1
-  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); if (filter) g.filter = filter; g.translate(x + w / 2, y + h / 2); g.scale(zoom, zoom); drawCover(g, im, im.videoWidth || im.width, im.videoHeight || im.height, -w / 2, -h / 2, w, h); g.restore();
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); if (filter && CAN_FILTER) g.filter = filter;
+  const draw = () => { g.save(); g.translate(x + w / 2, y + h / 2); g.scale(zoom, zoom); drawCover(g, im, im.videoWidth || im.width, im.videoHeight || im.height, -w / 2, -h / 2, w, h); g.restore(); };
+  draw(); if (filter && !CAN_FILTER) tone(g, filter, draw, x, y, w, h);
+  g.restore();
 }
 function text(g, s, x, y, size, font, col = '#fff', max = RW - 60, weight = 700) { g.save(); g.font = `${weight} ${size}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = size * 0.25; g.fillStyle = col; g.fillText(s, x, y, max); g.restore(); }
 const flat = (g, col) => { g.fillStyle = col; g.fillRect(0, 0, RW, RH); };

@@ -84,9 +84,9 @@ async function joinClips(f) {
   const rec = new MediaRecorder(new MediaStream([...cvs.captureStream(30).getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: type, videoBitsPerSecond: 6e6 }), parts = [];
   rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
   for (let i = 0; i < f.files.length; i++) {
-    const v = document.createElement('video'), url = URL.createObjectURL(f.files[i]); v.playsInline = true; v.src = url;
+    const v = document.createElement('video'), url = URL.createObjectURL(f.files[i]);
     try {
-      await new Promise((yes, no) => { v.onloadeddata = yes; v.onerror = no; setTimeout(no, 15000); v.load(); });
+      await loadFrames(v, url);
       try { ac.createMediaElementSource(v).connect(out); await v.play(); } catch (e) { v.muted = true; await v.play(); }
       const draw = () => drawCover(g, v, v.videoWidth, v.videoHeight, 0, 0, 720, 1280); draw();
       if (rec.state === 'inactive') rec.start(); else rec.resume();
