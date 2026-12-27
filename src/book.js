@@ -205,25 +205,26 @@ async function bookFilm(items) { // items: { len, draw(g, t), video?, start? }
   if (!mime || !c.captureStream) { status('This browser can\'t make videos. Try Chrome or Safari.'); return; }
   bookBusy = true; bookStop = false; c.hidden = false; $('bstop').hidden = false; $('bsave').hidden = true; c.width = 720; c.height = 1280;
   const g = c.getContext('2d'); ensureAC(); await ac.resume(); const out = ac.createMediaStreamDestination(); let song = null;
+  const hush = ac.createConstantSource(); hush.offset.value = 0; hush.connect(out); hush.start(); // without any sound going in, some browsers cut the video short
   if (recapSong && bookMode === 'recap') try { song = ac.createBufferSource(); song.buffer = await ac.decodeAudioData(await recapSong.arrayBuffer()); song.loop = true; song.connect(out); song.connect(ac.destination); } catch (e) { song = null; status('That song can\'t be read here. Making it without.'); }
   items[0].draw(g, 0);
   const vs = c.captureStream(30), rec = new MediaRecorder(new MediaStream([...vs.getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: mime, videoBitsPerSecond: 6e6 });
   const parts = []; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const done = new Promise(r => { rec.onstop = r; });
-  rec.start(500); rec.pause(); song?.start();
+  rec.start(500); song?.start();
   c.scrollIntoView({ block: 'nearest' });
   for (let i = 0; i < items.length && !bookStop; i++) {
     const it = items[i]; let v = null, src = null; $('bnote').textContent = `Recording ${i + 1} of ${items.length}. Keep this screen open.`;
     if (it.url) try {
+      rec.pause(); // the clip loads while nothing is being recorded
       v = await openClip(it.url); await seekTo(v, it.start);
       if (!song) { src = ac.createMediaElementSource(v); src.connect(out); src.connect(ac.destination); } else v.muted = true;
       await v.play().catch(() => { v.muted = true; return v.play(); });
     } catch (e) { console.warn('recap clip', e); v = null; }
-    rec.resume(); const t0 = performance.now();
+    if (rec.state === 'paused') rec.resume(); const t0 = performance.now();
     for (let t = 0; t < it.len && !bookStop; t = (performance.now() - t0) / 1000) { it.draw(g, t, v); await sleep(30); }
-    rec.pause(); // the next clip loads while nothing is being recorded
     if (v) { v.pause(); src?.disconnect(); v.removeAttribute('src'); v.load(); }
   }
-  rec.stop(); await done; try { song?.stop(); } catch (e) {} vs.getTracks().forEach(x => x.stop()); bookBusy = false; $('bstop').hidden = true; c.hidden = true;
+  rec.stop(); await done; try { song?.stop(); } catch (e) {} hush.stop(); vs.getTracks().forEach(x => x.stop()); bookBusy = false; $('bstop').hidden = true; c.hidden = true;
   if (bookStop) { $('bnote').textContent = 'Stopped.'; return; }
   const blob = new Blob(parts, { type: mime.split(';')[0] }), name = `mojimoji-${bookMode === 'pages' ? 'scrapbook' : 'recap'}.${mime.includes('mp4') ? 'mp4' : 'webm'}`;
   bookFiles = [new File([blob], name, { type: blob.type })]; $('bnote').textContent = 'Your video is ready.'; $('bsave').hidden = false; $('bsave').textContent = 'Save the video'; $('bsave').scrollIntoView({ block: 'nearest' });
