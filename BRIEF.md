@@ -40,6 +40,7 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 | `recap.js` | the year recap templates |
 | `cards.js` | For a friend: the words, and three looks of its own (poster, letter, chat). Also the brutalist recap |
 | `tools/paint-demo.js` | paints the 12 sample pictures in `public/demo` used by every preview |
+| `tools/make-icons.js` | draws the app icons in `public/icons` and `public/preview.jpg`, the picture a shared link shows. The tags are at the top of `ui.html` |
 | `book.js` | scrapbook pages for Instagram (up to 80 photos), the page screen (swipe, change the design, tap a photo to move or remove it) and the year recap video |
 | `film.js` | "Film it now": shots per trend, countdown, recording, the camera-app way and joining |
 | `draw.js` | Our own character `moji(g, mood, t)`, joke cards `CARDS`, scenes and effects `FXS` |
