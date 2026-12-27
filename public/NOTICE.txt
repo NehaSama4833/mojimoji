@@ -1,0 +1,8 @@
+What mojimoji uses from others
+==============================
+
+In the page itself: the spelling help for Hinglish uses word sounds from the CMU Pronouncing Dictionary (Copyright (C)
+1993-2015 Carnegie Mellon University, BSD 2-Clause License) and a short list of common words chosen with wordfreq
+(Robyn Speer, github.com/rspeer/wordfreq, data under CC BY-SA 4.0).
+
+Other credits sit next to their files: fonts/OFL.txt, mp/LICENSE, and the first line of mp4-muxer.js.

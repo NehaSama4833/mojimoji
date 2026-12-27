@@ -12,7 +12,8 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 - Do one step at a time. Stop after each step so it can be tried before the next one.
 
 ## Save tokens
-- Never open `public/index.html` (it is built from `src/`), `public/words.json`, or anything in `public/speech`, `public/mp`, `public/models`.
+- Never open `public/index.html` (it is built from `src/`), `public/words.json`, or anything in `public/mp`, `public/models`.
+- The voice listening files (`public/speech`) were deleted on 2026-12-27: nothing on screen used them. The old code for them in `app1.js` can't be reached. Take the files back from git history before bringing voice captions back.
 - The big files are `src/engine.js` (1,560 lines) and `src/app1.js` (532). Search in them, then read only the lines you need.
 - Build and run: `node build.mjs serve`, then open http://localhost:8080
 
