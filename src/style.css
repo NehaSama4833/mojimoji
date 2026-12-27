@@ -91,16 +91,25 @@ body[data-view=start] .app,body[data-view=ideas] .app,body[data-view=friend] .ap
 #bhero{display:grid;justify-items:center}
 #bprev,#bcv,#bout{display:block;width:auto;height:auto;max-width:100%;max-height:38dvh;border:var(--edge);border-radius:6px;box-shadow:6px 6px 0 var(--drop);background:var(--soft);justify-self:center}
 #bcv,#bout{max-height:56dvh}
+.chips:empty{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .chips span{background:var(--card);border:2px solid var(--line);border-radius:4px;padding:5px 10px;font-size:13px;font-weight:500;line-height:1.3}
 #bthumbs{display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none}#bthumbs:empty{display:none}#bthumbs::-webkit-scrollbar{display:none}
 #bthumbs canvas{width:54px;height:68px;border:2px solid var(--line);border-radius:4px;flex:none}
 #bnote{text-align:center;font-weight:700}#bnote:empty{display:none}
 #bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-#bgrid{display:grid;gap:18px;justify-items:center}#bgrid:empty{display:none}
-#bgrid>div:not(#bwrite){display:grid;gap:8px;width:100%;max-width:380px}
+#bgrid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 11% 12px;scrollbar-width:none}#bgrid:empty{display:none}#bgrid::-webkit-scrollbar{display:none}
+#bgrid>div{flex:0 0 100%;scroll-snap-align:center;display:grid;gap:10px;align-content:start}
 #bgrid canvas{display:block;width:100%;border:var(--edge);border-radius:6px;cursor:pointer;box-shadow:var(--shadow)}
-#bwrite{display:grid;gap:8px;width:100%;max-width:380px}
+#bcount{margin:-8px 0 0;padding:0}
+#bwrite{display:grid;gap:10px;width:100%}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#bstripname{margin-bottom:-6px}
+#bstrip{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:6px 20px 10px;scrollbar-width:none}#bstrip::-webkit-scrollbar{display:none}
+#bstrip button{flex:0 0 78px;display:grid;gap:6px;align-content:start;justify-items:center;height:auto;padding:0;background:none;border:0;font-size:13px;line-height:1.2;text-align:center}
+#bstrip canvas{width:78px;height:98px;border:var(--edge);border-radius:6px;background:var(--soft)}
+#bstrip button[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--accent);border-color:#111}
+#bstrip button[aria-pressed=true] span{background:var(--yellow);color:#111;padding:0 4px}
 .quiet{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;justify-self:center}
 .dock{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 -20px -28px;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:var(--paper);border-top:var(--edge)}
 .dock button{width:100%;padding:0 12px;min-height:56px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
@@ -168,7 +177,11 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
 #bdo:has(#bmore:not([hidden])) .side>*{width:100%;max-width:560px;justify-self:center}
 #bdo:has(#bmore:not([hidden])) .side>#bmore{max-width:none}
 #bmore>*{width:100%;max-width:560px;justify-self:center}
-#bmore>#bgrid{max-width:none;grid-template-columns:repeat(auto-fit,minmax(300px,380px));justify-content:center;align-items:start;justify-items:center}
+#bmore>#bgrid{max-width:none;flex-wrap:wrap;justify-content:center;gap:24px;overflow:visible;margin:0;padding:4px 0 8px}
+#bmore>#bgrid>div{flex:0 0 360px}
+#bmore>#bstrip{max-width:none;flex-wrap:wrap;justify-content:center;margin:0;overflow:visible}
+#bmore>#bstripname{text-align:center}
+#bdo:has(#bmore:not([hidden])) .side>.dock button{grid-column:auto}
 #bdo:has(#bmore:not([hidden])) .side>.dock{position:sticky;bottom:0;max-width:none;grid-template-columns:repeat(2,minmax(0,276px));justify-content:center;padding:14px 0 20px;background:var(--paper);border-top:var(--edge)}
 
 .gal .in,.gal .top{max-width:1720px}
@@ -252,7 +265,11 @@ details>div{display:grid;gap:16px;padding-top:4px;grid-template-columns:minmax(0
 #picked{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#picked div{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#222}
 #picked img,#picked video{width:100%;height:100%;object-fit:cover;display:block}#picked span{position:absolute;left:0;bottom:0;background:#000b;color:#fff;font-size:13px;padding:2px 6px;border-radius:0 8px 0 0}
 #picked button{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;border:0;background:#000b;color:#fff;font-size:22px;border-radius:0 0 0 12px}
-#curve{width:100%;height:auto;border-radius:14px;touch-action:none;cursor:grab}
+#curve{display:block;width:100%;height:auto;border:var(--edge);border-radius:8px;touch-action:none;cursor:grab}
+#curveshapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#curveshapes button{display:grid;gap:4px;justify-items:center;height:auto;padding:0;background:none;border:0;font-size:13px;line-height:1.2}
+#curveshapes canvas{width:100%;height:auto;border:var(--edge);border-radius:6px}
+#curveshapes button[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--accent)}
 
 /* making it */
 #msteps{list-style:none;display:grid;gap:6px}

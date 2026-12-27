@@ -41,32 +41,64 @@ function syncPick() {
 }
 
 // ---- the speed curve: [slowest, fastest, part of a clip spent slowing down, part spent speeding up] ----
-const CV_LO = 0.15, CV_HI = 3;
+const CV_LO = 0.15, CV_HI = 3, CV_PAD = 30, CV_TOP = 44, CV_BOT = 56;
 const curveNow = () => S.curve && S.curve.length === 4 ? S.curve : [slowest(), slowest() < 0.3 ? 2.6 : slowest() < 0.5 ? 2.2 : 1.8, 0.25, 0.25];
-let curveGrab = '';
+const SHAPES = [['Smooth', [0.4, 2.2, 0.25, 0.25]], ['Quick dip', [0.2, 2.6, 0.42, 0.42]], ['Long hold', [0.35, 2.4, 0.12, 0.12]], ['Late drop', [0.25, 2.2, 0.56, 0.14]]];
+let curveGrab = '', curveFrom = null;
+const cvX = (u, W) => CV_PAD + u * (W - CV_PAD * 2), cvY = (v, H, top = CV_TOP, bot = CV_BOT) => top + Math.log(CV_HI / v) / Math.log(CV_HI / CV_LO) * (H - top - bot); // slow speeds get as much room as fast ones
+const curveHandles = () => { const [lo, hi, a, b] = curveNow(); return [['mid', (a + 1 - b) / 2, lo], ['a', a, lo], ['b', 1 - b, lo], ['hi', 0, hi], ['hi', 1, hi]]; };
+function curveLine(g, cu, X, Y) { const sh = { out: 0, dur: 1, cu }; g.beginPath(); for (let i = 0; i <= 96; i++) g.lineTo(X(i / 96), Y(spAt(sh, i / 96))); }
 function drawCurve() {
-  const c = $('curve'), g = c.getContext('2d'), W = c.width, H = c.height, [lo, hi, a, b] = curveNow(), sh = { out: 0, dur: 1, cu: [lo, hi, a, b] };
-  const X = u => 24 + u * (W - 48), Y = v => H - 40 - (v - CV_LO) / (CV_HI - CV_LO) * (H - 80);
-  g.clearRect(0, 0, W, H); g.fillStyle = '#16180f'; g.fillRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(X(0), Y(1)); g.lineTo(X(1), Y(1)); g.stroke(); g.setLineDash([]);
-  g.fillStyle = '#fff'; g.font = '26px Roboto, sans-serif'; g.textAlign = 'left'; g.fillText('fast', 24, 30); g.fillText('slow', 24, H - 12); g.textAlign = 'right'; g.fillText(`slowest ${lo.toFixed(2)}×`, W - 24, H - 12); g.fillText(`fastest ${hi.toFixed(1)}×`, W - 24, 30);
-  g.strokeStyle = '#ff7d5c'; g.lineWidth = 8; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 80; i++) g.lineTo(X(i / 80), Y(spAt(sh, i / 80))); g.stroke();
-  for (const [u, v] of [[0, hi], [a, lo], [1 - b, lo]]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X(u), Y(v), 16, 0, TAU); g.fill(); g.fillStyle = '#bd3a1e'; g.beginPath(); g.arc(X(u), Y(v), 9, 0, TAU); g.fill(); }
+  const c = $('curve'), g = c.getContext('2d'), W = c.width, H = c.height, cu = curveNow(), [lo, hi, a, b] = cu, X = u => cvX(u, W), Y = v => cvY(v, H), base = H - CV_BOT;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#17141c'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(90,170,255,.16)'; g.fillRect(X(a), CV_TOP - 16, X(1 - b) - X(a), base - CV_TOP + 16); // the slow part
+  const fill = g.createLinearGradient(0, Y(CV_HI), 0, base); fill.addColorStop(0, 'rgba(255,91,46,.85)'); fill.addColorStop(Math.max(0.05, Math.min(0.95, (Y(1) - Y(CV_HI)) / (base - Y(CV_HI)))), 'rgba(255,190,60,.45)'); fill.addColorStop(1, 'rgba(90,170,255,.5)');
+  curveLine(g, cu, X, Y); g.lineTo(X(1), base); g.lineTo(X(0), base); g.closePath(); g.fillStyle = fill; g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(X(0), Y(1)); g.lineTo(X(1), Y(1)); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.2)'; g.setLineDash([4, 8]); g.beginPath(); for (const u of [0.25, 0.5, 0.75]) { g.moveTo(X(u), CV_TOP - 16); g.lineTo(X(u), base); } g.stroke(); g.setLineDash([]);
+  g.font = `700 26px ${GRO}`; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.75)'; g.textAlign = 'center'; g.fillText('normal speed', X(0.5), Y(1) - 18);
+  for (let i = 0; i < 4; i++) g.fillText(`beat ${i + 1}`, X(0.125 + i * 0.25), H - 28);
+  g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineJoin = g.lineCap = 'round'; curveLine(g, cu, X, Y); g.stroke();
+  const sh = shots[P.cur]; if (S.recipe === 'slowmo' && sh && sh.cu) { // where the video is now
+    const u = clamp((P.t - sh.out) / sh.dur, 0, 1), v = spAt(sh, P.t); g.fillStyle = '#ffd23f'; g.fillRect(X(u) - 2, CV_TOP - 16, 4, base - CV_TOP + 16); g.beginPath(); g.arc(X(u), Y(v), 11, 0, TAU); g.fill(); }
+  for (const [k, u, v] of curveHandles()) {
+    const x = X(u), y = Y(v), R = k === 'mid' ? 27 : 20; g.fillStyle = curveGrab === k ? '#ffd23f' : '#fff'; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 12; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.shadowColor = 'transparent';
+    g.strokeStyle = '#17141c'; g.lineWidth = 4; g.beginPath();
+    const arrow = (dx, dy) => { g.moveTo(x + dx * R * 0.6 - dy * R * 0.22 - dx * R * 0.22, y + dy * R * 0.6 - dx * R * 0.22 - dy * R * 0.22); g.lineTo(x + dx * R * 0.6, y + dy * R * 0.6); g.lineTo(x + dx * R * 0.6 + dy * R * 0.22 - dx * R * 0.22, y + dy * R * 0.6 + dx * R * 0.22 - dy * R * 0.22); };
+    if (k === 'mid') { arrow(1, 0); arrow(-1, 0); arrow(0, 1); arrow(0, -1); } else if (k === 'hi') { arrow(0, 1); arrow(0, -1); } else { arrow(1, 0); arrow(-1, 0); }
+    g.stroke();
+  }
+  g.font = `700 28px ${GRO}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(`slow ${lo.toFixed(2)}×`, CV_PAD - 8, 20); g.textAlign = 'right'; g.fillText(`fast ${hi.toFixed(1)}×`, W - CV_PAD + 8, 20);
+  [...$('curveshapes').children].forEach((x, i) => x.setAttribute('aria-pressed', String(SHAPES[i][1].every((v, k) => Math.abs(v - cu[k]) < 0.011))));
 }
-function curveAt(e) { const c = $('curve'), r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.width, y = (e.clientY - r.top) / r.height * c.height; return [clamp((x - 24) / (c.width - 48), 0, 1), clamp(CV_LO + (c.height - 40 - y) / (c.height - 80) * (CV_HI - CV_LO), CV_LO, CV_HI), x, y]; }
+function curveAt(e) { const c = $('curve'), r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.width, y = (e.clientY - r.top) / r.height * c.height;
+  return [(x - CV_PAD) / (c.width - CV_PAD * 2), clamp(CV_HI / Math.pow(CV_HI / CV_LO, (y - CV_TOP) / (c.height - CV_TOP - CV_BOT)), CV_LO, CV_HI), x, y]; }
 function curveMove(e) {
   if (!curveGrab) return; const [u, v] = curveAt(e), q = curveNow().slice();
   if (curveGrab === 'hi') q[1] = clamp(v, Math.max(1, q[0]), CV_HI);
-  else { q[0] = clamp(v, CV_LO, 1); if (curveGrab === 'a') q[2] = clamp(u, 0.05, 0.48); else q[3] = clamp(1 - u, 0.05, 0.48); }
-  S.curve = q.map(x => Math.round(x * 100) / 100); drawCurve();
+  else if (curveGrab === 'a') q[2] = clamp(u, 0.05, 0.84 - q[3]);
+  else if (curveGrab === 'b') q[3] = clamp(1 - u, 0.05, 0.84 - q[2]);
+  else { const d = clamp(u - curveFrom.u, 0.05 - curveFrom.q[2], curveFrom.q[3] - 0.05); q[0] = clamp(v, CV_LO, 1); q[2] = curveFrom.q[2] + d; q[3] = curveFrom.q[3] - d; } // drag the middle: move the slow moment, and how slow it is
+  S.curve = q.map(x => Math.round(x * 100) / 100); drawCurve(); curveSay();
 }
-function curveDone() { if (!curveGrab) return; curveGrab = ''; persist('curve'); if (ready()) { rebuildTimeline(); seekOut(0); sync(); } }
+function curveSay() { const [lo, hi, a, b] = curveNow(), m = (a + 1 - b) / 2; $('curvesay').textContent = `Slows to ${lo.toFixed(2)}× ${m < 0.4 ? 'near the start' : m > 0.6 ? 'near the end' : 'in the middle'} of each clip, and runs ${hi.toFixed(1)}× into the cuts.`; }
+async function curveShow() { // what you changed, played once
+  persist('curve'); if (!ready()) return drawCurve();
+  const at = P.cur; rebuildTimeline(); const sh = shots[Math.min(at, shots.length - 1)]; seekOut(sh.out); sync(); peek(sh.out, sh.out + sh.dur, sh.out);
+}
+function curveDone() { if (!curveGrab) return; curveGrab = ''; curveShow(); }
 $('curve').addEventListener('pointerdown', e => {
-  if (P.playing) pause(); const [u] = curveAt(e), [, , a, b] = curveNow(); e.preventDefault(); $('curve').setPointerCapture(e.pointerId);
-  curveGrab = u < a / 2 ? 'hi' : u > 1 - b / 2 ? 'b' : Math.abs(u - a) < Math.abs(u - (1 - b)) ? 'a' : 'b'; curveMove(e);
+  if (P.playing) pause(); const [u, , x, y] = curveAt(e), c = $('curve'); e.preventDefault(); c.setPointerCapture(e.pointerId);
+  const near = curveHandles().map(([k, hu, hv]) => [Math.hypot(cvX(hu, c.width) - x, cvY(hv, c.height) - y), k]).sort((p, q) => p[0] - q[0])[0];
+  curveGrab = near[1]; curveFrom = { u, q: curveNow().slice() }; curveMove(e);
 });
 $('curve').addEventListener('pointermove', curveMove); $('curve').addEventListener('pointerup', curveDone); $('curve').addEventListener('pointercancel', curveDone);
-$('curvereset').addEventListener('click', () => { S.curve = null; persist('curve'); if (ready()) { rebuildTimeline(); seekOut(0); sync(); } drawCurve(); });
+$('curvereset').addEventListener('click', () => { S.curve = null; curveShow(); curveSay(); });
+for (const [name, cu] of SHAPES) {
+  const b = mk('button'), c = mk('canvas'), g = c.getContext('2d'); c.width = 140; c.height = 84; b.append(c, mk('span', '', name));
+  g.fillStyle = '#17141c'; g.fillRect(0, 0, 140, 84); g.strokeStyle = '#ff8a5c'; g.lineWidth = 6; g.lineJoin = g.lineCap = 'round'; curveLine(g, cu, u => 10 + u * 120, v => cvY(v, 84, 10, 10)); g.stroke();
+  b.addEventListener('click', () => { if (P.playing) pause(); S.curve = cu.slice(); curveShow(); curveSay(); }); $('curveshapes').append(b);
+}
 
 // ---- words and song ----
 $('syncword').addEventListener('click', () => startTap(null, 'word'));

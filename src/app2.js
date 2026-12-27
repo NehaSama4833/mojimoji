@@ -344,7 +344,7 @@ $('switchAt').addEventListener('input', e => {
 $('afterAt').addEventListener('input', e => { if (P.playing) pause(); S.afterAt = Math.round(+e.target.value * 100) / 100; persist('after'); rebuildTimeline(); seekOut((shots[1] ? shots[1].out : 0) + 0.02); sync(); });
 
 function sync() { // make every control show what is true now
-  if (S.recipe === 'slowmo') drawCurve();
+  if (S.recipe === 'slowmo') { drawCurve(); curveSay(); }
   $('capshow').checked = !S.capOff; $('capshowrow').hidden = isTrend();
   for (const el of document.querySelectorAll('[data-key]')) {
     const v = S[el.dataset.key];

@@ -1348,7 +1348,7 @@ function tick() {
   playMemes(lastFxT, t); lastFxT = t; setSongLevel(songLevel(t));
   const mixB = P.fadeEl ? clamp((P.fadeEnd - t) / (XF / FPS), 0, 1) : 0;
   renderAt(t, P.active, P.fadeEl, mixB, false, P.fadeShot);
-  drawTL(t); showTime(t); markLine(t);
+  drawTL(t); showTime(t); markLine(t); if (S.recipe === 'slowmo') drawCurve();
   requestAnimationFrame(tick);
 }
 function seekOut(t) {
@@ -1362,7 +1362,7 @@ function renderStill() {
   if (P.playing) return; // the next frame shows the change anyway
   ghostReset = true;
   renderAt(P.t, vOK ? vA : null, null, 0, false);
-  showTime(P.t); drawTL(P.t); markLine(P.t);
+  showTime(P.t); drawTL(P.t); markLine(P.t); if (S.recipe === 'slowmo') drawCurve();
 }
 vA.addEventListener('seeked', () => { if (!P.playing && !exporting) renderStill(); });
 vA.addEventListener('loadeddata', () => { if (!P.playing && !exporting) renderStill(); });

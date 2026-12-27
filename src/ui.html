@@ -95,10 +95,17 @@
     <div id="bthumbs" aria-label="What you added"></div>
     <input type="text" id="btitle" class="inp" maxlength="24" placeholder="Give it a title, like: my 2026" aria-label="Title" autocomplete="off">
     <div id="bmore" hidden>
-      <div class="pills" id="bsize" role="group" aria-label="Size"><button data-h="1350">Post (4:5)</button><button data-h="1920">Story (9:16)</button></div>
-      <button id="bshuffle">Mix it up</button>
       <div id="bgrid"></div>
-      <div id="bwrite" hidden><input type="text" id="bword" class="inp" maxlength="30" placeholder="Write on this photo" aria-label="Words for this photo"><button class="big go" id="bwok">Put it on</button></div>
+      <p id="bcount" class="fine"></p>
+      <div id="bwrite" hidden>
+        <input type="text" id="bword" class="inp" maxlength="30" placeholder="Write on this photo" aria-label="Words for this photo">
+        <button class="big go" id="bwok">Put it on</button>
+        <div class="two"><button id="bwfirst">Move to page 1</button><button id="bwgone">Remove photo</button></div>
+      </div>
+      <p class="kicker" id="bstripname">Change the design</p>
+      <div id="bstrip" role="group" aria-labelledby="bstripname"></div>
+      <div class="pills" id="bsize" role="group" aria-label="Size"><button data-h="1350">Post (4:5)</button><button data-h="1920">Story (9:16)</button></div>
+      <button class="big" id="bshuffle">Mix it up</button>
       <button class="big" id="breel">Turn these pages into a reel</button>
       <button class="quiet" id="bclear">Remove all</button>
     </div>
@@ -245,8 +252,7 @@
     <div data-for="reveal" class="f"><span>Zoom out at <b id="revealv"></b></span><input type="range" id="revealAt" min="0" max="10" step="0.05" aria-label="When to zoom out"></div>
     <div data-for="reveal" class="f"><span>Start close on</span><div class="seg" data-key="revealFocus"><button data-v="top">Top</button><button data-v="center">Middle</button><button data-v="bottom">Bottom</button></div></div>
     <div data-for="window" class="f"><span>Wall</span><div class="seg" data-key="wall"><button data-v="cream">Cream</button><button data-v="sage">Sage</button><button data-v="lilac">Lilac</button><button data-v="night">Night</button></div></div>
-    <div data-for="slowmo" class="f"><span>Speed curve. Drag the dots.</span><canvas id="curve" width="640" height="300" aria-label="Speed curve"></canvas><button id="curvereset">Put the curve back</button></div>
-    <div data-for="slowmo" class="f"><span>Ready-made</span><div class="seg" data-key="slow"><button data-v="0.6">A bit</button><button data-v="0.4">Slow</button><button data-v="0.25">Very slow</button></div></div>
+    <div data-for="slowmo" class="f"><span>Speed. Drag the dots.</span><canvas id="curve" width="640" height="420" aria-label="Speed curve"></canvas><p id="curvesay" class="hint"></p><div id="curveshapes" role="group" aria-label="Ready-made curves"></div><button id="curvereset">Put the curve back</button></div>
     <div data-for="switch" class="f"><span>Switch at <b id="switchv"></b></span><input type="range" id="switchAt" min="0.5" max="15" step="0.05" aria-label="When to switch"></div>
     <div data-for="switch" class="f" id="afterRow"><span>The “after” part starts at <b id="afterv"></b></span><input type="range" id="afterAt" min="0" max="10" step="0.05" aria-label="Where the after part starts"></div>
     <label data-for="switch" class="check"><input type="checkbox" data-key="flash"> Lights go out right before the switch</label>

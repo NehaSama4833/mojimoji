@@ -33,13 +33,14 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 | `ideas.js` | "What happened today?": the hand-written ideas, their topic words, asking Claude |
 | `files.js` | joining several videos, and saving the sound out of a video |
 | `looks.js` | Brat words on the video, scrapbook dressing, the flash edit |
-| `pick.js` | adding several photos and videos, plain steps, the speed curve, matching words to a song |
+| `pick.js` | adding several photos and videos, plain steps, the speed curve you drag (and its four ready shapes), matching words to a song |
 | `art.js` | our own drawings for the collage designs; font in public/fonts (Parisienne, OFL) |
-| `themes.js` | twelve more scrapbook designs |
+| `scrap.js` | what the scrapbook pages are made of: paper, tape, stickers, photo frames, titles, layouts |
+| `themes.js` | the 26 scrapbook page designs |
 | `recap.js` | the year recap templates |
 | `cards.js` | For a friend: the words, and three looks of its own (poster, letter, chat). Also the brutalist recap |
 | `tools/paint-demo.js` | paints the 12 sample pictures in `public/demo` used by every preview |
-| `book.js` | scrapbook pages for Instagram (12 designs, up to 80 photos) and the year recap video |
+| `book.js` | scrapbook pages for Instagram (up to 80 photos), the page screen (swipe, change the design, tap a photo to move or remove it) and the year recap video |
 | `film.js` | "Film it now": shots per trend, countdown, recording, the camera-app way and joining |
 | `draw.js` | Our own character `moji(g, mood, t)`, joke cards `CARDS`, scenes and effects `FXS` |
 | `snd.js` | 16 sounds made in code |

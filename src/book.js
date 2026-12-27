@@ -3,189 +3,103 @@
 // =====================================================================
 let PH = 1350; // 1350: an Instagram post. 1920: a story
 const BOOK_MAX = 100, PW = 1080;
-// bg: what the page is made of. frame: how each photo sits on it
-const BOOKS = [
-  { name: 'Folk night', bg: 'folk', c: ['#a8322b', '#d9c48f'], frame: 'bare', ink: '#141010', font: HW, st: [], per: 5 },
-  { name: 'Purple collage', bg: 'team', c: ['#1b0f4a', '#2b1670'], frame: 'mat', ink: '#ffffff', font: BOLD, st: [], per: 7 },
-  { name: 'Polaroid wall', bg: 'plain', c: ['#e9dfd0', '#d8cab4'], frame: 'polaroid', ink: '#2b2118', font: HAND, st: ['📌', '✨'] },
-  { name: 'Pink washi', bg: 'dots', c: ['#ff8fbf', '#ffd3e6'], frame: 'tape', ink: '#3a0a22', font: HAND, st: ['🎀', '💖', '🌸'] },
-  { name: 'Newspaper', bg: 'news', c: ['#efe9dc', '#55504744'], frame: 'white', ink: '#161512', font: SERIF, st: [] },
-  { name: 'Film roll', bg: 'plain', c: ['#111111', '#222222'], frame: 'film', ink: '#f4e7b0', font: TYPE, st: [] },
-  { name: 'Cork board', bg: 'cork', c: ['#b98552', '#8a5c33'], frame: 'pin', ink: '#fff8ea', font: HAND, st: [] },
-  { name: 'Notebook', bg: 'grid', c: ['#fbfaf5', '#9db8e8'], frame: 'tape', ink: '#1f2a6b', font: HAND, st: ['⭐', '✏️', '💭'] },
-  { name: 'Y2K sparkle', bg: 'glow', c: ['#b7a6ff', '#8fe3ff', '#ffb3ea'], frame: 'round', ink: '#2a1459', font: BOLD, st: ['🦋', '💿', '✨', '💜'] },
-  { name: 'Postcards', bg: 'stripes', c: ['#f3e3c3', '#e7d0a4'], frame: 'stamp', ink: '#7a2d14', font: SERIF, st: ['✈️', '📮'] },
-  { name: 'Kraft paper', bg: 'speck', c: ['#c9a77a', '#8f6f47'], frame: 'torn', ink: '#2b1a08', font: TYPE, st: ['🌿', '🍂'] },
-  { name: 'Midnight', bg: 'stars', c: ['#14163a', '#ffffff'], frame: 'white', ink: '#fff1b8', font: HAND, st: ['🌙', '⭐'] },
-  { name: 'Picnic', bg: 'checks', c: ['#fff7ee', '#e8574855'], frame: 'polaroid', ink: '#8c1c13', font: HAND, st: ['🍓', '🍒', '🌼'] },
-  { name: 'Magazine', bg: 'plain', c: ['#ffffff', '#f1f1f1'], frame: 'none', ink: '#111111', font: BOLD, st: [] }
-];
-// where the photos go on a page, by how many there are: x, y, width, height as parts of the page
-const CELLS = [
-  [[.08, .1, .84, .8]],
-  [[.07, .05, .72, .44], [.21, .51, .72, .44]],
-  [[.07, .04, .86, .45], [.04, .52, .45, .43], [.51, .54, .45, .42]],
-  [[.04, .05, .46, .43], [.51, .08, .45, .42], [.05, .52, .45, .43], [.5, .54, .46, .42]],
-  [[.04, .04, .48, .33], [.52, .06, .44, .31], [.12, .37, .76, .29], [.04, .67, .46, .29], [.5, .68, .46, .28]],
-  [[.04, .04, .45, .3], [.51, .05, .45, .3], [.05, .355, .45, .3], [.5, .365, .45, .3], [.04, .67, .45, .29], [.51, .68, .45, .28]]
-];
-BOOKS.unshift(MORE_BOOKS.shift()); BOOKS.push(...MORE_BOOKS); // the brutalist page is listed first
-let book = [], bookVids = 0, bookStyle = 1, bookSeed = 1, bookMode = 'pages', bookFiles = null, bookStop = false, bookBusy = false, recapSong = null;
+let book = [], bookVids = 0, bookStyle = 0, bookSeed = 1, bookMode = 'pages', bookFiles = null, bookStop = false, bookBusy = false, recapSong = null;
 
-function bookBack(g, B, W, H, seed) {
-  if (B.bg === 'folk') { folkBack(g, W, H, seed); return; }
-  if (B.back) { g.save(); B.back(g, W, H, seed); g.restore(); return; }
-  const [a, b, c] = B.c, r = mulberry32(seed * 131 + 7), u = W / 1080; g.fillStyle = a; g.fillRect(0, 0, W, H);
-  if (B.bg === 'team') { g.fillStyle = b; g.font = `700 ${150 * u}px ${BOLD}`; g.textBaseline = 'middle'; const t = `${bookTitle()}  `.repeat(6); for (let y = 70 * u, i = 0; y < H; y += 150 * u, i++) g.fillText(t, -(i % 4) * 170 * u, y); return; }
-  if (B.bg === 'plain' || B.bg === 'glow') { const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, a); q.addColorStop(B.bg === 'glow' ? 0.5 : 1, b); if (c) q.addColorStop(1, c); g.fillStyle = q; g.fillRect(0, 0, W, H); }
-  g.fillStyle = b; g.strokeStyle = b;
-  if (B.bg === 'dots') for (let y = 0, k = 0; y < H + 90 * u; y += 90 * u, k++) for (let x = k % 2 ? 45 * u : 0; x < W + 90 * u; x += 90 * u) { g.beginPath(); g.arc(x, y, 14 * u, 0, TAU); g.fill(); }
-  if (B.bg === 'checks') for (let k = 0; k < W; k += 160 * u) { g.fillRect(k, 0, 80 * u, H); } if (B.bg === 'checks') for (let y = 0; y < H; y += 160 * u) g.fillRect(0, y, W, 80 * u);
-  if (B.bg === 'stripes') { g.save(); g.translate(W / 2, H / 2); g.rotate(-0.7); for (let x = -H; x < H; x += 120 * u) g.fillRect(x, -H, 50 * u, H * 2); g.restore(); }
-  if (B.bg === 'grid') { g.lineWidth = 2 * u; g.beginPath(); for (let x = 0; x < W; x += 54 * u) { g.moveTo(x, 0); g.lineTo(x, H); } for (let y = 0; y < H; y += 54 * u) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke(); }
-  if (B.bg === 'speck' || B.bg === 'cork') for (let i = 0; i < (B.bg === 'cork' ? 2600 : 900); i++) { g.globalAlpha = 0.15 + r() * 0.5; g.fillStyle = r() < 0.7 ? b : '#f2dcb8'; g.beginPath(); g.ellipse(r() * W, r() * H, (1 + r() * (B.bg === 'cork' ? 7 : 3)) * u, (1 + r() * 3) * u, r() * 3, 0, TAU); g.fill(); }
-  if (B.bg === 'stars') for (let i = 0; i < 160; i++) { g.globalAlpha = 0.2 + r() * 0.8; g.beginPath(); g.arc(r() * W, r() * H, (1 + r() * 3.5) * u, 0, TAU); g.fill(); }
-  if (B.bg === 'news') for (let x = 40 * u; x < W; x += 345 * u) for (let y = 30 * u; y < H; y += 22 * u) g.fillRect(x, y, (200 + r() * 105) * u, r() < 0.06 ? 14 * u : 7 * u);
-  g.globalAlpha = 1;
+// the paper of a design, painted once and kept
+const scPapers = new Map();
+function scPaper(B, seed, W, H) {
+  const key = `${B.name}|${seed}|${W}|${H}|${bookTitle()}`; let c = scPapers.get(key);
+  if (!c) { c = mk('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.scale(W / PW, W / PW); B.back(g, PW, H * PW / W, seed); if (scPapers.size >= 6) scPapers.delete(scPapers.keys().next().value); scPapers.set(key, c); }
+  return c;
 }
-// one photo, in its frame, inside the box x y w h
-function bookCard(g, B, img, x, y, w, h, seed, zoom = 1) {
-  const r = mulberry32(seed * 977 + 3), m = Math.min(w, h), iw = img.videoWidth || img.width, ih = img.videoHeight || img.height;
-  const rot = B.frame === 'none' ? 0 : (r() - 0.5) * (B.frame === 'film' ? 0.06 : 0.13), side = m * (B.frame === 'none' ? 0 : B.frame === 'brut' ? 0.026 : B.frame === 'film' ? 0.035 : 0.045);
-  const top = B.frame === 'film' ? m * 0.11 : B.frame === 'win' ? m * 0.13 : side, bot = B.frame === 'polaroid' || B.frame === 'pin' ? m * 0.15 : top;
-  if (B.frame === 'mat' || B.frame === 'bare') { // collages: the photo fills its place
-    const b = B.frame === 'mat' ? Math.max(8, m * 0.028) : 0; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(B.frame === 'mat' ? (r() - 0.5) * 0.06 : 0);
-    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = m * 0.06; g.shadowOffsetY = m * 0.02; g.fillStyle = '#f6efe0'; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = 'transparent';
-    g.beginPath(); g.rect(-w / 2 + b, -h / 2 + b, w - 2 * b, h - 2 * b); g.clip(); g.scale(zoom, zoom); drawCover(g, img, iw, ih, -w / 2 + b, -h / 2 + b, w - 2 * b, h - 2 * b); g.restore(); return;
-  }
-  // the frame takes the shape of the photo, as far as the box allows
-  const fit = clamp((w * 0.95 - side * 2) / (h * 0.95 - top - bot), 0.55, 1.8), shape = clamp(iw / ih, fit * 0.82, fit * 1.22); let pw = w * 0.95 - side * 2, ph = pw / shape; if (ph > h * 0.95 - top - bot) { ph = h * 0.95 - top - bot; pw = ph * shape; }
-  const W = pw + side * 2, H = ph + top + bot, x0 = -W / 2, y0 = -H / 2;
-  g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot);
-  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = m * 0.05; g.shadowOffsetY = m * 0.02; g.fillStyle = B.frame === 'film' ? '#050505' : B.frame === 'comic' ? '#111' : B.frame === 'win' ? '#c3c7cb' : '#fdfbf6';
-  if (B.frame === 'brut') { g.shadowColor = 'transparent'; g.fillStyle = '#111'; g.fillRect(x0 + m * 0.045, y0 + m * 0.045, W, H); g.fillRect(x0, y0, W, H); } else if (B.frame === 'arch') { archPath(g, x0, y0, W, H); g.fill(); } else if (B.frame === 'torn') { tornPath(g, x0 - side, y0 - side, W + side * 2, H + side * 2, seed * 53 + 7); g.fill(); } else if (B.frame === 'round' || B.frame === 'none') { rrect(g, x0, y0, W, H, m * (B.frame === 'round' ? 0.09 : 0.015)); g.fill(); } else g.fillRect(x0, y0, W, H);
-  g.shadowColor = 'transparent';
-  if (B.frame === 'stamp') { g.fillStyle = B.c[0]; const d = m * 0.022; for (let px = x0; px <= -x0 + 1; px += d * 2.6) for (const py of [y0, -y0]) { g.beginPath(); g.arc(px, py, d, 0, TAU); g.fill(); } for (let py = y0; py <= -y0 + 1; py += d * 2.6) for (const px of [x0, -x0]) { g.beginPath(); g.arc(px, py, d, 0, TAU); g.fill(); } }
-  if (B.frame === 'film') { g.fillStyle = '#e8e2d0'; for (let px = x0 + m * 0.03; px < -x0 - m * 0.04; px += m * 0.085) for (const py of [y0 + m * 0.03, -y0 - m * 0.08]) { rrect(g, px, py, m * 0.04, m * 0.05, m * 0.008); g.fill(); } }
-  g.save(); if (B.frame === 'arch') { archPath(g, x0 + side, y0 + top, pw, ph); } else if (B.frame === 'round') rrect(g, x0 + side, y0 + top, pw, ph, m * 0.06); else { g.beginPath(); g.rect(x0 + side, y0 + top, pw, ph); } g.clip();
-  g.translate(x0 + side + pw / 2, y0 + top + ph / 2); g.scale(zoom, zoom); if (B.tone) g.filter = B.tone; drawCover(g, img, iw, ih, -pw / 2, -ph / 2, pw, ph); g.restore();
-  if (B.frame === 'arch') { g.strokeStyle = '#e6b450'; g.lineWidth = m * 0.014; archPath(g, x0, y0, W, H); g.stroke(); }
-  if (B.frame === 'comic') { g.strokeStyle = '#fff'; g.lineWidth = m * 0.012; g.strokeRect(x0 + side * 0.5, y0 + side * 0.5, W - side, H - side); }
-  if (B.frame === 'win') { g.fillStyle = '#10247a'; g.fillRect(x0 + side, y0 + side, pw, top - side * 1.6); g.fillStyle = '#fff'; g.font = `700 ${m * 0.055}px ${TYPE}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('memory.jpg', x0 + side * 1.6, y0 + side + (top - side * 1.6) / 2, pw * 0.6); g.textAlign = 'right'; g.fillText('_ □ ×', -x0 - side * 1.5, y0 + side + (top - side * 1.6) / 2, pw * 0.35); }
-  if (B.frame === 'corners') for (const [cx, cy, sx, sy] of [[x0, y0, 1, 1], [-x0, y0, -1, 1], [x0, -y0, 1, -1], [-x0, -y0, -1, -1]]) { g.fillStyle = '#c9a66b'; g.beginPath(); g.moveTo(cx - sx * side * 0.3, cy - sy * side * 0.3); g.lineTo(cx + sx * m * 0.16, cy - sy * side * 0.3); g.lineTo(cx - sx * side * 0.3, cy + sy * m * 0.16); g.closePath(); g.fill(); }
-  if (B.frame === 'tape') for (const s of [-1, 1]) { g.save(); g.translate(s * W * 0.4, y0); g.rotate(-s * 0.6); g.globalAlpha = 0.82; g.fillStyle = FUNK[(seed + s + 7) % FUNK.length][0]; g.fillRect(-m * 0.11, -m * 0.03, m * 0.22, m * 0.06); g.restore(); }
-  if (B.frame === 'pin') { g.fillStyle = FUNK[seed % FUNK.length][0]; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = m * 0.02; g.shadowOffsetY = m * 0.012; g.beginPath(); g.arc(0, y0 + m * 0.03, m * 0.032, 0, TAU); g.fill(); }
-  g.restore();
+function bookBack(g, B, W, H, seed) { g.drawImage(scPaper(B, seed, W, H), 0, 0, W, H); }
+function scFit(kind, asp, bw, bh) { // the biggest print of this shape that fits the box, edges and all
+  const boxA = bw / bh, a = clamp(asp, boxA / 1.32, boxA * 1.32), [es, et, eb] = MOUNTS[kind];
+  if (a >= 1) { const ph = Math.min(bw / (a + 2 * es), bh / (1 + et + eb)); return { pw: ph * a, ph }; }
+  const pw = Math.min(bw / (1 + 2 * es), bh / (1 / a + et + eb)); return { pw, ph: pw / a };
 }
-function archPath(g, x, y, w, h) { const r = w / 2, up = Math.min(r, h * 0.45); g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + up); g.ellipse(x + r, y + up, r, up, 0, Math.PI, TAU); g.lineTo(x + w, y + h); g.closePath(); }
+function bookCard(g, B, img, x, y, w, h, seed, zoom = 1) { // one photo mounted, inside the box x y w h
+  const r = mulberry32(seed * 977 + 3), kind = B.mounts[seed % B.mounts.length], { pw, ph } = scFit(kind, scAsp(img), w * 0.94, h * 0.94);
+  scMount(g, B, kind, x + w / 2, y + h / 2, pw, ph, (r() - 0.5) * B.tilt * 1.6, img, seed, zoom);
+}
 function bookWords(g, B, text, x, y, size, max) {
-  g.save(); g.font = `700 ${size}px ${B.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  if (B.name !== 'Magazine') { g.strokeStyle = B.ink[1] === 'f' ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.85)'; g.lineWidth = size * 0.18; g.strokeText(text, x, y, max); }
-  g.fillStyle = B.ink; g.fillText(text, x, y, max); g.restore();
+  g.save(); g.font = `700 ${size}px ${B.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = size * 0.2;
+  g.strokeStyle = 'rgba(28,16,8,.8)'; g.lineWidth = size * 0.16; g.strokeText(text, x, y, max); g.fillStyle = '#fffdf6'; g.fillText(text, x, y, max); g.restore();
 }
-function bookStickers(g, B, W, H, seed) {
-  const r = mulberry32(seed * 389 + 11), u = W / 1080; if (!B.st.length) return;
-  for (let k = 0; k < 3; k++) sticker(B.st[(seed + k) % B.st.length], k % 2 ? W - (30 + r() * 50) * u : (30 + r() * 50) * u, H * (0.12 + 0.34 * k + r() * 0.12), (90 + r() * 60) * u, (r() - 0.5) * 0.6, g);
-}
-
-// what makes each design its own: a label on every page and a few drawn things
-const SAYS = ['core memory', 'no notes', 'we were here', 'peak era', 'the good days', 'main character', 'ok but this', 'never forgetting', 'my people', 'unreal', 'again pls', 'that one time'];
-function bookTag(g, B, text, x, y, size, rot) { // words on a strip: torn paper, tape or a black label, by design
-  g.save(); g.translate(x, y); g.rotate(rot); g.font = `700 ${size}px ${B.font}`; const w = Math.min(PW * 0.8, g.measureText(text).width) + size * 1.1, h = size * 1.55;
-  const dark = B.frame === 'film' || B.name === 'Magazine', fill = dark ? '#111' : B.name === 'Midnight' ? '#ffd94a' : B.name === 'Pink washi' || B.name === 'Y2K sparkle' ? '#fff36b' : '#fffdf5';
-  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = size * 0.25; g.shadowOffsetY = size * 0.1; g.fillStyle = fill; tornPath(g, -w / 2, -h / 2, w, h, text.length * 37 + 5); g.fill(); g.shadowColor = 'transparent';
-  g.fillStyle = dark ? '#fff' : '#17130d'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 0, size * 0.04, w - size * 0.6); g.restore();
-}
-function starShape(g, x, y, R, r, n, col) { g.save(); g.fillStyle = col; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n - Math.PI / 2, d = i % 2 ? r : R; g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } g.closePath(); g.fill(); g.restore(); }
-function bookExtra(g, B, seed) { // drawn on top of the photos, mostly near the edges
-  const r = mulberry32(seed * 613 + 1), side = () => r() < 0.5 ? 40 + r() * 70 : PW - 40 - r() * 70, up = () => 90 + r() * (PH - 180), col = () => FUNK[Math.floor(r() * FUNK.length)][0];
-  g.save(); g.lineCap = 'round';
-  if (B.name === 'Y2K sparkle') for (let i = 0; i < 7; i++) starShape(g, side(), up(), 34 + r() * 46, 9, 4, i % 2 ? '#fff' : '#ff3fb4');
-  if (B.name === 'Pink washi' || B.name === 'Picnic') for (let i = 0; i < 4; i++) { const x = side(), y = up(); g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); for (let a = 0; a < 17; a++) g.lineTo(x - 70 + a * 9, y + Math.sin(a * 1.2) * 18); g.stroke(); }
-  if (B.name === 'Notebook') { g.strokeStyle = '#e2453c'; g.lineWidth = 5; g.beginPath(); g.moveTo(70, 0); g.lineTo(70, PH); g.stroke(); for (let i = 0; i < 4; i++) { const x = side(), y = up(); g.strokeStyle = '#2540b8'; g.lineWidth = 6; g.beginPath(); g.ellipse(x, y, 46, 30, r() * 3, 0, TAU * 1.1); g.stroke(); } }
-  if (B.name === 'Cork board') { g.strokeStyle = '#c62828'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, up()); for (let i = 1; i < 4; i++) g.lineTo(PW * i / 3, up()); g.stroke(); }
-  if (B.name === 'Postcards') for (let i = 0; i < 2; i++) { const x = side(), y = up(); g.strokeStyle = 'rgba(122,45,20,.7)'; g.lineWidth = 4; for (const d of [62, 48]) { g.beginPath(); g.arc(x, y, d, 0, TAU); g.stroke(); } for (let k = -1; k < 2; k++) { g.beginPath(); for (let a = 0; a < 20; a++) g.lineTo(x + 40 + a * 8, y + k * 18 + Math.sin(a) * 7); g.stroke(); } }
-  if (B.name === 'Midnight') for (let i = 0; i < 9; i++) { g.shadowColor = '#ffe680'; g.shadowBlur = 24; starShape(g, side(), up(), 14 + r() * 26, 7, 5, '#ffe680'); }
-  if (B.name === 'Polaroid wall' || B.name === 'Kraft paper') for (let i = 0; i < 3; i++) { g.save(); g.translate(side(), up()); g.rotate(r() * 3 - 1.5); g.globalAlpha = 0.8; g.fillStyle = col(); g.fillRect(-85, -22, 170, 44); g.restore(); }
-  if (B.name === 'Film roll') { g.fillStyle = '#f4e7b0'; g.font = `700 28px ${TYPE}`; g.fillText(`▸ ${String(seed % 36 + 1).padStart(2, '0')}A   mojimoji 400`, 30, PH - 14); }
-  g.restore();
-}
-// a newspaper's name, a magazine's edge-to-edge pictures
-function bookMast(g) {
-  g.fillStyle = '#efe9dc'; g.fillRect(40, 30, PW - 80, 170); g.fillStyle = '#161512'; g.fillRect(40, 30, PW - 80, 7); g.fillRect(40, 193, PW - 80, 7);
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 92px ${SERIF}`; g.fillText('THE DAILY MEMORY', PW / 2, 100, PW - 140); g.font = `italic 34px ${SERIF}`; g.fillText('special edition  •  everything that happened  •  priceless', PW / 2, 166, PW - 140);
-}
-function bookBleed(g, page, i, pic, hits) {
-  g.fillStyle = '#fff'; g.fillRect(0, 0, PW, PH);
-  const n = page.list.length, flip = (i + bookSeed) % 2, rows = n === 1 ? [1] : n === 2 ? [1, 1] : n === 3 ? [1, 2] : n === 4 ? [2, 2] : n === 5 ? [2, 1, 2] : [2, 2, 2], R = flip ? [...rows].reverse() : rows; let k = 0;
-  R.forEach((c, row) => { for (let j = 0; j < c; j++, k++) { const im = pic(page.list[k]), x = j * PW / c, y = row * PH / R.length; drawCover(g, im, im.videoWidth || im.width, im.videoHeight || im.height, x + 7, y + 7, PW / c - 14, PH / R.length - 14); hits.push([page.list[k], x, y, PW / c, PH / R.length]); } });
+function bookStickers(g, B, W, H, seed) { // a few of the design's stickers down the edges of a video frame
+  const r = mulberry32(seed * 389 + 11), u = W / 1080; if (!B.stick.length) return;
+  for (let k = 0; k < 3; k++) { const name = B.stick[(seed + k) % B.stick.length], x = (48 + r() * 36) * u; scStick(g, name, k % 2 ? W - x : x, H * (0.12 + 0.34 * k + r() * 0.12), (120 + ((seed + k) % 3) * 16) * u, (r() - 0.5) * 0.6, (B.colors || {})[name]); }
 }
 
 // ---- the pages ----
 const bookTitle = () => $('btitle').value.trim() || `my ${new Date().getFullYear()}`;
-// collages: where the photos go, by how many there are
+// collages: where the photos go, by how many there are, as parts of the space under the title
 const PACK = [
-  [[.05, .07, .9, .84]],
-  [[.03, .03, .82, .48], [.15, .49, .82, .48]],
-  [[.02, .02, .96, .44], [.02, .45, .55, .53], [.46, .49, .52, .48]],
-  [[.02, .02, .72, .42], [.52, .24, .46, .34], [.02, .45, .52, .53], [.47, .58, .51, .39]],
-  [[.02, .015, .96, .39], [.02, .4, .39, .31], [.41, .39, .57, .3], [.02, .71, .5, .27], [.52, .69, .46, .29]],
-  [[.02, .015, .96, .34], [.015, .36, .37, .3], [.39, .35, .595, .3], [.015, .665, .45, .32], [.47, .655, .28, .33], [.75, .66, .235, .28]],
-  [[.02, .015, .96, .315], [.015, .335, .34, .28], [.365, .33, .62, .275], [.015, .62, .42, .365], [.44, .61, .235, .3], [.68, .61, .305, .19], [.68, .805, .305, .175]],
-  [[.02, .012, .96, .295], [.015, .312, .34, .27], [.365, .308, .62, .265], [.015, .59, .39, .25], [.415, .58, .24, .3], [.665, .58, .32, .21], [.015, .845, .39, .14], [.67, .8, .315, .185]]
+  [[.03, .02, .94, .96]],
+  [[.02, .01, .84, .5], [.14, .49, .84, .5]],
+  [[.01, .0, .98, .46], [.01, .45, .56, .55], [.45, .48, .54, .52]],
+  [[.01, .0, .73, .43], [.51, .23, .48, .34], [.01, .44, .53, .56], [.47, .58, .52, .41]],
+  [[.01, .0, .98, .4], [.01, .39, .4, .32], [.4, .38, .59, .31], [.01, .7, .52, .3], [.52, .68, .47, .32]],
+  [[.01, .0, .98, .35], [.0, .34, .39, .32], [.38, .33, .62, .31], [.0, .65, .46, .34], [.46, .64, .29, .36], [.74, .66, .26, .31]],
+  [[.01, .0, .98, .33], [.0, .32, .35, .3], [.35, .31, .64, .29], [.0, .6, .43, .4], [.43, .59, .26, .33], [.68, .59, .31, .21], [.68, .79, .31, .2]],
+  [[.01, .0, .98, .31], [.0, .3, .35, .28], [.35, .29, .63, .28], [.0, .57, .4, .27], [.4, .56, .26, .32], [.66, .56, .33, .23], [.0, .83, .4, .17], [.66, .78, .33, .21]]
 ];
-const FOLK = [ // folk night: smaller photos, so the drawings show
-  [[.13, .2, .74, .58]],
-  [[.04, .09, .62, .38], [.34, .52, .62, .38]],
-  [[.03, .08, .5, .31], [.45, .36, .52, .31], [.06, .65, .55, .27]],
-  [[.03, .08, .46, .3], [.53, .15, .44, .3], [.04, .52, .47, .28], [.5, .62, .46, .3]],
-  [[.02, .03, .4, .26], [.6, .07, .37, .27], [.5, .39, .4, .25], [.05, .59, .5, .23], [.56, .72, .38, .22]],
-  [[.02, .03, .4, .25], [.6, .07, .37, .25], [.06, .34, .38, .24], [.53, .39, .4, .24], [.04, .62, .46, .23], [.56, .68, .39, .24]]
-];
-function bookPlan() { // 20 pages is the most Instagram takes in one post. Collages put photos on the cover too
-  const B = BOOKS[bookStyle], packed = !!B.per, first = packed ? 0 : 1, rest = book.length - first, per = B.per || 3;
-  const P = Math.min(20 - first, Math.ceil(rest / per)), pages = packed ? [] : [{ cover: true, list: [0] }];
-  const counts = Array.from({ length: P }, (_, i) => Math.floor(rest / P) + (i < rest % P ? 1 : 0));
-  let n = first; for (const c of counts) pages.push({ list: Array.from({ length: c }, () => n++) });
-  if (packed && pages[0]) pages[0].title = true;
-  return pages;
+function bookPlan() { // 20 pages is the most Instagram takes in one post. The first one carries the title
+  const B = BOOKS[bookStyle], n = book.length, per = Math.max(B.per || 4, Math.ceil(n / 20));
+  const first = Math.min(n, per), rest = n - first, P = Math.min(19, Math.ceil(rest / per));
+  const counts = [first, ...Array.from({ length: P }, (_, i) => Math.floor(rest / P) + (i < rest % P ? 1 : 0))];
+  let k = 0; return counts.map((c, i) => ({ title: !i, list: Array.from({ length: c }, () => k++) }));
 }
-function bookPage(cvs, page, i, live) { // live: videos that are playing, by the number of the photo
-  const g = cvs.getContext('2d'), B = BOOKS[bookStyle]; g.setTransform(cvs.width / PW, 0, 0, cvs.height / PH, 0, 0); bookBack(g, B, PW, PH, bookSeed + i);
-  const hits = page.hits = [], pic = n => (live && live.get(n)) || book[n].img, flip = (i + bookSeed) % 2;
-  const put = (n, x, y, w, h) => { bookCard(g, B, pic(n), x, y, w, h, bookSeed * 31 + n); hits.push([n, x, y, w, h]); };
-  const words = () => { for (const [n, x, y, w, h] of hits) if (book[n].cap) bookCaption(g, book[n].cap, x + w / 2, y + h - Math.min(70, h * 0.16), w * 0.92, Math.min(84, Math.max(46, w * 0.13))); };
-  if (B.pack) {
-    page.list.forEach((n, k) => { const [x, y, w, h] = PACK[page.list.length - 1][k]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
-    g.save(); B.front(g, PW, PH, bookSeed + i); g.restore(); bookStickers(g, B, PW, PH, bookSeed + i); words(); if (page.title) bookTag(g, B, bookTitle(), PW / 2, PH * 0.94, 100, -0.04);
-  } else if (B.name === 'Folk night') {
-    folkArt(g, PW, PH, bookSeed + i);
-    page.list.forEach((n, k) => { const [x, y, w, h] = FOLK[Math.min(5, page.list.length - 1)][k % 6]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
-    folkFront(g, PW, PH, bookSeed + i); words();
-    if (page.title) bookTag(g, B, bookTitle(), PW / 2, PH - 72, 96, -0.03);
-  } else if (B.name === 'Purple collage') {
-    page.list.forEach((n, k) => { const [x, y, w, h] = PACK[page.list.length - 1][k]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
-    const at = hits.length > 2 ? hits[1] : hits[0];
-    ticket(g, (flip ? 0.84 : 0.16) * PW, at[2] - 6, 250, 96, flip ? 0.08 : -0.08, '#d9ccff'); ticket(g, (flip ? 0.12 : 0.88) * PW, PH * 0.6, 170, 70, flip ? -0.5 : 0.5, '#f4eeda');
-    starShape(g, (flip ? 0.06 : 0.94) * PW, at[2] + 8, 62, 34, 8, '#fff'); starShape(g, (flip ? 0.06 : 0.94) * PW, at[2] + 8, 34, 16, 8, '#2b1670');
-    words(); if (page.title) bookTag(g, B, bookTitle(), PW / 2, at[2], 92, -0.04);
-  } else if (B.name === 'Magazine') {
-    if (page.cover) { const im = pic(0); drawCover(g, im, im.videoWidth || im.width, im.videoHeight || im.height, 0, 0, PW, PH); hits.push([0, 0, 0, PW, PH]); g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 30; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 210px ${BOLD}`; g.fillText(bookTitle().toUpperCase(), PW / 2, 190, PW - 60); g.restore(); bookTag(g, B, 'THE PHOTO ISSUE', PW / 2, PH - 110, 60, 0); }
-    else { bookBleed(g, page, i, pic, hits); words(); }
-  } else if (page.cover) {
-    if (B.name === 'Newspaper') { put(0, 40, 340, PW - 80, PH - 370); bookMast(g); bookTag(g, B, bookTitle().toUpperCase(), PW / 2, 290, 96, -0.02); }
-    else { put(0, 70, 280, PW - 140, PH - 330); bookExtra(g, B, bookSeed); if (B.front) { g.save(); B.front(g, PW, PH, bookSeed); g.restore(); } bookTag(g, B, bookTitle(), PW / 2, 170, 140, -0.04); }
-    words(); bookStickers(g, B, PW, PH, bookSeed + i);
-  } else {
-    page.list.forEach((n, k) => { const [x, y, w, h] = CELLS[page.list.length - 1][k]; put(n, (flip ? 1 - x - w : x) * PW, y * PH, w * PW, h * PH); });
-    bookExtra(g, B, bookSeed + i); if (B.front) { g.save(); B.front(g, PW, PH, bookSeed + i); g.restore(); } words(); bookStickers(g, B, PW, PH, bookSeed + i);
+// one page. live: videos that are playing, by the number of the photo. split: keep what lies on top apart, so a video can play under it
+function bookPage(cvs, page, i, live, split) {
+  const g = cvs.getContext('2d'), B = BOOKS[bookStyle], k = cvs.width / PW, seed = bookSeed * 101 + i * 7 + 1, r = mulberry32(seed * 13 + 5);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(scPaper(B, bookSeed + i, cvs.width, cvs.height), 0, 0); g.setTransform(k, 0, 0, k, 0, 0);
+  const over = split ? split.over.getContext('2d') : g; if (split) { over.setTransform(1, 0, 0, 1, 0, 0); over.clearRect(0, 0, split.over.width, split.over.height); over.setTransform(k, 0, 0, k, 0, 0); }
+  const pics = page.list.map(n => (live && live.get(n)) || book[n].img), count = pics.length, hits = page.hits = [], boxes = [], placed = []; page.videos = [];
+  const strips = B.name === 'Brutalist' ? 70 : 0, AX = PW * 0.022, AW = PW - AX * 2, top = page.title ? PH * 0.135 + strips * 0.5 : PH * 0.022 + strips, AH = PH - top - PH * 0.022 - (strips || (B.name === 'Old computer' ? 70 : 0));
+  let slots;
+  if (B.grid) { const rows = [[1], [1, 1], [1, 2], [2, 2], [2, 1, 2], [2, 2, 2]][Math.min(5, count - 1)], R = (i + bookSeed) % 2 ? [...rows].reverse() : rows; slots = [R.flatMap((c, row) => Array.from({ length: c }, (_, j) => [j / c, row / R.length, 1 / c, 1 / R.length]))]; }
+  else if (B.pack || count > PLACES.length) slots = [PACK[Math.min(8, count) - 1]];
+  else slots = PLACES[count - 1];
+  const flip = (i + bookSeed) % 2 === 1, mirrored = flip ? slots.map(L => L.map(([x, y, w, h]) => [1 - x - w, y, w, h])) : slots;
+  const { L, at } = scArrange(mirrored, pics.map(scAsp), AW, AH, bookSeed + i + bookStyle);
+  L.forEach(([x, y, w, h], j) => { const n = page.list[at[j]]; placed.push({ j, n, img: pics[at[j]], x: AX + x * AW, y: top + y * AH, w: w * AW, h: h * AH }); });
+  placed.sort((a, b) => !!book[a.n].vid - !!book[b.n].vid || a.j - b.j); // videos go on top, so they can be redrawn without covering anything
+  const small = B.art ? 0.86 : B.pack || B.grid ? 1.02 : 1.02;
+  for (const p of placed) {
+    const kind = B.mounts[(p.j + i + bookSeed) % B.mounts.length], fit = B.grid ? { pw: p.w - 14, ph: p.h - 14 } : scFit(kind, scAsp(p.img), p.w * small, p.h * small), { pw, ph } = fit, m = Math.min(pw, ph), [es, et, eb] = MOUNTS[kind];
+    const W = pw + es * m * 2, H = ph + (et + eb) * m, rot = B.grid ? 0 : (r() < 0.5 ? -1 : 1) * (0.3 + r() * 0.7) * B.tilt * (m > PW * 0.6 ? 0.45 : 1);
+    const cx = clamp(p.x + p.w / 2 + (r() - 0.5) * p.w * 0.04, W * 0.47, PW - W * 0.47), cy = p.y + p.h / 2 + (r() - 0.5) * p.h * 0.03, sin = Math.sin(rot), cos = Math.cos(rot), turn = (dx, dy) => [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos];
+    if (B.scraps && r() < 0.55) { const q = B.scraps[Math.floor(r() * B.scraps.length)]; scScrap(g, cx + (r() - 0.5) * m * 0.16, cy + (r() - 0.5) * m * 0.16, W * 1.03, H * 1.03, rot - Math.sign(rot || 1) * (0.04 + r() * 0.07), q.col, seed + p.j, q); }
+    const tapes = [];
+    if (B.tape && r() < 0.78) {
+      const [look, col] = B.tape[Math.floor(r() * B.tape.length)], len = clamp(m * 0.36, 90, 210), wid = len * 0.3, how = r();
+      if (how < 0.55) tapes.push([...turn((r() - 0.5) * W * 0.2, -H / 2 + wid * 0.08), len, wid, rot + (r() - 0.5) * 0.2, look, col]);
+      else if (how < 0.8) tapes.push([...turn(-W / 2 + len * 0.14, -H / 2 + len * 0.14), len * 0.82, wid * 0.9, rot - 0.78, look, col], [...turn(W / 2 - len * 0.14, H / 2 - len * 0.14), len * 0.82, wid * 0.9, rot - 0.78, look, col]);
+      else tapes.push([...turn(W / 2 - len * 0.14, -H / 2 + len * 0.14), len * 0.82, wid * 0.9, rot + 0.78, look, col]);
+    }
+    const pin = B.pins && r() < 0.45 ? turn((r() - 0.5) * W * 0.12, -H / 2 + m * 0.035) : null; if (pin) tapes.length = 0;
+    const num = seed + p.n, draw = (to, img) => { scMount(to, B, kind, cx, cy, pw, ph, rot, img, num); tapes.forEach((t, q) => scTape(to, ...t, num + q)); if (pin) scStick(to, 'pin', ...pin, clamp(m * 0.11, 46, 66), 0, ['#d8402f', '#2f6fb5', '#f2b83b'][num % 3]); };
+    draw(g, p.img); if (book[p.n].vid) page.videos.push({ n: p.n, draw });
+    hits.push([p.n, cx - W / 2, cy - H / 2, W, H]); boxes.push([cx - W / 2 + 10, cy - H / 2 + 10, W - 20, H - 20]);
+    p.at = { kind, cx, cy, W, H, m, rot, turn, es, et, eb };
   }
+  if (B.art) for (const [name, x, y, z, a] of [['note', 0.075, 0.85, 120, -0.2], ['note', 0.91, 0.56, 96, 0.2]]) scStick(over, name, (flip ? 1 - x : x) * PW, y * PH, z, a, '#17100c');
+  // stickers: in the biggest gaps, then one or two over the corner of a print
+  if (B.stick.length) {
+    if (page.title) boxes.push([PW * 0.12, 0, PW * 0.76, top]);
+    const pickName = q => B.stick[(q + i * 2 + bookSeed) % B.stick.length], put = (name, x, y, size) => scStick(over, name, x, y, size, (r() - 0.5) * 0.7, (B.colors || {})[name]);
+    const gaps = scFree(boxes, strips, 4); gaps.forEach((f, q) => put(pickName(q), f.x, f.y, clamp(f.r * 1.6, 80, B.pack ? 120 : 172)));
+    const corners = B.pack ? 1 : Math.max(1, 3 - gaps.length);
+    for (let q = 0; q < corners; q++) { const p = placed[(q * 2 + i) % placed.length]; if (!p) continue; const sx = (q + i) % 2 ? 1 : -1, sy = q % 2 ? 1 : -1, size = clamp(p.at.m * 0.26, 80, B.pack ? 110 : 134), [x, y] = p.at.turn(sx * p.at.W / 2, sy * p.at.H / 2); put(pickName(gaps.length + q), clamp(x, size * 0.45, PW - size * 0.45), clamp(y, size * 0.45 + strips, PH - size * 0.45 - strips), size); }
+  }
+  for (const p of placed) if (book[p.n].cap) { // what you wrote
+    const a = p.at;
+    if (a.kind === 'polaroid') { const [x, y] = a.turn(0, a.H / 2 - a.eb * a.m / 2); over.save(); over.translate(x, y); over.rotate(a.rot); scCaption(over, B, book[p.n].cap, 0, 0, a.W * 0.92, a.eb * a.m * 0.68, true); over.restore(); }
+    else { const size = clamp(a.W * 0.11, 42, 76), [x, y] = a.turn(0, a.H / 2 - size * 0.5); over.save(); over.translate(x, clamp(y, size, PH - size - strips)); over.rotate(a.rot); scCaption(over, B, book[p.n].cap, 0, 0, a.W * 0.95, size, false); over.restore(); }
+  }
+  if (page.title) scTitle(over, B, bookTitle(), PW / 2, PH * 0.07 + strips * 0.8, PW * 0.86, 98, bookSeed);
   return cvs;
-}
-function bookCaption(g, text, x, y, max, size) { // handwriting across the photo, readable on light and dark
-  g.save(); g.font = `${size}px ${HW}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  const w = g.measureText(text).width; if (w > max) g.font = `${size * max / w}px ${HW}`;
-  g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = size * 0.25; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(30,14,10,.55)'; g.lineWidth = size * 0.07; g.strokeText(text, x, y); g.fillText(text, x, y); g.restore();
 }
 
 // ---- adding ----
@@ -208,7 +122,7 @@ async function bookAdd(files) {
         const url = URL.createObjectURL(f), v = await openClip(url), d = isFinite(v.duration) ? v.duration : 0; await seekTo(v, d / 2);
         const c = mk('canvas'); c.width = 800; c.height = Math.round(800 * v.videoHeight / v.videoWidth) || 800; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
         v.removeAttribute('src'); v.load(); book.push({ vid: true, url, dur: d, img: c, at: f.lastModified, name: f.name });
-      } else book.push({ img: await smallPic(f, 900), at: f.lastModified, name: f.name });
+      } else book.push({ img: await smallPic(f, 900), file: f, at: f.lastModified, name: f.name });
     } catch (e) { console.warn('book add', e); bad++; }
   }
   bookBusy = false;
@@ -217,21 +131,22 @@ async function bookAdd(files) {
 function bookClear() { for (const x of book) if (x.url) URL.revokeObjectURL(x.url); book = []; bookFiles = null; bookShow(); }
 
 // ---- the screen: first pick a style, then add your photos ----
-let bookStep = 'pick', otherPile = [], friendPile = false; // your photos and your friend's are never mixed
+let bookStep = 'pick', bookPass = 0, otherPile = [], friendPile = false; // your photos and your friend's are never mixed
 function usePile(friend) { if (friend === friendPile) return; [book, otherPile] = [otherPile, book]; friendPile = friend; }
 function bookShow() {
-  const n = book.length, pages = bookMode === 'pages', friend = bookMode === 'friend', make = bookStep === 'make', R = friend ? { min: 1 } : recapNow(), grid = $('bgrid'); bookFiles = null; mine = null;
-  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages; $('btitle').hidden = pages || friend;
+  const n = book.length, pages = bookMode === 'pages', friend = bookMode === 'friend', make = bookStep === 'make', R = friend ? { min: 1 } : recapNow(), grid = $('bgrid'), at = grid.scrollLeft, pass = ++bookPass; bookFiles = null; mine = null;
+  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages; $('btitle').hidden = friend || pages && !n;
   $('bname').textContent = friend ? `For ${friendName()}` : make ? pages ? BOOKS[bookStyle].name : R.name : pages ? 'Scrapbook' : 'Year recap';
   $('bask').textContent = pages ? 'Pick a design for your pages.' : 'Pick a style. Your photos play oldest first.';
   [...$('btpl').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.id === recapId));
   [...$('bstyles').children].forEach((x, i) => x.setAttribute('aria-pressed', i === bookStyle));
-  grid.after($('bwrite')); $('bwrite').hidden = true; grid.textContent = ''; $('bsave').hidden = true; $('bout').hidden = true;
+  $('bwrite').hidden = true; writing = null; grid.textContent = ''; $('bsave').hidden = true; $('bout').hidden = true;
   if (!make) return;
   const hero = $('bprev'), tall = pages ? 450 : 640; if (hero.height !== tall) hero.height = tall;
   $('bhero').hidden = pages && n > 0; if (pages && !n && demoDone) drawDesign(hero, bookStyle);
   const chips = pages ? ['Up to 100 photos', 'Videos move', 'Tap a photo to write on it'] : friend ? [FRIEND_LOOKS.find(l => l.id === friendLook).name, `Song idea: ${FRIEND_SONG[friendDay]}`] : [`${R.min} or more photos`, `Best with ${R.best}`, `Song idea: ${R.song}`];
-  $('binfo').textContent = ''; for (const c of chips) $('binfo').append(mk('span', '', c));
+  if (pages && n) $('bsize').before($('btitle')); else $('bmore').before($('btitle'));
+  $('binfo').textContent = ''; for (const c of pages && n ? [] : chips) $('binfo').append(mk('span', '', c));
   $('badd').textContent = n ? 'Add more' : 'Add photos and videos'; $('badd').className = !n ? 'go' : pages ? 'wide' : '';
   $('bsong').hidden = pages || !n; $('bsong').textContent = recapSong ? `♪ ${recapSong.name.replace(/\.\w+$/, '').slice(0, 18)}` : 'Add a song';
   $('bmake').hidden = !n; $('bmake').disabled = !pages && n < R.min;
@@ -240,28 +155,51 @@ function bookShow() {
   $('bnote').textContent = n ? `${n} added.` : pages ? '' : 'Playing with sample photos.';
   $('bthumbs').textContent = ''; if (!pages) for (const x of book.slice(0, 40)) { const c = mk('canvas'); c.width = 108; c.height = 136; drawCover(c.getContext('2d'), x.img, x.img.width, x.img.height, 0, 0, 108, 136); $('bthumbs').append(c); }
   for (const b of $('bsize').children) b.setAttribute('aria-pressed', +b.dataset.h === PH);
-  if (pages && n) bookPlan().forEach((p, i) => {
-    const d = mk('div'), c = mk('canvas'), save = mk('button', 'bsv', p.list.some(k => book[k].vid) ? `Save page ${i + 1} (video)` : `Save page ${i + 1}`); c.width = 540; c.height = Math.round(540 * PH / PW); bookPage(c, p, i);
-    c.addEventListener('click', e => { // which photo was tapped
-      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PW, y = (e.clientY - r.top) / r.height * PH, hit = [...p.hits].reverse().find(([, a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h);
-      if (hit) bookWrite(hit[0], c, p, i);
+  if (pages && n) {
+    const plan = bookPlan(), later = [];
+    plan.forEach((p, i) => {
+      const d = mk('div'), c = mk('canvas'), save = mk('button', 'bsv', p.list.some(k => book[k].vid) ? `Save page ${i + 1} (video)` : `Save page ${i + 1}`); c.width = 540; c.height = Math.round(540 * PH / PW);
+      const paint = () => bookPage(c, p, i); if (i < 2) paint(); else later.push(paint);
+      c.addEventListener('click', e => { // which photo was tapped
+        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PW, y = (e.clientY - r.top) / r.height * PH, hit = p.hits && [...p.hits].reverse().find(([, a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h);
+        if (hit) bookWrite(hit[0], c, p, i);
+      });
+      save.addEventListener('click', async () => { if (bookBusy) return; const f = await pageFile(p, i); if (f) handOver(f, f.name); });
+      d.append(c, save); grid.append(d);
     });
-    save.addEventListener('click', async () => { if (bookBusy) return; const f = await pageFile(p, i); if (f) handOver(f, f.name); });
-    d.append(c, save); grid.append(d);
-  });
+    const next = () => { if (pass === bookPass && later.length) { later.shift()(); setTimeout(next, 0); } }; setTimeout(next, 0); // the other pages follow, so the screen never sticks
+    grid.scrollLeft = at; bookCount(); stripShow();
+  }
+}
+function bookCount() { const g = $('bgrid'), d = g.firstElementChild, n = g.childElementCount; if (!d) return; const i = clamp(Math.round(g.scrollLeft / (d.offsetWidth + 14)), 0, n - 1); $('bcount').textContent = n === 1 ? 'Tap a photo to change it.' : g.scrollWidth > g.clientWidth + 4 ? `Page ${i + 1} of ${n}. Swipe for more.` : `${n} pages. Tap a photo to change it.`; }
+function stripShow() {
+  const s = $('bstrip');
+  if (!s.childElementCount) BOOKS.forEach((B, i) => { const b = mk('button'), c = mk('canvas'); c.width = 144; c.height = 180; b.append(c, mk('span', '', B.name)); b.addEventListener('click', () => { if (!bookBusy && bookStyle !== i) { bookStyle = i; bookShow(); } }); s.append(b); });
+  [...s.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === bookStyle)));
+  const b = s.children[bookStyle]; s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; moveHome();
 }
 let writing = null;
-function bookWrite(n, c, p, i) { if (bookBusy) return; writing = { n, c, p, i }; $('bwrite').hidden = false; $('bword').value = book[n].cap || ''; c.parentNode.after($('bwrite')); $('bword').focus(); }
+function bookWrite(n, c, p, i) { if (bookBusy) return; writing = { n, c, p, i }; $('bwrite').hidden = false; $('bword').value = book[n].cap || ''; $('bwfirst').hidden = !i; $('bwrite').scrollIntoView({ block: 'nearest' }); }
 function bookWrote() { if (!writing) return; const { n, c, p, i } = writing; book[n].cap = $('bword').value.trim(); bookPage(c, p, i); $('bwrite').hidden = true; bookFiles = null; $('bsave').hidden = true; writing = null; }
+function bookMove(first) { // to the front, or off the pages (and back with Undo)
+  if (!writing || bookBusy) return; const n = writing.n, [x] = book.splice(n, 1);
+  if (first) { book.unshift(x); bookShow(); $('bgrid').scrollLeft = 0; return; }
+  bookShow(); status('Photo removed.', 'Undo', () => { book.splice(Math.min(n, book.length), 0, x); bookShow(); });
+}
 async function pageFile(p, i) { // a picture, or a short video if something on the page moves
   const num = String(i + 1).padStart(2, '0');
   if (!p.list.some(k => book[k].vid)) return new File([await pageBlob(p, i)], `mojimoji-${num}.jpg`, { type: 'image/jpeg' });
-  const clips = p.list.filter(k => book[k].vid).slice(0, 4).map(k => ({ key: k, url: book[k].url, start: Math.max(0, book[k].dur / 2 - 2.5) })), c = mk('canvas'); c.width = PW; c.height = PH;
-  bookPage(c, p, i); // the still parts are painted once
-  const item = { len: 5, clips, draw: (g, t, live) => { bookPage(c, p, i, live); g.drawImage(c, 0, 0); } };
+  const clips = p.list.filter(k => book[k].vid).slice(0, 4).map(k => ({ key: k, url: book[k].url, start: Math.max(0, book[k].dur / 2 - 2.5) })), c = mk('canvas'), over = mk('canvas'); c.width = over.width = PW; c.height = over.height = PH;
+  await needScFonts(); bookPage(c, p, i, await bigPics(p), { over }); // the still parts are painted once
+  const item = { len: 5, clips, draw: (g, t, live) => { g.drawImage(c, 0, 0); for (const v of p.videos) { const el = live?.get(v.n); if (el && el.readyState > 1) v.draw(g, el); } g.drawImage(over, 0, 0); } };
   return bookFilm([item], { w: PW, h: PH, name: `mojimoji-${num}` });
 }
-const pageBlob = (p, i) => { const c = mk('canvas'); c.width = PW; c.height = PH; bookPage(c, p, i); return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); };
+async function bigPics(p) { // the saved page is made from your photos at their best, not from the small copies on screen
+  const big = new Map();
+  for (const n of p.list) if (book[n].file) try { big.set(n, await smallPic(book[n].file, 1700)); } catch (e) {}
+  return big;
+}
+const pageBlob = async (p, i) => { const c = mk('canvas'); c.width = PW; c.height = PH; await needScFonts(); bookPage(c, p, i, await bigPics(p)); return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); };
 function zip(files) { // many pictures in one file, for browsers that can't share them all at once
   const T = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
   const crc = d => { let c = -1; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
@@ -344,7 +282,7 @@ function recapReel(list = [...book].sort((a, b) => a.at - b.at), title = bookTit
 }
 
 $('bsize').addEventListener('click', e => { const h = +e.target.dataset.h; if (h && !bookBusy) { PH = h; bookShow(); } });
-$('bwok').addEventListener('click', bookWrote); $('bword').addEventListener('keydown', e => { if (e.key === 'Enter') bookWrote(); });
+$('bwok').addEventListener('click', bookWrote); $('bwfirst').addEventListener('click', () => bookMove(true)); $('bwgone').addEventListener('click', () => bookMove(false)); $('bgrid').addEventListener('scroll', bookCount, { passive: true }); $('bword').addEventListener('keydown', e => { if (e.key === 'Enter') bookWrote(); });
 $('badd').addEventListener('click', () => $('fbook').click());
 $('fbook').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) bookAdd(fs); });
 $('bsong').addEventListener('click', () => $('fbsong').click());
