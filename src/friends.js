@@ -53,6 +53,3 @@ $('ffriend').addEventListener('change', async e => {
   pickTrendTile(friendTrend); $('songwords').value = words; S.minShots = Math.min(30, Math.round(words.split(/\s+/).length * 0.42 / (friendTrend === 'scrap' ? 1.8 : 1.1))); // long enough to read every word, however few the photos
   await addMedia(fs, true); // true: a new reel, even if these photos were used before
 });
-(() => { // the picture on the first screen's button
-  const c = $('demo3'), g = c.getContext('2d'); g.fillStyle = VIO; g.fillRect(0, 0, c.width, c.height); g.translate(c.width / 2, c.height * 0.56); g.scale(1.1, 1.1); moji(g, 'party', 0.4, '🎂');
-})();

@@ -4,6 +4,8 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 
 ## Rules
 - The first screen must stay simple. One question and a few big buttons. Test every screen at 360 px wide.
+- One job on each screen: pick a style (every choice shows what it looks like), add your things, save.
+- Look: warm paper, ink, one tomato accent. Instrument Serif for headings, DM Sans for the rest (both in public/fonts, OFL). Colours are the variables at the top of `style.css`. No new colours on screen.
 - No meme features on screen. Removed on 2026-12-27; do not bring them back unless asked.
 - Simple words on screen. Buttons at least 44 px tall, text at least 13 px, light and dark.
 - No AI credit lines, "generated with" lines or co-authors in commits, files or history.
@@ -17,7 +19,9 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 ## Which file does what
 | File | What is in it |
 |---|---|
-| `ui.html` | Every screen and all the styles |
+| `ui.html` | Every screen |
+| `style.css` | All the styles, light and dark. The build puts it into the page |
+| `home.js` | The first screen, picking a recap or page style, all the moving previews |
 | `app1.js` | Which screen is shown (`show(v)`, `startOver(door)`), adding files, one-tap make, captions from the voice |
 | `app2.js` | Styles, looks, the timeline, undo |
 | `app3.js` | Sound mix, face finder, saving the video |
@@ -33,6 +37,7 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 | `art.js` | our own drawings for the collage designs; font in public/fonts (Parisienne, OFL) |
 | `themes.js` | twelve more scrapbook designs |
 | `recap.js` | the year recap templates |
+| `tools/paint-demo.js` | paints the 12 sample pictures in `public/demo` used by every preview |
 | `book.js` | scrapbook pages for Instagram (12 designs, up to 80 photos) and the year recap video |
 | `film.js` | "Film it now": shots per trend, countdown, recording, the camera-app way and joining |
 | `draw.js` | Our own character `moji(g, mood, t)`, joke cards `CARDS`, scenes and effects `FXS` |
@@ -41,11 +46,9 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 | `subs.js`, `extra.js` | Subtitle styles; title, progress bar, song level, cutting repeats |
 | `ai.js` | Buttons that ask Claude (`window.claude`). They only show up when the page is opened inside Claude |
 
-## Step 1: new first screen
-- Take the Vlog door off the first screen. Keep its code: memes still need the part that listens to the voice.
-- On top, one box: "What happened today?" (used in step 3; hide it until then).
-- Under it, three buttons: **Trends**, **Quick meme**, **For a friend** (hide each one until it works).
-- Quick meme has two choices: "From one line" (step 2) and "On my video". "On my video" is the old Vlog door with only memes and sound open, and captions behind a "More" button.
+## Step 1: first screen
+- "What are we making?" with four things to tap: **Reel** (the trends), **Year recap**, **Scrapbook**, **For a friend**. Each shows a moving example.
+- Under them two quiet rows: "Not sure what to post?" (ideas) and "Get the sound from a video".
 
 ## Step 2: meme from one line (no AI)
 - Type "me before viva". Pick the mood and card with the word finder in `meme.js`, draw with `moji()` and `CARDS`, and show 4 choices.

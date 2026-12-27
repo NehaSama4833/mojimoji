@@ -118,7 +118,3 @@ const RECAPS = [
 ];
 let recapId = 'scrap';
 const recapNow = () => RECAPS.find(r => r.id === recapId);
-function recapInfo() {
-  const R = recapNow(), n = book.length;
-  $('binfo').textContent = `${R.name}: needs at least ${R.min}, looks best with ${R.best}. Song idea: ${R.song}.` + (n && n < R.min ? ` Add ${R.min - n} more.` : '');
-}

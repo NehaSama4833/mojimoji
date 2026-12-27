@@ -50,8 +50,8 @@ function drawCurve() {
   g.clearRect(0, 0, W, H); g.fillStyle = '#16180f'; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(X(0), Y(1)); g.lineTo(X(1), Y(1)); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#fff'; g.font = '26px Roboto, sans-serif'; g.textAlign = 'left'; g.fillText('fast', 24, 30); g.fillText('slow', 24, H - 12); g.textAlign = 'right'; g.fillText(`slowest ${lo.toFixed(2)}×`, W - 24, H - 12); g.fillText(`fastest ${hi.toFixed(1)}×`, W - 24, 30);
-  g.strokeStyle = '#8ace00'; g.lineWidth = 8; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 80; i++) g.lineTo(X(i / 80), Y(spAt(sh, i / 80))); g.stroke();
-  for (const [u, v] of [[0, hi], [a, lo], [1 - b, lo]]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X(u), Y(v), 16, 0, TAU); g.fill(); g.fillStyle = '#ff3d9a'; g.beginPath(); g.arc(X(u), Y(v), 9, 0, TAU); g.fill(); }
+  g.strokeStyle = '#ff7d5c'; g.lineWidth = 8; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 80; i++) g.lineTo(X(i / 80), Y(spAt(sh, i / 80))); g.stroke();
+  for (const [u, v] of [[0, hi], [a, lo], [1 - b, lo]]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X(u), Y(v), 16, 0, TAU); g.fill(); g.fillStyle = '#bd3a1e'; g.beginPath(); g.arc(X(u), Y(v), 9, 0, TAU); g.fill(); }
 }
 function curveAt(e) { const c = $('curve'), r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.width, y = (e.clientY - r.top) / r.height * c.height; return [clamp((x - 24) / (c.width - 48), 0, 1), clamp(CV_LO + (c.height - 40 - y) / (c.height - 80) * (CV_HI - CV_LO), CV_LO, CV_HI), x, y]; }
 function curveMove(e) {

@@ -4,32 +4,298 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>mojimoji</title>
-<meta name="claude:search" content="A phone-friendly reel maker for people who do not edit. Trends: pick a trend such as pink word flash, scrapbook or before and after, then add a clip, photos, a song and words. Scrapbook pages for Instagram, a year recap video, and birthday and farewell reels. Lime green and black.">
+<meta name="claude:search" content="A phone-friendly reel maker for people who do not edit. Trends: pick a trend such as pink word flash, scrapbook or before and after, then add a clip, photos, a song and words. Scrapbook pages for Instagram, a year recap video, and birthday and farewell reels.">
 <meta name="description" content="Make a reel without editing. Trends turns your clips, photos and songs into a trend. Scrapbook makes pages for Instagram and a recap of your year. Everything runs on your device.">
-<meta name="theme-color" content="#8ace00">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141210">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@500;600;700&family=Bangers&family=Permanent+Marker&family=Playfair+Display:ital,wght@1,600&family=Poppins:wght@700;800&family=Roboto:wght@400;500&family=Special+Elite&family=Tilt+Neon&family=VT323&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--lime:#8ace00;--pink:#ff3d9a;--black:#0d0e0a;--bg:light-dark(#f4f5ee,#0d0e0a);--card:light-dark(#ffffff,#191b14);--ink:light-dark(#12140d,#f0f3e6);--mute:light-dark(#585d4d,#a5ab94);--line:light-dark(#d8dbcd,#31352a);--chip:light-dark(#e6e9da,#282c21);--ring:light-dark(#3f6000,#8ace00)}
+/* mojimoji: warm paper, ink, one tomato accent. One job on each screen */
+@font-face{font-family:"Instrument Serif";src:url(fonts/serif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(fonts/serif-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DM Sans";font-weight:400;src:url(fonts/sans-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DM Sans";font-weight:500;src:url(fonts/sans-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DM Sans";font-weight:700;src:url(fonts/sans-700.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;
+--paper:light-dark(#f4efe4,#141210);--card:light-dark(#fffcf6,#1f1c18);--soft:light-dark(#eae3d4,#2b2721);
+--ink:light-dark(#201b15,#f3ede1);--mute:light-dark(#696052,#aea593);--line:light-dark(#ddd3c0,#3a342b);
+--accent:light-dark(#bd3a1e,#ff7d5c);--on-accent:light-dark(#fff8f0,#230e07);--tint:light-dark(#f8e3da,#3a2219);
+--serif:"Instrument Serif","Iowan Old Style",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--shadow:0 1px 2px rgba(48,34,16,.07),0 8px 24px -12px rgba(48,34,16,.22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ol,ul{margin:0;padding:0}
-h1,h2,.logo{font-family:"Archivo Narrow","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance}
-h2{font-size:28px}h3{font-size:16px;font-weight:500}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.02;letter-spacing:-.005em;text-wrap:balance}
+h1{font-size:clamp(40px,11.5vw,58px)}h2{font-size:34px}h3{font-size:15px;font-weight:700}
 button,select,input,textarea{font:inherit;color:inherit}
-button,select{min-height:44px;border-radius:12px;border:0;background:var(--chip);padding:0 16px;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}
-.go{background:var(--lime);color:var(--black);font-weight:500}
-.big{min-height:56px;width:100%;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.2}
+button,select{min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 20px;cursor:pointer;font-weight:500}
+button{touch-action:manipulation}
+button:active:not(:disabled){transform:scale(.975)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.big{min-height:56px;width:100%;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.2}
+.ic{width:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;flex:none}
 [hidden]{display:none!important}
 body:not(.ai) [data-ai]{display:none!important}
-svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.hint{color:var(--mute);font-size:15px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hint{color:var(--mute);font-size:14px}
+.inp,textarea{width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+textarea{min-height:120px;padding:14px 16px;resize:vertical;line-height:1.5}
+.inp::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
+select{border-radius:14px}
+input[type=range]{accent-color:var(--accent);width:100%;height:44px;margin:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- the start side: home, ideas, a friend, recap and scrapbook ---------- */
+.start{height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;display:none}
+body[data-view=start] .start,body[data-view=ideas] .start,body[data-view=friend] .start,body[data-view=book] .start{display:block}
+body[data-view=start] .app,body[data-view=ideas] .app,body[data-view=friend] .app,body[data-view=book] .app,body[data-view=trends] .app{display:none}
+.start .in{max-width:560px;margin:0 auto;padding:0 20px 28px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start;min-height:100%}
+#shome,#sideas,#sfriend,#sbook,#bpick,#bdo{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;margin:0 -20px;padding:12px 20px 8px;background:linear-gradient(var(--paper) 78%,transparent)}
+.top h2{font-size:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0}
+.brand{display:flex;align-items:baseline;gap:8px;padding:18px 0 0}
+.logo,.brand b{font:italic 400 30px/1 var(--serif);white-space:nowrap}
+.brand span{font-size:13px;color:var(--mute)}
+.sub{color:var(--mute);font-size:15px;margin-top:-8px}
+.fine{color:var(--mute);font-size:13px;text-align:center;padding:4px 0}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+
+/* home: four things you can make */
+.makes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.make{display:grid;gap:2px;padding:0;background:none;border:0;border-radius:18px;text-align:left;align-content:start;height:auto;line-height:1.25}
+.make canvas{display:block;width:100%;height:auto;aspect-ratio:8/9;object-fit:cover;border-radius:18px;background:var(--soft);box-shadow:var(--shadow);margin-bottom:8px}
+.make b{font:400 26px/1.05 var(--serif)}.make span{color:var(--mute);font-size:13px;font-weight:400}
+.links{display:grid;gap:0;border-top:1px solid var(--line)}
+.links>button:not(.go){display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 2px;min-height:60px;text-align:left}
+.links>button:not(.go)::after{content:"→";color:var(--accent);font-size:20px}
+.links .go{margin-top:12px}
+
+/* ideas */
+#today{font-size:18px;min-height:56px}
+#ideas{display:grid;gap:12px;overflow-wrap:anywhere}#ideas:empty{display:none}#ideas:empty+#imore,#iline:empty{display:none}
+.idea{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;line-height:1.4;box-shadow:var(--shadow)}
+.idea h2{font-size:28px}.idea small{font-size:13px;font-weight:700;color:var(--mute)}.idea ol{padding-left:22px}.idea .big{margin-top:6px}
+
+/* choosing between a few things */
+.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:var(--soft)}
+.pills button{background:none;border:0;min-height:44px;line-height:1.15;padding:4px 8px}
+.pills button[aria-pressed=true]{background:var(--card);box-shadow:var(--shadow);font-weight:700}
+
+/* looks to pick from: a picture that shows what you get, and its name */
+.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.looks.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+.looks button{display:grid;gap:2px;align-content:start;padding:0;background:none;border:0;border-radius:18px;height:auto;text-align:left;line-height:1.25}
+.looks canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:18px;background:var(--soft);box-shadow:var(--shadow);margin-bottom:6px}
+.looks b{font-size:15px;font-weight:500}.looks small{font-size:13px;color:var(--mute);font-weight:400}
+.looks.three canvas{border-radius:14px}.looks.three button{text-align:center;justify-items:center}.looks.three b{font-size:13px}
+#btpl canvas{aspect-ratio:9/16}
+.looks button[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--accent)}
+
+/* making a recap or pages */
+#bhero{display:grid;justify-items:center}
+#bprev,#bcv,#bout{display:block;width:auto;height:auto;max-width:100%;max-height:38dvh;border-radius:20px;box-shadow:var(--shadow);background:var(--soft);justify-self:center}
+#bcv,#bout{max-height:56dvh}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips span{background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;line-height:1.3}
+#bthumbs{display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none}#bthumbs:empty{display:none}#bthumbs::-webkit-scrollbar{display:none}
+#bthumbs canvas{width:54px;height:68px;border-radius:10px;flex:none}
+#bnote{text-align:center;font-weight:500}#bnote:empty{display:none}
+#bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#bgrid{display:grid;gap:18px;justify-items:center}#bgrid:empty{display:none}
+#bgrid>div:not(#bwrite){display:grid;gap:8px;width:100%;max-width:380px}
+#bgrid canvas{display:block;width:100%;border-radius:14px;cursor:pointer;box-shadow:var(--shadow)}
+#bwrite{display:grid;gap:8px;width:100%;max-width:380px}
+.quiet{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;justify-self:center}
+.dock{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 -20px -28px;padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 18px)}
+.dock button{width:100%;padding:0 12px;min-height:56px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+.dock .go,.dock #bstop,.dock button.wide{grid-column:1/-1}
+.dock:has(#bsave:not([hidden])) #bmake{display:none}
+.dock:has(#bstop:not([hidden]))>:not(#bstop){display:none}
+
+/* ---------- all the trends ---------- */
+.gal{height:100vh;height:100dvh;overflow:auto;display:none}
+body[data-view=trends] .gal{display:block}
+.gal .in{max-width:1120px;margin:0 auto;padding:4px 20px 32px}
+.gal .top{margin:0;max-width:1120px;margin:0 auto}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 12px}
+.tgrid h3{grid-column:1/-1;font:400 26px/1.1 var(--serif);padding-top:14px}
+.tgrid button{display:grid;gap:2px;padding:0;background:none;border:0;border-radius:18px;text-align:left;line-height:1.25;align-content:start;height:auto}
+.tgrid canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:18px;background:var(--soft);box-shadow:var(--shadow);margin-bottom:7px}
+.tgrid b{font-weight:500;font-size:16px}.tgrid span{color:var(--mute);font-size:13px;font-weight:400}
+body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;display:grid;place-items:center;border:3px dashed var(--accent);border-radius:26px;background:rgba(20,18,16,.75);color:#fff;font:400 44px/1 var(--serif);pointer-events:none}
+@media(min-width:760px){
+.start .in{max-width:980px;padding:0 40px 40px}
+#sideas,#sfriend,#sbook{max-width:620px;width:100%;justify-self:center}
+.makes{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+#shome h1{padding-top:5vh}.links{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;border:0}
+.looks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dock{margin:0;padding-left:0;padding-right:0}
+}
+
+/* ---------- the editor ---------- */
+html{background:var(--paper)}
+.app{background:var(--paper);height:100vh;height:100dvh;display:grid;grid-template:"bar" auto "stage" minmax(0,1fr) "panels" auto "tabs" auto/minmax(0,1fr)}
+body.open .app{grid-template-rows:auto auto minmax(0,1fr) auto}
+.bar{grid-area:bar;display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 14px}
+.bar .logo{margin-right:auto;font:400 22px/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar #save{white-space:nowrap;padding:0 18px;min-height:44px}
+.stage{grid-area:stage;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:4px;padding:0 14px}
+.screen{position:relative;height:100%;border-radius:18px;overflow:hidden;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+body.open .screen{height:clamp(150px,36dvh,420px)}body[data-view=set] .screen,body[data-view=vlog] .screen{height:clamp(140px,31dvh,420px)}#songwords{min-height:98px}
+#cv{display:block;position:relative;z-index:1;border-radius:18px;background:#000;box-shadow:var(--shadow)}
+.screen .srcv{position:absolute;inset:30%;width:40%;height:40%;object-fit:contain;opacity:.02;pointer-events:none;z-index:0}
+#bigplay{position:absolute;z-index:2;width:72px;height:72px;min-height:0;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(255,252,246,.92);color:#201b15;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#bigplay svg{width:30px;height:30px}
+body.playing #bigplay,body.open #bigplay{display:none}
+#outv{position:absolute;inset:0;width:100%;height:100%;z-index:4}
+#busy{position:absolute;inset:0;z-index:3;background:rgba(20,18,16,.82);color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;text-align:center;cursor:default}
+#busy button{background:rgba(255,255,255,.16);border:0;color:#fff}
+.meter{width:min(240px,60vw);height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .2s}
+.transport{display:flex;gap:8px;align-items:center}
+.transport input{flex:1}
+#play{background:none;border:0;padding:0;width:44px;min-height:44px;display:grid;place-items:center}
+#time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#donehint{display:grid;gap:8px;justify-items:center;text-align:center;padding:0 8px}#donehint p:not(:empty){padding-bottom:10px}#donehint button{margin-bottom:10px}
+body.open #donehint,body:not([data-view=edit]) .transport,body:not([data-view=edit]) .tabs,body:not([data-view=edit]) #undo,body:not([data-view=edit]) #save,body[data-view=make] #fresh,body[data-view=save] #fresh{display:none}
+#egtag{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2;background:rgba(20,18,16,.72);color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;pointer-events:none}
+.panels{grid-area:panels;display:none;overflow:auto;overscroll-behavior:contain;padding:14px 20px 28px;scroll-padding:12px}
+body.open .panels{display:block}
+body[data-view=edit].open .panels{background:radial-gradient(circle at 100% 100%,var(--card) 25px,var(--paper) 26px) 0 0/26px 26px no-repeat,radial-gradient(circle at 0 100%,var(--card) 25px,var(--paper) 26px) 100% 0/26px 26px no-repeat,var(--card);box-shadow:0 -6px 22px -14px rgba(48,34,16,.35);margin-top:6px}
+body[data-view=edit] .panels .inp,body[data-view=edit] .panels textarea,body[data-view=edit] .panels button:not(.go):not([aria-pressed=true]):not(.sw):not(.tile){background:var(--paper)}
+.panel{display:grid;gap:16px;max-width:560px;margin:0 auto;align-content:start;grid-template-columns:minmax(0,1fr)}
+.panel .panel{margin:0;max-width:none}
+.tabs{grid-area:tabs;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:0 2px;background:none;border:0;font-size:13px;line-height:1;color:var(--mute);border-radius:16px}
+.tabs button[aria-selected=true]{background:var(--tint);color:var(--accent);font-weight:700}
+body[data-door=vlog] .tabs button{order:2}body[data-door=vlog] #t-meme{order:0}body[data-door=vlog] #t-sound{order:1}
+@media(max-width:559px) and (max-height:470px){body.open .bar,body.open .tabs,body.open .transport{display:none!important}body.open .screen{height:42dvh}}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){
+.app,body.open .app{grid-template:"bar bar" auto "stage tabs" auto "stage panels" minmax(0,1fr)/minmax(0,1fr) minmax(340px,440px)}
+.bar{padding:12px 20px}
+.stage{padding:0 8px 16px 20px}
+body.open .screen{height:100%}body.open.at0:not(.playing)[data-view=edit] #bigplay{display:grid}
+.tabs{background:none;border:0;padding:0 20px 8px 12px}
+.panels{padding:16px 20px 32px}body[data-view=edit].open .panels{margin:0 16px 16px 0;background:var(--card)}.panel{margin:0}
+}
+.seg,.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg button{padding:0 16px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.seg .sw{width:44px;padding:0;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.seg .sw[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}.seg:has(.sw){gap:14px;padding:6px}
+.f{display:grid;gap:6px}
+.f>span,.rowh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.f>span{font-weight:500}
+.f b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--mute)}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;line-height:1.3}
+.check input{width:22px;height:22px;margin:0;accent-color:var(--accent);flex:none}
+.box{border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";margin:0 6px 0 auto;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}
+details[open]>summary::after{transform:rotate(225deg)}
+details>div{display:grid;gap:16px;padding-top:4px;grid-template-columns:minmax(0,1fr)}
+
+/* setting up a trend */
+#seth{font-size:34px}#sethow{margin-top:4px}
+.need{display:grid;grid-template-columns:44px minmax(0,1fr) 26px;gap:0 14px;align-items:center;text-align:left;width:100%;height:auto;padding:12px 14px;border-radius:20px;background:var(--card);border:1.5px dashed var(--line);line-height:1.3}
+.need>svg:first-child{grid-row:1/3;width:44px;height:44px;padding:11px;border-radius:14px;background:var(--tint);color:var(--accent)}
+.need b{font-size:16px;font-weight:700;align-self:end;overflow-wrap:anywhere}.need span{color:var(--mute);font-size:14px;font-weight:400;align-self:start;grid-column:2}
+.need>svg:last-child{grid-column:3;grid-row:1/3;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--accent);color:var(--on-accent);visibility:hidden}
+.need.ok{border-style:solid}.need.ok>svg:last-child{visibility:visible}
+#filmgo{margin-top:-6px}
+#setgo{position:sticky;bottom:-18px;z-index:4;box-shadow:0 -12px 18px 2px var(--paper),0 22px 0 var(--paper)}
+#setgo:disabled{position:static;box-shadow:none;opacity:1;background:var(--soft);border-color:var(--soft);color:var(--mute)}
+#picked{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#picked div{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#222}
+#picked img,#picked video{width:100%;height:100%;object-fit:cover;display:block}#picked span{position:absolute;left:0;bottom:0;background:#000b;color:#fff;font-size:13px;padding:2px 6px;border-radius:0 8px 0 0}
+#picked button{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;border:0;background:#000b;color:#fff;font-size:22px;border-radius:0 0 0 12px}
+#curve{width:100%;height:auto;border-radius:14px;touch-action:none;cursor:grab}
+
+/* making it */
+#msteps{list-style:none;display:grid;gap:6px}
+#msteps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 12px;align-items:center;min-height:44px;color:var(--mute);font-size:16px}
+#msteps li::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--line);justify-self:center}
+#msteps li.now{color:var(--ink);font-weight:700}
+#msteps li.now::before{border-color:var(--accent);border-right-color:transparent;animation:spin 1s linear infinite}
+#msteps li.ok{color:var(--ink)}
+#msteps li.ok::before{background:var(--accent);border-color:var(--accent)}
+#msteps li.no::before{border-style:dashed;border-color:var(--mute)}
+#msteps small{grid-column:2;font-size:14px;font-weight:400;color:var(--mute);margin-top:-6px;padding-bottom:4px;min-height:22px;overflow-wrap:anywhere}
+@keyframes spin{to{transform:rotate(1turn)}}
+.wide{width:100%}
+
+/* small pictures to tap */
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:84px;gap:10px;overflow-x:auto;margin:0 -20px;padding:5px 20px 8px;scrollbar-width:none}
+.tiles::-webkit-scrollbar{display:none}
+.tile{display:grid;gap:7px;padding:0;background:none;border:0;align-content:start;height:auto;font-size:13px;font-weight:400;line-height:1.15;border-radius:14px;text-align:center}
+.tile canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:14px;background:var(--soft)}
+.tile[aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--accent)}
+.tile[aria-pressed=true]{font-weight:700}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.tiles{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));overflow:visible;margin:0;padding:4px 0 8px}}
+.wordlook{display:grid;gap:14px}
+
+/* captions */
+#lines{display:grid;gap:6px}
+.cl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;border:1px solid var(--line);border-radius:16px;padding:2px}
+.cl .ct{background:none!important;border:0;padding:0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cl input{border:0;background:none;height:44px;width:100%;font-size:16px;padding:0 6px;border-radius:10px}
+.cl.now{background:var(--tint);border-color:var(--accent)}
+.cl .ck{background:none!important;border:0;padding:0 8px;font-size:13px}.cl .ck span{display:block;color:#201b15;background:#ffd400;border-radius:8px;padding:2px 9px}
+#ltools{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 6px 6px}
+#ltools button{padding:0 6px;font-size:14px}
+.place{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.spots{display:grid;grid-template-columns:repeat(3,44px);grid-auto-rows:44px;gap:4px;padding:6px;border:1px solid var(--line);border-radius:18px;width:max-content}
+.spots button{min-height:0;padding:0;border:0;border-radius:12px;position:relative;background:var(--soft)!important}
+.spots button::after{content:"";position:absolute;left:28%;right:28%;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--mute)}
+.spots button[aria-pressed=true]{background:var(--accent)!important}.spots button[aria-pressed=true]::after{background:var(--on-accent)}
+#tl{display:block;width:100%;height:112px;border-radius:14px;background:var(--soft);touch-action:none;cursor:grab}
+.tappad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px}
+#tapbtn{min-height:min(34dvh,260px);width:100%;border-radius:20px;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-content:center;gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tapword{font:400 48px/1.05 var(--serif);overflow-wrap:anywhere}#tapword.long{font-size:30px}
+@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.tappad{left:auto;top:0;width:clamp(340px,38vw,440px);align-content:center;border-radius:0}}
+
+/* shape of the video */
+.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shapes button{display:grid;justify-items:center;align-content:end;gap:8px;height:auto;padding:12px 4px 10px;font-size:13px;line-height:1.15;border-radius:16px}
+.shapes i{display:block;border:2px solid currentColor;border-radius:5px}
+.shapes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+/* memes (nothing on screen leads here, kept for later) */
+#mwords{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#mwords i{flex-basis:100%;height:2px}
+#mwords .mt{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;min-width:34px}
+.mw{padding:0 12px;border-radius:12px}
+.mw.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+.mw.cut{opacity:.45;text-decoration:line-through}
+.ptop{position:sticky;top:-14px;z-index:3;background:var(--card);margin:-14px -20px 0;padding:10px 20px 6px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.ptop b{font:400 24px/1.1 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:3px 20px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.scroll button{flex:none}
+#ptabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 10px}
+#ptools{grid-column:1/-1}#ptools button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+
+/* filming */
+#film{position:fixed;inset:0;z-index:40;background:#141210;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:12px;text-align:center}
+#film .top{display:block;position:static;margin:0;padding:0;background:none}#film .top b{display:block;font:400 30px/1.15 var(--serif)}#film .top span{font-size:14px;opacity:.8}
+#film .mid{position:relative;min-height:0;display:grid;place-items:center}#fview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#fview.mirror{transform:scaleX(-1)}
+#fbig{position:absolute;inset:0;display:grid;place-items:center;font:400 130px/1 var(--serif);text-shadow:0 4px 24px #000;pointer-events:none}
+#film[data-state=rec] #fbig{place-items:start end;font-size:48px;padding:8px 16px;color:#ff6b5a}
+#film .meter{height:6px;justify-self:center}#film .foot{display:grid;gap:8px}#film .foot .row{justify-content:center}
+#film button:not(.go){background:#2b2721;border-color:#2b2721;color:#fff}
+
+/* messages: at the top, so they never sit on the buttons */
+#toast{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--paper);padding:6px 8px 6px 18px;border-radius:999px;width:max-content;max-width:min(94vw,520px);display:flex;align-items:center;gap:10px;min-height:48px;font-size:14px;line-height:1.3;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+#toast:not(:has(button:not([hidden]))){padding-right:18px}
+#toast button{background:var(--accent);border:0;color:var(--on-accent);padding:0 14px;min-height:44px;margin:-3px -5px -3px 0;flex:none}
+dialog{border:0;border-radius:26px;padding:24px;background:var(--card);color:var(--ink);max-width:min(92vw,380px)}
+dialog::backdrop{background:rgba(20,18,16,.6)}
+dialog p{margin:0 0 18px;font:400 26px/1.15 var(--serif)}
+dialog .row{justify-content:flex-end}
 </style>
 </head>
 <body data-view="start">
@@ -51,194 +317,96 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></symbol>
 </svg>
 
-<!-- ============ first screen: two doors ============ -->
-<style>
-.start{height:100vh;height:100dvh;overflow:auto;background:var(--lime);color:var(--black);display:none}
-body[data-view=start] .start,body[data-view=quick] .start,body[data-view=line] .start,body[data-view=ideas] .start,body[data-view=friend] .start,body[data-view=book] .start{display:grid}
-body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,body[data-view=ideas] .app,body[data-view=friend] .app,body[data-view=book] .app,body[data-view=trends] .app{display:none}
-.door.three{background:#fff;color:var(--black)}#dfriend canvas{height:96px;aspect-ratio:1}#dfriend i{margin:4px 0 0}
-.pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pills button{background:#fff;color:var(--black);min-height:52px;height:auto;line-height:1.2;padding:6px 4px;border-radius:14px}.pills button[aria-pressed=true]{background:var(--black);color:#fff;font-weight:500}
-#sfriend .big{background:#fff;color:var(--black)}#sfriend .big.go{background:var(--black);color:#fff}
-#today,#fname,#line{background:#fff;color:var(--black);font-size:18px;min-height:56px;border:2px solid var(--black)}
-#lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px;justify-self:center}#lgrid:empty{display:none}
-#lgrid button{padding:4px;height:auto;border-radius:18px;background:transparent;border:3px solid transparent}#lgrid button[aria-pressed=true]{border-color:var(--black);background:#fff}
-#lgrid canvas{display:block;width:100%;aspect-ratio:1;border-radius:12px}
-#lsave{display:grid;gap:8px}
-#tgo,#sideas .big.go,#iback,#imore{background:var(--black);color:#fff}#iback,#imore{background:#fff;color:var(--black)}
-#ideas{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));overflow-wrap:anywhere}
-.idea{display:flex;flex-direction:column;gap:8px;background:#fff;color:var(--black);border-radius:22px;padding:16px;line-height:1.35}
-.idea h2{font-size:24px}.idea small{font-size:14px;font-weight:500}.idea ol{padding-left:22px}.idea .big{margin-top:auto}
-#sline .big{background:#fff;color:var(--black)}#sline .big.go{background:var(--black);color:#fff}
-#shome,#squick,#sline,#sideas,#sfriend,#sbook{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-#dbook{background:var(--black);color:#fff}#qsound{background:#fff;color:var(--black)}#qsave{background:var(--black);color:#fff}#bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#bmore[hidden],#bcv[hidden]{display:none}
-#bmode{grid-template-columns:repeat(2,minmax(0,1fr))}#sbook .big{background:#fff;color:var(--black)}#sbook .big.go{background:var(--black);color:#fff}#btitle{background:#fff;color:var(--black);font-size:18px;min-height:56px;border:2px solid var(--black)}
-#bstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:392px;overflow-y:auto;overscroll-behavior:contain}#bstyles button{background:#fff;color:var(--black);font-size:14px;height:auto;min-height:48px;line-height:1.2;padding:5px 4px;border-radius:14px;display:grid;gap:4px;align-content:start}#bstyles canvas{display:block;width:100%;border-radius:9px}#bstyles button[aria-pressed=true]{background:var(--black);color:#fff}
-#bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bgrid{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:14px!important}#bgrid>div:not(#bwrite){display:grid;gap:6px;width:100%;max-width:360px}#bgrid canvas{display:block;width:100%;border-radius:10px;cursor:pointer}#bgrid .bsv{background:#fff;color:var(--black);min-height:44px}
-#bsize{grid-template-columns:repeat(2,minmax(0,1fr))}#btpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#btpl[hidden],#binfo[hidden],#bstyles[hidden],#bsize[hidden]{display:none}#btpl button{background:#fff;color:var(--black);font-size:14px;height:auto;min-height:44px;padding:6px;border-radius:14px}#btpl button[aria-pressed=true]{background:var(--black);color:#fff}#binfo{font-weight:500}#bwrite{display:grid;gap:8px;width:100%;max-width:360px}#bwrite[hidden]{display:none}#bword{background:#fff;color:var(--black);font-size:18px;min-height:52px;border:2px solid var(--black)}
-#bcv{width:60%;justify-self:center;border-radius:14px}
-#squick .big{background:#fff;color:var(--black)}#squick .big.go{background:var(--black);color:#fff;min-height:88px;font-size:22px;border-radius:22px}
-.start .in{margin:auto;width:100%;max-width:1120px;padding:18px 16px 24px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-.logo{font-size:26px;white-space:nowrap;line-height:1}.logo span{font-size:.55em;font-weight:500;margin-left:6px}
-.logo small{display:block;font:500 13px/1.2 Roboto,sans-serif;color:var(--mute)}.logo small:empty{display:none}
-.start .logo{font-size:30px}
-.start h1{font-size:clamp(30px,8.400vw,50px)}
-.door{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;text-align:left;padding:12px;border-radius:26px;background:var(--black);color:#fff;line-height:1.35;height:auto}
-.door canvas{display:block;height:clamp(150px,25.500dvh,230px);aspect-ratio:9/16;border-radius:16px;background:var(--pink)}
-.door b{display:block;font:700 34px/1 "Archivo Narrow","Arial Narrow",sans-serif}
-.door i{display:block;font-style:normal;margin:8px 0 14px}
-.door u{display:inline-flex;align-items:center;text-decoration:none;font-weight:500;background:var(--lime);color:var(--black);border-radius:12px;min-height:44px;padding:6px 16px}
-.door.two{background:var(--pink);color:var(--black)}.door.two u{background:var(--black);color:#fff}
-.start button:focus-visible{outline-color:var(--black);outline-offset:4px}
-@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.start .in{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;padding:32px 40px}.start .logo,.start p,#shome,#squick,#sline,#sideas,#sfriend,#sbook{grid-column:1/-1}#shome{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}#shome h1,#today,#tgo,#thint,#dfriend{grid-column:1/-1}.door{padding:20px;gap:28px;border-radius:34px;font-size:18px}.door canvas{height:min(46dvh,430px);border-radius:22px}.door b{font-size:52px}.door i{margin:12px 0 22px}}
-@media(min-width:760px) and (max-width:1000px){.door{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
-body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;display:grid;place-items:center;border:4px dashed var(--lime);border-radius:26px;background:rgba(12,13,8,.72);color:#fff;font:700 38px/1 "Archivo Narrow",sans-serif;pointer-events:none}
-@media(max-height:480px) and (orientation:landscape){.start .in{padding:12px 20px;gap:12px}.start h1{font-size:28px}.door{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;gap:14px;padding:12px;font-size:16px;border-radius:24px}.door canvas{height:54dvh;border-radius:14px}.door b{font-size:30px}.door i{margin:6px 0 10px}}
-</style>
+<!-- ============ home, ideas, a friend, recap and scrapbook ============ -->
 <div class="start"><div class="in">
-  <div class="logo">mojimoji <span lang="ja">モジモジ</span></div>
   <div id="shome">
-  <h1><label for="today">What happened today?</label></h1>
-  <input type="text" id="today" class="inp" maxlength="120" placeholder="exam, hostel food, rain…" autocomplete="off" enterkeyhint="go">
-  <button class="big go" id="tgo">Give me 3 reel ideas</button>
-  <p id="thint" data-ai>Claude reads only this line. Uses your Claude limit.</p>
-  <button class="door two" id="dtrend"><canvas id="demo2" width="360" height="640" role="img" aria-label="Examples of trends: big pink words, a scrapbook and a before and after"></canvas><span><b>Trends</b><i>Pick a trend, then drop in your clip, photos or a song.</i><u>See the trends</u></span></button>
-  <button class="door three" id="dfriend"><canvas id="demo3" width="360" height="360" role="img" aria-label="A little speech bubble with a birthday cake"></canvas><span><b>For a friend</b><i>Birthday or farewell. Name and photos, done.</i></span></button>
-  <button class="big" id="dbook">📒 Scrapbook and year recap</button>
-  <button class="big" id="qsound">Get the sound from a video</button>
-  <button class="big go" id="qsave" hidden>Save the sound</button>
+  <div class="brand"><b>mojimoji</b><span lang="ja">モジモジ</span></div>
+  <h1>What are we making?</h1>
+  <div class="makes">
+    <button class="make" id="dtrend"><canvas id="hreel" width="360" height="450" aria-hidden="true"></canvas><b>Reel</b><span>Your clip and a song</span></button>
+    <button class="make" id="drecap"><canvas id="hrecap" width="360" height="450" aria-hidden="true"></canvas><b>Year recap</b><span>Your year in one video</span></button>
+    <button class="make" id="dbook"><canvas id="hbook" width="360" height="450" aria-hidden="true"></canvas><b>Scrapbook</b><span>Photo pages to post</span></button>
+    <button class="make" id="dfriend"><canvas id="hfriend" width="360" height="450" aria-hidden="true"></canvas><b>For a friend</b><span>Birthday or farewell</span></button>
   </div>
-  <div id="sbook" hidden>
-  <h1>Scrapbook</h1>
-  <div class="pills" id="bmode" role="group" aria-label="What to make"><button data-m="pages">Photo pages</button><button data-m="recap">Year recap</button></div>
-  <p id="bhelp"></p>
-  <div id="btpl" role="group" aria-label="Recap template" hidden></div>
-  <p id="binfo" hidden></p>
-  <input type="text" id="btitle" class="inp" maxlength="24" placeholder="Title, like: my 2026" aria-label="Title" autocomplete="off">
-  <button class="big go" id="badd">Add photos</button>
-  <p id="bnote" role="status"></p>
-  <div class="pills" id="bsize" role="group" aria-label="Size"><button data-h="1350">Post (4:5)</button><button data-h="1920">Story (9:16)</button></div>
-  <div id="bstyles" role="group" aria-label="Design"></div>
-  <div id="bmore" hidden>
-  <button class="big" id="bsong">Add a song</button>
-  <button class="big go" id="bmake">Save all pages</button>
-  <button class="big" id="breel">Make these pages a reel</button>
-  <canvas id="bcv" hidden></canvas>
-  <button class="big" id="bstop" hidden>Stop</button>
-  <button class="big go" id="bsave" hidden>Save</button>
-  <button class="big" id="bshuffle">Mix it up</button>
-  <div id="bgrid"></div>
-  <div id="bwrite" hidden><input type="text" id="bword" class="inp" maxlength="30" placeholder="Write on this photo" aria-label="Words for this photo"><button class="big go" id="bwok">Put it on</button></div>
-  <button class="big" id="bclear">Remove all</button>
+  <div class="links">
+    <button id="dideas">Not sure what to post?</button>
+    <button id="qsound">Get the sound from a video</button>
+    <button class="big go" id="qsave" hidden>Save the sound</button>
   </div>
-  <input type="file" id="fbook" accept="image/*,video/*" multiple hidden><input type="file" id="fbsong" accept="audio/*,video/*" hidden>
-  <button class="big" id="bback">Back</button>
+  <p id="again" class="fine" hidden></p>
+  <p class="fine">Everything stays on your phone. Nothing is uploaded.</p>
   </div>
+
   <div id="sideas" hidden>
-  <h1>Post one of these</h1>
-  <p id="iline"></p>
+  <header class="top"><button id="iback" class="ic" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button></header>
+  <h1><label for="today">What happened today?</label></h1>
+  <p class="sub">One line is enough. You get 3 reels to try.</p>
+  <input type="text" id="today" class="inp" maxlength="120" placeholder="exam, hostel food, rain…" autocomplete="off" enterkeyhint="go">
+  <button class="big go" id="tgo">Give me 3 ideas</button>
+  <p id="thint" class="hint" data-ai>Claude reads only this line. Uses your Claude limit.</p>
+  <p id="iline" class="kicker"></p>
   <div id="ideas"></div>
-  <button class="big" id="imore">Show 3 ready ideas</button>
-  <button class="big" id="iback">Back</button>
+  <button class="big" id="imore">Show 3 more</button>
   </div>
+
   <div id="sfriend" hidden>
-  <h1>For a friend</h1>
+  <header class="top"><button id="fback" class="ic" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2>For a friend</h2></header>
   <div class="pills" id="fday" role="group" aria-label="The day"><button data-f="birthday">Birthday</button><button data-f="farewell">Farewell</button></div>
   <input type="text" id="fname" class="inp" maxlength="20" placeholder="Their name" aria-label="Their name" autocomplete="off">
-  <b>How should it look?</b>
-  <div class="pills" id="flook" role="group" aria-label="How it looks"><button data-f="scrap">Scrapbook</button><button data-f="months">Month by month</button><button data-f="wrapped">Recap cards</button></div>
-  <button class="big go" id="fgo">Add photos</button>
-  <p>The words are filled in for you. You can change them on the next screen.</p>
-  <button class="big" id="fback">Back</button>
+  <p class="kicker">How should it look?</p>
+  <div class="looks three" id="flook" role="group" aria-label="How it looks"><button data-f="scrap"><canvas width="180" height="225"></canvas><b>Scrapbook</b></button><button data-f="months"><canvas width="180" height="225"></canvas><b>Month by month</b></button><button data-f="wrapped"><canvas width="180" height="225"></canvas><b>Recap cards</b></button></div>
+  <p class="hint">The words are written for you. You can change them after.</p>
+  <div class="dock"><button class="go" id="fgo">Add their photos</button></div>
   </div>
-  <p id="again" hidden></p>
-  <p>It all happens on your device. Your videos and photos are never uploaded.</p>
+
+  <div id="sbook" hidden>
+  <header class="top"><button id="bback" class="ic" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2 id="bname">Year recap</h2></header>
+  <div id="bpick">
+    <p class="sub" id="bask"></p>
+    <div class="looks" id="btpl" role="group" aria-label="Recap style"></div>
+    <div class="looks" id="bstyles" role="group" aria-label="Page design"></div>
+  </div>
+  <div id="bdo" hidden>
+    <div id="bhero"><canvas id="bprev" width="360" height="640" role="img" aria-label="Preview of this style"></canvas></div>
+    <canvas id="bcv" hidden></canvas>
+    <video id="bout" controls playsinline hidden></video>
+    <p id="bnote" role="status"></p>
+    <div class="chips" id="binfo"></div>
+    <div id="bthumbs" aria-label="What you added"></div>
+    <input type="text" id="btitle" class="inp" maxlength="24" placeholder="Give it a title, like: my 2026" aria-label="Title" autocomplete="off">
+    <div id="bmore" hidden>
+      <div class="pills" id="bsize" role="group" aria-label="Size"><button data-h="1350">Post (4:5)</button><button data-h="1920">Story (9:16)</button></div>
+      <button id="bshuffle">Mix it up</button>
+      <div id="bgrid"></div>
+      <div id="bwrite" hidden><input type="text" id="bword" class="inp" maxlength="30" placeholder="Write on this photo" aria-label="Words for this photo"><button class="big go" id="bwok">Put it on</button></div>
+      <button class="big" id="breel">Turn these pages into a reel</button>
+      <button class="quiet" id="bclear">Remove all</button>
+    </div>
+    <div class="dock">
+      <button id="badd">Add photos</button>
+      <button id="bsong">Add a song</button>
+      <button class="go" id="bmake">Make my video</button>
+      <button class="go" id="bsave" hidden>Save</button>
+      <button id="bstop" hidden>Stop</button>
+    </div>
+  </div>
+  <input type="file" id="fbook" accept="image/*,video/*" multiple hidden><input type="file" id="fbsong" accept="audio/*,video/*" hidden>
+  </div>
 </div></div>
 
 <!-- ============ all the trends ============ -->
-<style>
-.gal{height:100vh;height:100dvh;overflow:auto;display:none}
-body[data-view=trends] .gal{display:block}
-.gal .in{max-width:1120px;margin:0 auto;padding:4px 16px 32px;display:grid;gap:14px}
-.gal .bar{position:sticky;top:0;z-index:2;background:var(--bg)}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
-.tgrid button{display:grid;gap:3px;padding:0 0 4px;background:none;text-align:left;line-height:1.25;align-content:start;height:auto}
-.tgrid canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:18px;background:var(--chip);margin-bottom:5px}
-.tgrid b{font-weight:500;font-size:17px}.tgrid span{color:var(--mute);font-size:14px}
-</style>
 <div class="gal" id="gal">
-  <header class="bar"><button id="galback" class="ic" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h1 class="logo">Pick a trend</h1></header>
+  <header class="top"><button id="galback" class="ic" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h2>Pick a trend</h2></header>
   <div class="in"><div class="tgrid" id="gtiles"></div></div>
 </div>
 
 <!-- ============ the editor ============ -->
-<style>
-.app{height:100vh;height:100dvh;display:grid;grid-template:"bar" auto "stage" minmax(0,1fr) "panels" auto "tabs" auto/minmax(0,1fr)}
-body.open .app{grid-template-rows:auto auto minmax(0,1fr) auto}
-.bar{grid-area:bar;display:flex;align-items:center;gap:8px;min-height:60px;padding:8px 12px}
-.bar .logo{margin-right:auto}
-.bar button{padding:0 14px;white-space:nowrap}@media(max-width:379px){.bar{gap:6px;padding:8px 10px}.bar .logo{font-size:22px}.bar button{padding:0 11px}}.ic{padding:0 10px;display:grid;place-items:center}
-.stage{grid-area:stage;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:4px;padding:0 12px}
-.screen{position:relative;height:100%;border-radius:16px;overflow:hidden;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-body.open .screen{height:clamp(150px,36dvh,420px)}body[data-view=set] .screen,body[data-view=vlog] .screen{height:clamp(140px,31dvh,420px)}#songwords{min-height:98px}
-#cv{display:block;position:relative;z-index:1;border-radius:14px;background:#000}
-.screen .srcv{position:absolute;inset:30%;width:40%;height:40%;object-fit:contain;opacity:.02;pointer-events:none;z-index:0}
-#bigplay{position:absolute;z-index:2;width:76px;height:76px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--lime);color:var(--black);pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.35)}
-#bigplay svg{width:36px;height:36px}
-body.playing #bigplay,body.open #bigplay{display:none}
-#outv{position:absolute;inset:0;width:100%;height:100%;z-index:4}
-#busy{position:absolute;inset:0;z-index:3;background:rgba(13,14,10,.8);color:#fff;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;text-align:center;cursor:default}
-#busy button{background:rgba(255,255,255,.18);color:#fff}
-.meter{width:min(240px,60vw);height:8px;border-radius:4px;background:rgba(128,132,115,.4);overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--lime);border-radius:4px;transition:width .2s}
-.transport{display:flex;gap:8px;align-items:center}
-.transport input{flex:1}
-input[type=range]{accent-color:var(--lime);width:100%;height:44px;margin:0;cursor:pointer}
-#play{background:none;padding:0;width:44px;display:grid;place-items:center}
-#time{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-#donehint{display:grid;gap:8px;justify-items:center;text-align:center;padding:0 8px}#donehint p:not(:empty){padding-bottom:10px}#donehint button{margin-bottom:10px}
-body.open #donehint,body:not([data-view=edit]) .transport,body:not([data-view=edit]) .tabs,body:not([data-view=edit]) #undo,body:not([data-view=edit]) #save,body[data-view=make] #fresh,body[data-view=save] #fresh{display:none}
-#egtag{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2;background:rgba(13,14,10,.75);color:#fff;border-radius:10px;padding:4px 12px;font-size:14px;pointer-events:none}
-.panels{grid-area:panels;display:none;overflow:auto;overscroll-behavior:contain;padding:12px 16px 28px;scroll-padding:12px}
-body.open .panels{display:block}
-.panel{display:grid;gap:14px;max-width:560px;margin:0 auto;align-content:start;grid-template-columns:minmax(0,1fr)}
-.panel .panel{margin:0;max-width:none}
-.tabs{grid-area:tabs;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:6px 8px 8px;background:var(--card);border-top:1px solid var(--line)}
-.tabs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:0 2px;background:none;font-size:13px;line-height:1;color:var(--mute);border-radius:14px}
-.tabs button[aria-selected=true]{background:var(--lime);color:var(--black);font-weight:500}
-body[data-door=vlog] .tabs button{order:2}body[data-door=vlog] #t-meme{order:0}body[data-door=vlog] #t-sound{order:1}
-@media(max-width:559px) and (max-height:470px){body.open .bar,body.open .tabs,body.open .transport{display:none!important}body.open .screen{height:42dvh}}
-@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){
-.app,body.open .app{grid-template:"bar bar" auto "stage tabs" auto "stage panels" minmax(0,1fr)/minmax(0,1fr) minmax(340px,440px)}
-.bar{padding:12px 20px}
-.stage{padding:0 8px 16px 20px}
-body.open .screen{height:100%}body.open.at0:not(.playing)[data-view=edit] #bigplay{display:grid}
-.tabs{background:none;border:0;padding:0 20px 8px 12px}
-.panels{padding:8px 20px 32px 12px}.panel{margin:0}
-}
-.seg,.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.seg button{padding:0 14px}
-.seg button[aria-pressed=true]{background:var(--lime);color:var(--black);font-weight:500}
-.seg .sw{width:44px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}.seg .sw[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}.seg:has(.sw){gap:14px;padding:6px}
-.f{display:grid;gap:4px}
-.f>span,.rowh{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.inp{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px}
-.f b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--mute)}
-.check{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;line-height:1.3}
-.check input{width:24px;height:24px;margin:0;accent-color:var(--lime);flex:none}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500;list-style:none}
-details>summary::-webkit-details-marker{display:none}
-details>summary::after{content:"";margin:0 6px 0 auto;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}
-details[open]>summary::after{transform:rotate(225deg)}
-details>div{display:grid;gap:16px;padding-top:4px;grid-template-columns:minmax(0,1fr)}
-textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:12px;resize:vertical}
-</style>
 <div class="app">
 <header class="bar">
-  <div class="logo">mojimoji<small id="doorname"></small></div>
+  <button id="fresh" class="ic" aria-label="Back" title="Back"><svg class="i"><use href="#i-back"/></svg></button>
+  <div class="logo" id="doorname">mojimoji</div>
   <button id="undo" class="ic" aria-label="Undo" title="Undo" disabled><svg class="i"><use href="#i-undo"/></svg></button>
-  <button id="fresh">New</button>
-  <button id="save" class="go">Save video</button>
+  <button id="save" class="go">Save</button>
 </header>
 
 <section class="stage" aria-label="Your video">
@@ -270,13 +438,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 <div class="panels" id="panels">
 
 <!-- a vlog: what should it do by itself? -->
-<style>
-.need{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:0 14px;align-items:center;text-align:left;width:100%;height:auto;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);line-height:1.3}
-.need>svg:first-child{grid-row:1/3;width:48px;height:48px;padding:12px;border-radius:14px;background:var(--lime);color:var(--black)}
-.need b{font-size:17px;font-weight:500;align-self:end;overflow-wrap:anywhere}.need span{color:var(--mute);font-size:15px;align-self:start;grid-column:2}
-.need>svg:last-child{grid-column:3;grid-row:1/3;padding:3px;border-radius:50%;background:var(--lime);color:var(--black);visibility:hidden}
-.need.ok>svg:last-child{visibility:visible}
-</style>
 <section class="panel" id="p-vlog" hidden>
   <h2>Make it funny</h2>
   <p class="hint">It listens to what you say, then puts memes and sounds on your words.</p>
@@ -291,12 +452,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 </section>
 
 <!-- a trend: what goes in? -->
-<style>
-#picked{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#picked div{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#222}
-#picked img,#picked video{width:100%;height:100%;object-fit:cover;display:block}#picked span{position:absolute;left:0;bottom:0;background:#000b;color:#fff;font-size:13px;padding:2px 6px;border-radius:0 8px 0 0}
-#picked button{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;background:#000b;color:#fff;font-size:22px;border-radius:0 0 0 12px}
-#curve{width:100%;height:auto;border-radius:10px;touch-action:none;cursor:grab}
-</style>
 <section class="panel" id="p-set" hidden>
   <div><h2 id="seth"></h2><p id="sethow" class="hint"></p></div>
   <ol id="setsteps" class="box" hidden style="padding-left:34px;margin:0"></ol>
@@ -307,23 +462,10 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
   <div id="picked" hidden></div>
   <label class="f" for="songwords" id="nwords"><span id="nwt"></span><textarea id="songwords" spellcheck="false" placeholder="One line at a time"></textarea></label>
   <button id="setgo" class="go big">Make it</button>
-  <button id="setback">Pick another trend</button>
+  <button id="setback" hidden>Pick another trend</button>
 </section>
 
 <!-- making it -->
-<style>
-#msteps{list-style:none;display:grid;gap:6px}
-#msteps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 12px;align-items:center;min-height:44px;color:var(--mute);font-size:17px}
-#msteps li::before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid var(--line);justify-self:center}
-#msteps li.now{color:var(--ink);font-weight:500}
-#msteps li.now::before{border-color:var(--lime);border-right-color:transparent;animation:spin 1s linear infinite}
-#msteps li.ok{color:var(--ink)}
-#msteps li.ok::before{background:var(--lime);border-color:var(--lime)}
-#msteps li.no::before{border-style:dashed;border-color:var(--mute)}
-#msteps small{grid-column:2;font-size:15px;font-weight:400;color:var(--mute);margin-top:-6px;padding-bottom:4px;min-height:22px;overflow-wrap:anywhere}
-@keyframes spin{to{transform:rotate(1turn)}}
-.wide{width:100%}
-</style>
 <section class="panel" id="p-make" hidden>
   <h2>Making your reel</h2>
   <div class="meter wide"><i id="makebar"></i></div>
@@ -347,16 +489,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 </section>
 
 <!-- style: how subtitles look, the title and the progress bar -->
-<style>
-.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:88px;gap:10px;overflow-x:auto;margin:0 -16px;padding:4px 16px 8px;scrollbar-width:none}
-.tiles::-webkit-scrollbar{display:none}
-.tile{display:grid;gap:7px;padding:0;background:none;align-content:start;font-size:14px;line-height:1.15;border-radius:14px;text-align:center}
-.tile canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:12px;background:var(--chip);box-shadow:0 0 0 1px var(--line)}
-.tile[aria-pressed=true] canvas{box-shadow:0 0 0 4px var(--lime)}
-.tile[aria-pressed=true]{font-weight:500}
-@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.tiles{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));overflow:visible;margin:0;padding:4px 0 8px}}
-.wordlook{display:grid;gap:14px}
-</style>
 <section class="panel" id="p-style" role="tabpanel" aria-labelledby="t-style" hidden>
   <div id="wordlook" class="wordlook">
     <h3 id="wordlookh">How your captions look</h3>
@@ -411,26 +543,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 </section>
 
 <!-- tab 2: captions -->
-<style>
-#lines{display:grid;gap:6px}
-.cl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px}
-.cl .ct{background:none;padding:0;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
-.cl input{border:0;background:none;height:44px;width:100%;font-size:17px;padding:0 6px;border-radius:10px}
-.cl.now{background:light-dark(#eef8d6,#2b3414);border-color:var(--lime)}
-.cl .ck{background:none;padding:0 8px;font-size:13px}.cl .ck span{display:block;color:var(--black);background:#ffd400;border-radius:8px;padding:2px 9px}
-#ltools{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 6px 6px}
-#ltools button{padding:0 6px;font-size:15px}
-.place{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.spots{display:grid;grid-template-columns:repeat(3,44px);grid-auto-rows:44px;gap:4px;padding:6px;border:2px solid var(--line);border-radius:16px;width:max-content}
-.spots button{min-height:0;padding:0;border-radius:10px;position:relative}
-.spots button::after{content:"";position:absolute;left:28%;right:28%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--mute)}
-.spots button[aria-pressed=true]{background:var(--lime)}.spots button[aria-pressed=true]::after{background:var(--black)}
-#tl{display:block;width:100%;height:112px;border-radius:12px;background:var(--chip);touch-action:none;cursor:grab}
-.tappad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.3);padding:12px;display:grid;gap:8px}
-#tapbtn{min-height:min(34dvh,260px);width:100%;border-radius:18px;background:var(--lime);color:var(--black);display:grid;place-content:center;gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#tapword{font:700 38px/1.05 "Archivo Narrow",sans-serif;overflow-wrap:anywhere}#tapword.long{font-size:26px}
-@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.tappad{left:auto;top:0;width:clamp(340px,38vw,440px);align-content:center}}
-</style>
 <section class="panel" id="p-cap" role="tabpanel" aria-labelledby="t-cap" hidden>
   <div id="capnone" class="panel">
     <button id="hearme" class="go big"><svg class="i"><use href="#i-mic"/></svg>Write them from my voice</button>
@@ -495,12 +607,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 </section>
 
 <!-- tab 4: look -->
-<style>
-.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.shapes button{display:grid;justify-items:center;align-content:end;gap:8px;padding:12px 4px 10px;font-size:14px;line-height:1.15;border-radius:14px}
-.shapes i{display:block;border:2px solid currentColor;border-radius:5px}
-.shapes button[aria-pressed=true]{background:var(--lime);color:var(--black);font-weight:500}
-</style>
 <section class="panel" id="p-look" role="tabpanel" aria-labelledby="t-look" hidden>
   <h3 id="filterh">Filter</h3>
   <div class="tiles" id="looktiles"></div>
@@ -527,21 +633,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 </section>
 
 <!-- memes: tap a word, pick a meme -->
-<style>
-#mwords{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#mwords i{flex-basis:100%;height:2px}
-#mwords .mt{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;min-width:34px}
-.mw{padding:0 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.mw.on{background:var(--lime);border-color:var(--lime);color:var(--black);font-weight:500}
-.mw.cut{opacity:.45;text-decoration:line-through}
-.ptop{position:sticky;top:-12px;z-index:3;background:var(--bg);margin:-12px -16px 0;padding:10px 16px 6px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
-.ptop b{font:700 22px/1.1 "Archivo Narrow",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:3px 16px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.scroll button{flex:none}
-#ptabs button[aria-selected=true]{background:var(--lime);color:var(--black);font-weight:500}
-.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 10px}
-#ptools{grid-column:1/-1}#ptools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){.ptop{top:-8px;margin:-8px -6px 0;padding:8px 6px 6px}.scroll{flex-wrap:wrap;margin:0;padding:0}}
-</style>
 <section class="panel" id="p-meme" role="tabpanel" aria-labelledby="t-meme" hidden>
   <div id="mhome" class="panel">
     <h3>Automatic memes</h3>
@@ -576,15 +667,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 </div>
 </div>
 
-<style>
-#film{position:fixed;inset:0;z-index:40;background:#0d0e0a;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:12px;text-align:center}
-#film .top b{display:block;font:700 26px/1.15 "Archivo Narrow",sans-serif}#film .top span{font-size:14px;opacity:.8}
-#film .mid{position:relative;min-height:0;display:grid;place-items:center}#fview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#fview.mirror{transform:scaleX(-1)}
-#fbig{position:absolute;inset:0;display:grid;place-items:center;font:700 120px/1 "Archivo Narrow",sans-serif;text-shadow:0 4px 24px #000;pointer-events:none}
-#film[data-state=rec] #fbig{place-items:start end;font-size:44px;padding:8px 16px;color:#ff4d4d}
-#film .meter{height:8px;justify-self:center}#film .foot{display:grid;gap:8px}#film .foot .row{justify-content:center}
-#film button:not(.go){background:#2a2d22;color:#fff}#film button{min-height:48px}
-</style>
 <div id="film" role="dialog" aria-label="Film your shots" data-state="busy" hidden>
   <div class="top"><span id="fnum"></span><b id="fdo"></b></div>
   <div class="mid"><video id="fview" autoplay playsinline muted></video><div id="fbig" aria-live="assertive"></div></div>
@@ -598,15 +680,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
   <div class="rowh"><button id="tapstop">Stop</button><span id="tapcount" class="hint"></span></div>
 </div>
 
-<style>
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:30;background:var(--black);color:#fff;border:1px solid var(--lime);padding:8px 16px;border-radius:14px;width:max-content;max-width:min(94vw,520px);display:flex;align-items:center;gap:12px;min-height:44px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-@media(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape){#toast{bottom:auto;top:10px}}
-#toast button{background:var(--lime);color:var(--black);padding:0 12px;flex:none;margin-right:-8px}
-dialog{border:0;border-radius:20px;padding:20px;background:var(--card);color:var(--ink);max-width:min(92vw,380px)}
-dialog::backdrop{background:rgba(13,14,10,.6)}
-dialog p{margin:0 0 16px;font-size:18px}
-dialog .row{justify-content:flex-end}
-</style>
 <div id="toast" role="status" hidden><span></span><button hidden></button></div>
 <dialog id="ask"><p id="asktext"></p><div class="row"><button id="askno">Cancel</button><button id="askyes" class="go"></button></div></dialog>
 <div hidden><input type="file" id="fvlog" accept="video/*" multiple><input type="file" id="fsound" accept="video/*"><input type="file" id="flown" accept="image/*,video/*"><input type="file" id="fmedia" accept="video/*,image/*" multiple><input type="file" id="fmine" accept="image/*,video/*,audio/*" multiple><input type="file" id="fsong" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac"><input type="file" id="fcap" accept="video/*" capture="user"><input type="file" id="ffriend" accept="image/*" multiple><input type="file" id="fphotos" accept="image/*" multiple></div>
@@ -2730,24 +2803,26 @@ const TABS = ['trend', 'cap', 'style', 'meme', 'sound', 'look'], SIDE = ['vlog',
 const BEHIND_MORE = ['cap', 'style', 'look']; // a quick meme opens with memes and sound only
 let more = false;
 const wideQ = matchMedia('(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape)'), phone = matchMedia('(pointer:coarse)').matches;
-let vw = 'start', tab = '';
+let vw = 'start', tab = '', setFrom = 'trends'; // setFrom: where the back arrow of the setup screen goes
 const isTrend = () => S.door === 'trend', allOpen = () => isTrend() || more || (words.length > 0 && !S.capOff);
 const tabsNow = () => (DOOR_TABS[S.door] || DOOR_TABS.vlog).filter(k => allOpen() || !BEHIND_MORE.includes(k));
 function show(v) {
   if (P.playing) pause();
+  if (v === 'set' && vw !== 'set') setFrom = vw === 'friend' || vw === 'ideas' ? vw : 'trends';
   vw = v; document.body.dataset.view = v; $('toast').hidden = true;
   $('shome').hidden = v !== 'start'; $('sideas').hidden = v !== 'ideas'; $('sfriend').hidden = v !== 'friend'; $('sbook').hidden = v !== 'book';
   for (const k of SIDE) $('p-' + k).hidden = k !== v;
   if (v !== 'save') { $('outv').pause(); $('outv').hidden = true; }
   setDoor(); setTab(v === 'edit' ? tab : ''); $('egtag').hidden = !(v === 'set' && !ready());
   if (v === 'start') demo.go();
-  if (v === 'start' || v === 'set') live();
+  if (v === 'start' || v === 'friend' || v === 'book') moveHome();
+  if (v === 'set') live();
   if (v === 'trends') { needSprites(); moveTiles(); }
   if (v === 'edit') { needSprites(); Promise.all([needWords(), needMine()]).then(() => { if (vw === 'edit') { renderMemes(); redraw(); } }); }
 }
 // the two doors have their own tools: nothing about trends shows up in a vlog, and no subtitles or memes in a trend
 function setDoor() {
-  const t = isTrend(); document.body.dataset.door = S.door; $('doorname').textContent = vw === 'start' || vw === 'quick' ? '' : t ? 'Trend' : 'Quick meme'; $('capname').textContent = t ? 'Words' : 'Captions';
+  const t = isTrend(); document.body.dataset.door = S.door; $('doorname').textContent = t && RECIPES[S.recipe] && vw !== 'set' ? RECIPES[S.recipe].label : t ? '' : 'mojimoji'; $('capname').textContent = t ? 'Words' : 'Captions';
   $(t ? 'capsome' : 'p-style').insertBefore($('placebox'), t ? $('lookhome') : $('placehome')); (t ? $('capsome') : $('p-style')).insertBefore($('wordlook'), t ? $('lookhome') : $('p-style').firstChild);
   $('placeh').textContent = t ? 'Where the words sit' : 'Place and size'; $('moreh').textContent = t ? 'More word tools' : 'More caption tools'; $('wordlookh').textContent = t ? 'How your words look' : 'How your captions look';
 }
@@ -3273,7 +3348,7 @@ const RECIPES = {
   hardedit: { label: 'Hard edit', style: 'hardedit', words: 1, cut: 1, need: 'Words and a song', how: 'Zooms, shakes and white flashes on every beat, with bold words on top.', say: 'they|never|saw me|coming', gap: 0.45, from: 0.05 },
   dream: { label: 'Flash edit (no words)', trend: 'dream', need: 'A video and a song', from: 0.9 },
   scrap: { label: 'Scrapbook', trend: 'scrap', need: 'Photos or a video', from: 0.9 },
-  switch: { label: 'Before and after', trend: 'switch', need: 'Two photos or a video', from: 1.2, pics: [12, 6] },
+  switch: { label: 'Before and after', trend: 'switch', need: 'Two photos or a video', from: 1.2, pics: [2, 11] },
   paper: { label: 'Cut-out letters', style: 'paper', words: 1, cut: 1, need: 'Words and a song', how: 'Your words in letters cut out of paper, like a ransom note.', say: 'main|character|energy', gap: 0.45, from: 0.2 },
   nest: { label: 'Photo in a photo', trend: 'nest', need: 'Photos or a video', from: 0.3 },
   reveal: { label: 'Zoom-out reveal', trend: 'reveal', need: 'A video', from: 0.9, say: 'wait for it|there it is', gap: 1.4, pics: [0] },
@@ -3304,29 +3379,25 @@ function recipeCuts() { // how the video is cut for this trend
   if (k === 'songgag' && !S.gate.length && dur) S.gate = [[r3(dur * 0.25), r3(dur * 0.7)]];
 }
 
-// ---- little pictures for the examples, drawn here ----
-let demoAre = null;
+// ---- sample photos for the examples (our own drawings, see public/demo/SOURCES.md) ----
+let demoAre = null, demoDone = false, demoAsked = null; const DEMO = [];
+const loadDemo = () => demoAsked ||= Promise.all(Array.from({ length: 12 }, (_, i) => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `demo/${i + 1}.jpg`; })))
+  .then(L => { DEMO.push(...L.filter(Boolean)); demoAre = null; demoDone = true; });
 function demoPics() {
   if (demoAre) return demoAre; const W = 432, H = 768;
-  const SCENES = [['#6ec8ff', '#ffd98a', 'cool', '🏖️', 'sun'], ['#ff9a5a', '#7a2f6b', 'love', '🌹', 'sun'], ['#1c1b4b', '#ff3d9a', 'party', '🎤', 'city'], ['#f1ddc0', '#8a5a34', 'happy', '☕', 'dots'], ['#8fe0d2', '#2f6f86', 'happy', '🏔️', 'hills'], ['#7d8fb0', '#3b4a6b', 'cry', '☔', 'rain'], ['#ffb3d6', '#7c5cff', 'party', '🎂', 'dots'], ['#c9b8f0', '#6b4fb5', 'sleepy', '📚', 'dots'], ['#8ace00', '#0d0e0a', 'laugh', '🎧', 'rays'], ['#ffd400', '#ff7a1a', 'happy', '🍕', 'rays'], ['#bfe8ff', '#8ace00', 'shock', '✈️', 'hills'], ['#ff5a3c', '#ffd400', 'angry', '🏋️', 'rays'], ['#8b8d85', '#5a5c55', 'palm', '', 'rain']];
-  demoAre = SCENES.map(([a, b, mood, e, bg], n) => {
-    const c = mk('canvas'), g = c.getContext('2d'), r = mulberry32(n + 11); c.width = W; c.height = H; g.fillStyle = a; g.fillRect(0, 0, W, H);
-    if (bg === 'sun') { g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(W * 0.72, H * 0.2, 118, 0, TAU); g.fill(); g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(W * 0.72, H * 0.2, 80, 0, TAU); g.fill(); g.fillStyle = '#2f8fc4'; g.fillRect(0, H * 0.62, W, H * 0.12); g.fillStyle = b; g.fillRect(0, H * 0.72, W, H); }
-    else if (bg === 'city') { for (let i = 0; i < 9; i++) { const w = 60 + r() * 40, h = 180 + r() * 300, x = i * 52 - 20; g.fillStyle = i % 2 ? '#2b2a66' : '#38357f'; g.fillRect(x, H - h, w, h); g.fillStyle = '#ffd77a'; for (let y = H - h + 18; y < H - 20; y += 34) for (let q = x + 10; q < x + w - 14; q += 24) if (r() < 0.5) g.fillRect(q, y, 11, 15); } g.fillStyle = 'rgba(255,61,154,.35)'; g.beginPath(); g.arc(W / 2, H * 0.4, 190, 0, TAU); g.fill(); }
-    else if (bg === 'hills') { for (const [y, col, k] of [[0.58, b, 0.5], [0.7, '#ffffff55', 1.4], [0.78, b, 2.2]]) { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 12) g.lineTo(x, H * y - 60 * Math.sin(x / W * 5 + k) - 30 * Math.sin(x / 40 + k)); g.lineTo(W, H); g.fill(); } }
-    else if (bg === 'rain') { g.fillStyle = b; g.fillRect(0, H * 0.7, W, H); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 4; for (let i = 0; i < 46; i++) { const x = r() * W, y = r() * H; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 8, y + 34); g.stroke(); } }
-    else if (bg === 'rays') { g.fillStyle = b; g.globalAlpha = 0.5; for (let i = 0; i < 12; i += 2) { const q = i * TAU / 12; g.beginPath(); g.moveTo(W / 2, H * 0.46); g.lineTo(W / 2 + Math.cos(q) * 900, H * 0.46 + Math.sin(q) * 900); g.lineTo(W / 2 + Math.cos(q + TAU / 12) * 900, H * 0.46 + Math.sin(q + TAU / 12) * 900); g.fill(); } g.globalAlpha = 1; }
-    else { g.fillStyle = b; g.globalAlpha = 0.55; for (let i = 0; i < 26; i++) { g.beginPath(); g.arc(r() * W, r() * H, 10 + r() * 34, 0, TAU); g.fill(); } g.globalAlpha = 1; }
-    g.save(); g.translate(W / 2, H * 0.44); g.scale(1.42, 1.42); moji(g, mood, 0.9 + n * 0.13, e); g.restore(); return { c, w: W, h: H };
+  const list = Array.from({ length: 12 }, (_, n) => {
+    const c = mk('canvas'), g = c.getContext('2d'), im = DEMO[n % DEMO.length]; c.width = W; c.height = H;
+    if (im) drawCover(g, im, im.width, im.height, 0, 0, W, H); else { g.fillStyle = `hsl(${n * 47},45%,62%)`; g.fillRect(0, 0, W, H); } // the photos did not load
+    return { c, w: W, h: H };
   });
-  return demoAre;
+  return demoDone ? (demoAre = list) : list;
 }
 
 // ---- examples: the same code that makes your reel makes them, for a moment, with these pictures ----
 const EX = {}; let inEx = false, drawnFor = '';
 function makeExample(k) {
   const R = RECIPES[k], P0 = demoPics(), X = { S: { ...blankS({}), door: 'trend', recipe: k, trend: R.trend || 'none', style: R.style || 'none', pos: R.style ? STYLE_POS[R.style] : k === 'scrap' ? 'top' : 'bottom', size: k === 'xmastree' ? 7 : R.style ? 9 : 10, look: 'clean', pace: k === 'scrap' ? 'normal' : 'normal', wfFlash: 'all', gate: [[0, 9]], switchAt: 1.7, revealAt: 1.4 }, words: [], nLines: 0 };
-  X.pics = (R.pics || (k === 'months' ? [0, 1, 4, 3, 10, 5, 6, 7, 8, 9, 11, 2] : [2, 0, 9, 4, 6, 8])).map(i => P0[i]); const L = (R.say || '').replace('~', yearNow()).split('|').filter(Boolean); let t = 0.35;
+  X.pics = (R.pics || (k === 'months' ? [0, 1, 4, 3, 10, 5, 6, 7, 8, 9, 11, 2] : [2, 0, 9, 4, 6, 8].map(i => (i + Object.keys(RECIPES).indexOf(k)) % 12))).map(i => P0[i]); const L = (R.say || '').replace('~', yearNow()).split('|').filter(Boolean); let t = 0.35;
   L.forEach((l, li) => { const ws = l.split(' '); ws.forEach((w, j) => { X.words.push({ w, line: li }); X.S.times.push(r3(t + (k === 'xmastree' ? j * R.gap : ws.length > 1 ? j * Math.min(0.24, R.gap / ws.length) : 0))); X.S.vd.push(null); X.S.vt.push(null); }); t += R.gap; });
   X.S.lyrics = L.join('\n'); X.S.hold = R.gap && k !== 'xmastree' ? Math.max(0.5, R.gap * 0.95) : 2; X.nLines = L.length; return X;
 }
@@ -3341,29 +3412,31 @@ function withExample(k, W, H, fn) {
     ({ S, words, nLines, pics, stills, shots, dur, vOK, srcKey, env, ons, beatEnv, aOK, sparks, prevW, prevH, OW, OH, CW, CH } = R); P.t = R.t; lastCap = R.c; lastMemeCam = R.m; inEx = false; $('scrub').max = dur || 1;
   }
 }
-// the example for slow motion: jumps that follow the speed curve, with a cut between them, and the curve itself. T = seconds, D = length of a clip
-const SLOW_SKY = [['#ff9a5a', '#2f8fc4', '#ffd98a', '#fff3b0', 'cool'], ['#6ec8ff', '#2f6f86', '#8fe0a2', '#fff3b0', 'party'], ['#1c1b4b', '#38357f', '#ff3d9a', '#ffd77a', 'happy']];
+// the example for slow motion: a picture that moves fast, then slow, with the speed curve under it. T = seconds, D = length of a clip
 function slowArt(g, W, H, T, D = 1.8) {
-  const n = Math.floor(T / D), u = T / D - n, sh = { out: 0, dur: 1, cu: [0.3, 2.6, 0.25, 0.25] }, all = srcLen(sh), p = srcOff(sh, u) / all, v = spAt(sh, u), [sky, sea, land, sun, mood] = SLOW_SKY[n % 3], m = Math.min(W, H), zoom = 1 + 0.14 * p;
+  const n = Math.floor(T / D), u = T / D - n, sh = { out: 0, dur: 1, cu: [0.3, 2.6, 0.25, 0.25] }, p = srcOff(sh, u) / srcLen(sh), m = Math.min(W, H), pic = demoPics()[[4, 1, 7][n % 3]].c, zoom = 1.05 + 0.3 * p;
   const ball = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
-  g.save(); g.fillStyle = sky; g.fillRect(0, 0, W, H); g.translate(W / 2, H / 2); g.scale(zoom, zoom); g.translate(-W / 2, -H / 2); ball(W * 0.72, H * 0.24, m * 0.25, 'rgba(255,255,255,.3)'); ball(W * 0.72, H * 0.24, m * 0.17, sun); g.fillStyle = sea; g.fillRect(-W, H * 0.6, W * 3, H * 0.16); g.fillStyle = land; g.fillRect(-W, H * 0.73, W * 3, H);
-  for (let j = 4; j >= 0; j--) { const q = p - j * 0.018 * v, back = n % 2; if (j && v < 0.6) continue; g.save(); g.globalAlpha = j ? 0.36 - j * 0.07 : 1; const x = 0.02 + 0.96 * q; g.translate(W * (back ? 1 - x : x), H * (0.72 - 1.6 * q * (1 - q))); g.rotate((back ? -1 : 1) * (q - 0.5) * 0.7); const k = m / 180 * 0.4; g.scale(k, k); moji(g, mood, 1 + T * 0.3); g.restore(); }
-  g.restore(); // the curve: high = fast, low = slow
-  const x0 = W * 0.16, x1 = W * 0.84, y = q => H * 0.93 - H * 0.1 * (spAt(sh, q) - 0.3) / 2.3; g.lineCap = g.lineJoin = 'round'; for (const [w, col] of [[0.05, 'rgba(12,13,8,.55)'], [0.022, '#fff']]) { g.lineWidth = m * w; g.strokeStyle = col; g.beginPath(); for (let q = 0; q <= 1.001; q += 0.04) g.lineTo(x0 + (x1 - x0) * q, y(q)); g.stroke(); }
-  ball(x0 + (x1 - x0) * u, y(u), m * 0.042, 'rgba(12,13,8,.55)'); ball(x0 + (x1 - x0) * u, y(u), m * 0.034, '#8ace00');
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.translate(W / 2, H / 2); g.scale(zoom, zoom); drawCover(g, pic, pic.width, pic.height, -W / 2 - W * 0.06 * p, -H / 2, W * 1.06, H); g.restore();
+  const x0 = W * 0.16, x1 = W * 0.84, y = q => H * 0.9 - H * 0.12 * (spAt(sh, q) - 0.3) / 2.3; g.lineCap = g.lineJoin = 'round'; for (const [w, col] of [[0.05, 'rgba(20,18,16,.5)'], [0.022, '#fff']]) { g.lineWidth = m * w; g.strokeStyle = col; g.beginPath(); for (let i = 0; i <= 60; i++) g.lineTo(x0 + (x1 - x0) * i / 60, y(i / 60)); g.stroke(); }
+  ball(x0 + (x1 - x0) * u, y(u), m * 0.042, 'rgba(20,18,16,.55)'); ball(x0 + (x1 - x0) * u, y(u), m * 0.034, '#ff7d5c');
 }
 // a strip of 12 small pictures for every trend, so the list can move without much work
 const SPR = {}, SN = 12, SW = 180, SH = 225; let sprT = 0;
-function drawSprite(k) {
-  const c = mk('canvas'); c.width = SW * 4; c.height = SH * 3; const g = c.getContext('2d');
-  if (k === 'slowmo') { for (let n = 0; n < SN; n++) { g.save(); g.beginPath(); g.rect((n % 4) * SW, (n >> 2) * SH, SW, SH); g.clip(); g.translate((n % 4) * SW, (n >> 2) * SH); slowArt(g, SW, SH, n / 6, 1); g.restore(); } return c; }
-  withExample(k, 360, 640, X => { const span = Math.min(2.2, Math.max(1, X.dur - RECIPES[k].from - 0.05)); for (let n = 0; n < SN; n++) { renderAt(RECIPES[k].from + n / SN * span, null, null, 0, false); const s = cv.width * SH / SW; g.drawImage(cv, 0, (cv.height - s) * (RECIPES[k].crop ?? 0.42), cv.width, s, (n % 4) * SW, (n >> 2) * SH, SW, SH); } }); return c;
+function drawSprite(k, c, from = 0, to = SN) { // some or all of the frames
+  if (!c) { c = mk('canvas'); c.width = SW * 4; c.height = SH * 3; } const g = c.getContext('2d');
+  if (k === 'slowmo') { for (let n = from; n < to; n++) { g.save(); g.beginPath(); g.rect((n % 4) * SW, (n >> 2) * SH, SW, SH); g.clip(); g.translate((n % 4) * SW, (n >> 2) * SH); slowArt(g, SW, SH, n / 6, 1); g.restore(); } return c; }
+  withExample(k, 360, 640, X => { const span = Math.min(2.2, Math.max(1, X.dur - RECIPES[k].from - 0.05)); for (let n = from; n < to; n++) { renderAt(RECIPES[k].from + n / SN * span, null, null, 0, false); const s = cv.width * SH / SW; g.drawImage(cv, 0, (cv.height - s) * (RECIPES[k].crop ?? 0.42), cv.width, s, (n % 4) * SW, (n >> 2) * SH, SW, SH); } });
+  return c;
 }
+let half = null; // the one being made: two frames at a time, so the list still scrolls
 function needSprites() {
+  if (!demoDone) { loadDemo().then(needSprites); return; }
   if (sprT) return; const todo = Object.keys(RECIPES).filter(k => !SPR[k]);
   const step = () => {
-    sprT = 0; if (!todo.length) return; if (P.playing || exporting || making || cutting || document.hidden || !$('busy').hidden) { sprT = setTimeout(step, 700); return; }
-    const k = todo.shift(); try { SPR[k] = drawSprite(k); } catch (e) { console.warn('example', k, e); } if (vw === 'edit' || (vw === 'set' && ready())) renderStill(); sprT = setTimeout(step, 24);
+    sprT = 0; if (!half && !todo.length) return; if (P.playing || exporting || making || cutting || document.hidden || !$('busy').hidden) { sprT = setTimeout(step, 700); return; }
+    half ||= { k: todo.shift(), n: 0 };
+    try { half.c = drawSprite(half.k, half.c, half.n, half.n + 2); half.n += 2; if (half.n >= SN) { SPR[half.k] = half.c; half = null; } } catch (e) { console.warn('example', half.k, e); half = null; }
+    if (vw === 'edit' || (vw === 'set' && ready())) renderStill(); sprT = setTimeout(step, 16);
   }; sprT = setTimeout(step, 24);
 }
 let moveT = 0;
@@ -3373,18 +3446,18 @@ function moveTiles() { // plays the strips of the trends that are on screen
     const now = performance.now() / 1000; for (const b of box.querySelectorAll('[data-t]')) { const p = SPR[b.dataset.t], c = b.firstChild; if (!p) continue; const r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth || (stillQ.matches && c.dataset.done)) continue; c.dataset.done = 1; const n = stillQ.matches ? 7 : Math.floor(now * 6 + b.dataset.o * 5) % SN; c.getContext('2d').drawImage(p, (n % 4) * SW, (n >> 2) * SH, SW, SH, 0, 0, c.width, c.height); }
   }, 100);
 }
-// the example that plays big: on the first screen, and while you set up a trend
+// the example that plays big while you set up a trend
 let liveOn = 0, liveLast = 0;
 function live() {
-  if (liveOn) return; const order = ['wordflash', 'scrap', 'switch', 'paper', 'nest', 'wrapped'], out = $('demo2'), g = out.getContext('2d');
+  if (liveOn) return; loadDemo();
   const loop = now => {
-    liveOn = 0; const set = vw === 'set' && !ready(); if ((!set && vw !== 'start') || document.hidden) return; liveOn = requestAnimationFrame(loop); if (now - liveLast < 45) return; liveLast = now;
-    const T = now / 1000, k = set ? S.recipe : order[Math.floor(T / 3) % order.length], R = RECIPES[k]; if (stillQ.matches && live.done === k + vw) return; live.done = k + vw;
-    if (set && k === 'slowmo') { if (cv.width !== 540 || cv.height !== 960) { cv.width = 540; cv.height = 960; } slowArt(ctx, 540, 960, stillQ.matches ? 0.9 : T); fitCanvas(); return; }
-    try { withExample(k, set ? 540 : 360, set ? 960 : 640, X => { const L = Math.max(1.2, Math.min(X.dur - 0.05, set ? 6 : 3)); renderAt(stillQ.matches ? Math.min(L, R.from + 0.9) : set ? T % L : Math.min(X.dur - 0.05, R.from + T % 3 * 0.9), null, null, 0, false); }); if (!set) g.drawImage(cv, 0, 0, out.width, out.height); else fitCanvas(); } catch (e) { console.warn('example', e); cancelAnimationFrame(liveOn); liveOn = 0; }
+    liveOn = 0; if (vw !== 'set' || ready() || document.hidden) return; liveOn = requestAnimationFrame(loop); if (now - liveLast < 45 || !demoDone) return; liveLast = now;
+    const T = now / 1000, k = S.recipe, R = RECIPES[k]; if (stillQ.matches && live.done === k + vw) return; live.done = k + vw;
+    if (k === 'slowmo') { if (cv.width !== 540 || cv.height !== 960) { cv.width = 540; cv.height = 960; } slowArt(ctx, 540, 960, stillQ.matches ? 0.9 : T); fitCanvas(); return; }
+    try { withExample(k, 540, 960, X => { const L = Math.max(1.2, Math.min(X.dur - 0.05, 6)); renderAt(stillQ.matches ? Math.min(L, R.from + 0.9) : T % L, null, null, 0, false); }); } catch (e) { console.warn('example', k, e); }
   }; liveOn = requestAnimationFrame(loop);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && (vw === 'start' || vw === 'set')) live(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && vw === 'set') live(); });
 
 
 // =====================================================================
@@ -3534,7 +3607,7 @@ function drawTL(t) {
   tctx.fillStyle = 'rgba(128,128,128,.28)';
   if (t0 < 0) tctx.fillRect(0, 0, -t0 * px, h);
   if (dur && t0 + span > dur) tctx.fillRect((dur - t0) * px, 0, w, h);
-  if (shots.length > 1) { tctx.fillStyle = '#8ace00'; for (const s of shots) { const x = (s.out - t0) * px; if (s.out > 0 && x >= 0 && x <= w) tctx.fillRect(x - dpr, h - 24 * dpr, 2 * dpr, 16 * dpr); } }
+  if (shots.length > 1) { tctx.fillStyle = '#d4512f'; for (const s of shots) { const x = (s.out - t0) * px; if (s.out > 0 && x >= 0 && x <= w) tctx.fillRect(x - dpr, h - 24 * dpr, 2 * dpr, 16 * dpr); } }
   tctx.fillStyle = mute; tctx.font = `${13 * dpr}px Roboto, sans-serif`; tctx.textBaseline = 'bottom';
   for (let s = Math.ceil(t0); s <= t0 + span; s++) { if (s < 0) continue; const x = (s - t0) * px; tctx.fillRect(x, h - 6 * dpr, 1 * dpr, 6 * dpr); tctx.fillText(fmt(s, 0), x + 3 * dpr, h - 1 * dpr); }
   tctx.textBaseline = 'top'; tctx.font = `500 ${14 * dpr}px Roboto, sans-serif`;
@@ -3542,10 +3615,10 @@ function drawTL(t) {
     const st = S.times[i]; if (st == null) return;
     const x = (st - S.songStart - t0) * px; if (x < -80 * dpr || x > w + 40 * dpr) return;
     const on = i === selI, rowY = (i % 2 ? 26 : 4) * dpr, label = wd.w.length > 10 ? wd.w.slice(0, 9) + '…' : wd.w, lw = tctx.measureText(label).width + 10 * dpr;
-    tctx.fillStyle = on ? '#8ace00' : ink; tctx.fillRect(x, rowY, 2 * dpr, h - rowY - 18 * dpr); tctx.fillRect(x, rowY, lw, 20 * dpr);
+    tctx.fillStyle = on ? '#d4512f' : ink; tctx.fillRect(x, rowY, 2 * dpr, h - rowY - 18 * dpr); tctx.fillRect(x, rowY, lw, 20 * dpr);
     tctx.fillStyle = on ? '#0d0e0a' : card; tctx.fillText(label, x + 5 * dpr, rowY + 3 * dpr);
   });
-  tctx.fillStyle = '#ff3d9a'; tctx.fillRect(w / 2 - 1 * dpr, 0, 2 * dpr, h);
+  tctx.fillStyle = '#d4512f'; tctx.fillRect(w / 2 - 1 * dpr, 0, 2 * dpr, h);
 }
 let drag = null;
 tl.addEventListener('pointerdown', e => {
@@ -3663,7 +3736,7 @@ function pickStyle(k) {
 }
 function pickTrend(k) { // another trend with the same clip, song and words
   if (S.recipe === k) return; if (P.playing) pause();
-  applyRecipe(k); recipeCuts(); if (RECIPES[k].style && words.length && S.capFrom === 'typed' && S.times.every(t => t == null)) spreadAll(true);
+  applyRecipe(k); setDoor(); recipeCuts(); if (RECIPES[k].style && words.length && S.capFrom === 'typed' && S.times.every(t => t == null)) spreadAll(true);
   persist(); refreshTrend();
   if (k === 'songgag' && !songFile) status('This trend needs a song.', 'Add a song', () => $('fsong').click()); else if (RECIPES[k].words && !words.length) status('This trend needs your words.', 'Add words', () => setTab('cap'));
 }
@@ -3778,6 +3851,7 @@ function undo() {
 $('undo').addEventListener('click', undo);
 $('fresh').addEventListener('click', async () => {
   if (making) { skipNow?.(); return; }
+  if (vw === 'set') { show(setFrom); return; }
   if (vw === 'edit' || vw === 'save') { if (!await ask('Start a new reel? This one will be cleared from the screen.', 'Start new')) return; stopSave = true; }
   $('songwords').value = ''; typing = false; selL = -1; tab = ''; clearMedia(); clearSong(); S = startOver('vlog'); parse(); show('start');
 });
@@ -4572,9 +4646,6 @@ $('ffriend').addEventListener('change', async e => {
   pickTrendTile(friendTrend); $('songwords').value = words; S.minShots = Math.min(30, Math.round(words.split(/\s+/).length * 0.42 / (friendTrend === 'scrap' ? 1.8 : 1.1))); // long enough to read every word, however few the photos
   await addMedia(fs, true); // true: a new reel, even if these photos were used before
 });
-(() => { // the picture on the first screen's button
-  const c = $('demo3'), g = c.getContext('2d'); g.fillStyle = VIO; g.fillRect(0, 0, c.width, c.height); g.translate(c.width / 2, c.height * 0.56); g.scale(1.1, 1.1); moji(g, 'party', 0.4, '🎂');
-})();
 
 // =====================================================================
 // film inside the trend: each shot says what to do, counts 3-2-1, records, and goes on to the next
@@ -4758,7 +4829,7 @@ async function m4aBlob(buf) {
 }
 let sound = null; // made and waiting to be saved
 async function soundFrom(f) {
-  sound = null; $('qsave').hidden = true; busy('Getting the sound…', 0.4);
+  sound = null; $('qsave').hidden = true; busy('Getting the sound…', 0.4); status('Getting the sound…'); // the bar above is in the editor, this shows on the first screen
   try {
     ensureAC(); const buf = await ac.decodeAudioData(await f.arrayBuffer());
     let blob = null; try { blob = await m4aBlob(buf); } catch (e) { console.warn(e); }
@@ -4824,8 +4895,8 @@ function drawCurve() {
   g.clearRect(0, 0, W, H); g.fillStyle = '#16180f'; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(X(0), Y(1)); g.lineTo(X(1), Y(1)); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#fff'; g.font = '26px Roboto, sans-serif'; g.textAlign = 'left'; g.fillText('fast', 24, 30); g.fillText('slow', 24, H - 12); g.textAlign = 'right'; g.fillText(`slowest ${lo.toFixed(2)}×`, W - 24, H - 12); g.fillText(`fastest ${hi.toFixed(1)}×`, W - 24, 30);
-  g.strokeStyle = '#8ace00'; g.lineWidth = 8; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 80; i++) g.lineTo(X(i / 80), Y(spAt(sh, i / 80))); g.stroke();
-  for (const [u, v] of [[0, hi], [a, lo], [1 - b, lo]]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X(u), Y(v), 16, 0, TAU); g.fill(); g.fillStyle = '#ff3d9a'; g.beginPath(); g.arc(X(u), Y(v), 9, 0, TAU); g.fill(); }
+  g.strokeStyle = '#ff7d5c'; g.lineWidth = 8; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 80; i++) g.lineTo(X(i / 80), Y(spAt(sh, i / 80))); g.stroke();
+  for (const [u, v] of [[0, hi], [a, lo], [1 - b, lo]]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X(u), Y(v), 16, 0, TAU); g.fill(); g.fillStyle = '#bd3a1e'; g.beginPath(); g.arc(X(u), Y(v), 9, 0, TAU); g.fill(); }
 }
 function curveAt(e) { const c = $('curve'), r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.width, y = (e.clientY - r.top) / r.height * c.height; return [clamp((x - 24) / (c.width - 48), 0, 1), clamp(CV_LO + (c.height - 40 - y) / (c.height - 80) * (CV_HI - CV_LO), CV_LO, CV_HI), x, y]; }
 function curveMove(e) {
@@ -5076,10 +5147,6 @@ const RECAPS = [
 ];
 let recapId = 'scrap';
 const recapNow = () => RECAPS.find(r => r.id === recapId);
-function recapInfo() {
-  const R = recapNow(), n = book.length;
-  $('binfo').textContent = `${R.name}: needs at least ${R.min}, looks best with ${R.best}. Song idea: ${R.song}.` + (n && n < R.min ? ` Add ${R.min - n} more.` : '');
-}
 
 // =====================================================================
 // scrapbook pages for Instagram (up to 80 photos), and a year recap video from photos and videos
@@ -5299,22 +5366,31 @@ async function bookAdd(files) {
 }
 function bookClear() { for (const x of book) if (x.url) URL.revokeObjectURL(x.url); book = []; bookFiles = null; bookShow(); }
 
-// ---- the screen ----
+// ---- the screen: first pick a style, then add your photos ----
+let bookStep = 'pick';
 function bookShow() {
-  const n = book.length, pages = bookMode === 'pages', grid = $('bgrid'); bookFiles = null;
-  for (const b of $('bmode').children) b.setAttribute('aria-pressed', b.dataset.m === bookMode);
-  $('bhelp').textContent = pages ? 'Add up to 100 photos and videos. A page with a video moves. Tap a photo on a page to write on it.' : 'Pick a template, then add photos and videos. They play oldest first. Add your song and the cuts follow its beat.';
-  $('badd').textContent = n ? 'Add more' : 'Add photos and videos';
-  $('bnote').textContent = n ? `${n} added.` : '';
-  $('bmore').hidden = !n; $('bsong').hidden = pages; $('bshuffle').hidden = !pages; $('breel').hidden = !pages;
-  $('bsong').textContent = recapSong ? `Song: ${recapSong.name.slice(0, 22)}` : 'Add a song (or keep your video sound)';
-  $('bmake').textContent = pages ? 'Save all pages' : 'Make my recap video';
-  $('bmake').disabled = !pages && n < recapNow().min;
-  $('bsize').hidden = !pages; $('btpl').hidden = $('binfo').hidden = pages; $('bstyles').hidden = !pages && recapId !== 'scrap'; if (!pages) { recapInfo(); for (const x of $('btpl').children) x.setAttribute('aria-pressed', x.dataset.id === recapId); }
-   for (const b of $('bsize').children) b.setAttribute('aria-pressed', +b.dataset.h === PH);
-  grid.after($('bwrite')); $('bsave').hidden = true; $('bwrite').hidden = true; grid.textContent = ''; if (!n) return;
-  if (pages) bookPlan().forEach((p, i) => {
-    const d = mk('div'), c = mk('canvas'), save = mk('button', 'bsv', p.list.some(k => book[k].vid) ? `Save page ${i + 1} (video)` : `Save page ${i + 1}`); c.width = 270; c.height = Math.round(270 * PH / PW); bookPage(c, p, i);
+  const n = book.length, pages = bookMode === 'pages', make = bookStep === 'make', R = recapNow(), grid = $('bgrid'); bookFiles = null; mine = null;
+  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages;
+  $('bname').textContent = make ? pages ? BOOKS[bookStyle].name : R.name : pages ? 'Scrapbook' : 'Year recap';
+  $('bask').textContent = pages ? 'Pick a design for your pages.' : 'Pick a style. Your photos play oldest first.';
+  [...$('btpl').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.id === recapId));
+  [...$('bstyles').children].forEach((x, i) => x.setAttribute('aria-pressed', i === bookStyle));
+  grid.after($('bwrite')); $('bwrite').hidden = true; grid.textContent = ''; $('bsave').hidden = true; $('bout').hidden = true;
+  if (!make) return;
+  const hero = $('bprev'), tall = pages ? 450 : 640; if (hero.height !== tall) hero.height = tall;
+  $('bhero').hidden = pages && n > 0; if (pages && !n && demoDone) drawDesign(hero, bookStyle);
+  const chips = pages ? ['Up to 100 photos', 'Videos move', 'Tap a photo to write on it'] : [`${R.min} or more photos`, `Best with ${R.best}`, `Song idea: ${R.song}`];
+  $('binfo').textContent = ''; for (const c of chips) $('binfo').append(mk('span', '', c));
+  $('badd').textContent = n ? 'Add more' : 'Add photos and videos'; $('badd').className = !n ? 'go' : pages ? 'wide' : '';
+  $('bsong').hidden = pages || !n; $('bsong').textContent = recapSong ? `♪ ${recapSong.name.replace(/\.\w+$/, '').slice(0, 18)}` : 'Add a song';
+  $('bmake').hidden = !n; $('bmake').disabled = !pages && n < R.min;
+  $('bmake').textContent = pages ? 'Save all pages' : n < R.min ? `Add ${R.min - n} more to make it` : 'Make my video';
+  $('bmore').hidden = !(pages && n);
+  $('bnote').textContent = n ? `${n} added.` : pages ? '' : 'Playing with sample photos.';
+  $('bthumbs').textContent = ''; if (!pages) for (const x of book.slice(0, 40)) { const c = mk('canvas'); c.width = 108; c.height = 136; drawCover(c.getContext('2d'), x.img, x.img.width, x.img.height, 0, 0, 108, 136); $('bthumbs').append(c); }
+  for (const b of $('bsize').children) b.setAttribute('aria-pressed', +b.dataset.h === PH);
+  if (pages && n) bookPlan().forEach((p, i) => {
+    const d = mk('div'), c = mk('canvas'), save = mk('button', 'bsv', p.list.some(k => book[k].vid) ? `Save page ${i + 1} (video)` : `Save page ${i + 1}`); c.width = 540; c.height = Math.round(540 * PH / PW); bookPage(c, p, i);
     c.addEventListener('click', e => { // which photo was tapped
       const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PW, y = (e.clientY - r.top) / r.height * PH, hit = [...p.hits].reverse().find(([, a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h);
       if (hit) bookWrite(hit[0], c, p, i);
@@ -5360,10 +5436,11 @@ async function bookHand() {
 }
 
 // ---- the video: your pages as a reel, or your year ----
+let bookShot = ''; // a picture from the middle of the last recording
 async function bookFilm(items, o = {}) { // items: { len, draw(g, t, videos), clips? }. Gives back the video file
   const mime = window.MediaRecorder && MIMES.find(m => MediaRecorder.isTypeSupported(m)), c = $('bcv');
   if (!mime || !c.captureStream) { status('This browser can\'t make videos. Try Chrome or Safari.'); return null; }
-  const was = bookBusy; bookBusy = true; bookStop = false; c.hidden = false; $('bstop').hidden = false; $('bsave').hidden = true; c.width = o.w || 720; c.height = o.h || 1280;
+  const was = bookBusy, hero = $('bhero').hidden; bookBusy = true; bookStop = false; c.hidden = false; $('bstop').hidden = false; $('bsave').hidden = true; $('bhero').hidden = true; $('bout').hidden = true; $('bout').pause(); c.width = o.w || 720; c.height = o.h || 1280;
   const g = c.getContext('2d'); ensureAC(); await ac.resume(); const out = ac.createMediaStreamDestination(); let song = null;
   const hush = ac.createConstantSource(); hush.offset.value = 0; hush.connect(out); hush.start(); // without any sound going in, some browsers cut the video short
   if (recapSong && bookMode === 'recap') try { song = ac.createBufferSource(); song.buffer = await ac.decodeAudioData(await recapSong.arrayBuffer()); song.loop = true; song.connect(out); song.connect(ac.destination); } catch (e) { song = null; status('That song can\'t be read here. Making it without.'); }
@@ -5383,17 +5460,19 @@ async function bookFilm(items, o = {}) { // items: { len, draw(g, t, videos), cl
         await v.play().catch(() => { v.muted = true; return v.play(); }); live.set(clip.key, v);
       } catch (e) { console.warn('recap clip', e); }
     }
+    if (i === items.length >> 1) { it.draw(g, it.len * 0.9, live); bookShot = c.toDataURL('image/jpeg', 0.8); }
     it.draw(g, 0, live); if (rec.state === 'paused') { rec.resume(); clock = performance.now(); } else clock ||= performance.now();
     for (let t = 0; t < it.len && !bookStop; t = (performance.now() - clock) / 1000) { it.draw(g, Math.max(0, t), live); await sleep(Math.max(5, Math.min(30, (it.len - t) * 1000))); }
     clock += it.len * 1000;
     for (const v of live.values()) { v.pause(); v.removeAttribute('src'); v.load(); } for (const x of srcs) x.disconnect();
   }
-  rec.stop(); await done; try { song?.stop(); } catch (e) {} hush.stop(); vs.getTracks().forEach(x => x.stop()); bookBusy = was; $('bstop').hidden = true; c.hidden = true;
+  rec.stop(); await done; try { song?.stop(); } catch (e) {} hush.stop(); vs.getTracks().forEach(x => x.stop()); bookBusy = was; $('bstop').hidden = true; c.hidden = true; $('bhero').hidden = hero;
   if (bookStop) { $('bnote').textContent = 'Stopped.'; return null; }
   return new File([new Blob(parts, { type: mime.split(';')[0] })], `${o.name || 'mojimoji-video'}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime.split(';')[0] });
 }
 async function bookVideo(items, name) {
   const f = await bookFilm(items, { name }); if (!f) return;
+  const v = $('bout'); URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(f); v.poster = bookShot; v.hidden = false; $('bhero').hidden = true;
   bookFiles = [f]; $('bnote').textContent = 'Your video is ready.'; $('bsave').hidden = false; $('bsave').textContent = 'Save the video'; $('bsave').scrollIntoView({ block: 'nearest' });
 }
 function pagesReel() {
@@ -5401,8 +5480,8 @@ function pagesReel() {
   return bookPlan().map((p, i) => { const page = mk('canvas'); page.width = 720; page.height = Math.round(720 * PH / PW); bookPage(page, p, i);
     return { len: 1.6, draw: (g, t) => { bookBack(g, B, 720, 1280, bookSeed); const z = 1 + 0.03 * t / 1.6 + 0.05 * Math.exp(-t / 0.09); g.save(); g.translate(360, 640); g.scale(z, z); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 30; const h = Math.min(1240, 680 * PH / PW), w = h * PW / PH; g.drawImage(page, -w / 2, -h / 2, w, h); g.restore(); } }; });
 }
-function recapReel() {
-  const B = BOOKS[bookStyle], list = [...book].sort((a, b) => a.at - b.at), months = new Set(list.map(x => new Date(x.at).toISOString().slice(0, 7))).size > 1;
+function recapReel(list = [...book].sort((a, b) => a.at - b.at), title = bookTitle()) {
+  const B = BOOKS[bookStyle], months = new Set(list.map(x => new Date(x.at).toISOString().slice(0, 7))).size > 1;
   const raw = list.reduce((a, x) => a + (x.vid ? 3 : 1.6), 0), k = Math.min(1, 86 / raw); // at most about a minute and a half
   const card = (text, small) => ({ len: 2, draw: (g, t) => { bookBack(g, B, 720, 1280, bookSeed); const z = 1 + 0.12 * Math.exp(-t / 0.15); g.save(); g.translate(360, 640); g.scale(z, z); bookWords(g, B, text, 0, -30, 120, 640); bookWords(g, B, small, 0, 80, 46, 620); g.restore(); bookStickers(g, B, 720, 1280, bookSeed); } });
   const items = list.map((x, i) => {
@@ -5410,22 +5489,11 @@ function recapReel() {
     return { len, clips: x.vid ? [{ key: 0, url: x.url, start: Math.max(0, x.dur / 2 - len / 2) }] : [],
       draw: (g, t, live) => { const v = live?.get(0); bookBack(g, B, 720, 1280, bookSeed + i); bookCard(g, B, v && v.readyState > 1 ? v : x.img, 20, 100, 680, 1030, bookSeed * 31 + i, x.vid ? 1 : 1 + 0.07 * t / len); if (label) bookWords(g, B, label, 360, 1190, 64, 640); bookStickers(g, B, 720, 1280, bookSeed + i); } };
   });
-  return [card(bookTitle(), 'a little recap'), ...items, card('that was it', 'see you next year')];
+  return [card(title, 'a little recap'), ...items, card('that was it', 'see you next year')];
 }
 
-$('dbook').addEventListener('click', () => { show('book'); bookShow(); Promise.all([needHand(), document.fonts?.load('700 40px "Archivo Narrow"')]).then(() => { if (vw === 'book' && !bookBusy) { bookShow(); designPreviews(); } }).catch(() => {}); });
-$('bmode').addEventListener('click', e => { const m = e.target.dataset.m; if (!m || bookBusy || m === bookMode) return; bookMode = m; bookShow(); });
 $('bsize').addEventListener('click', e => { const h = +e.target.dataset.h; if (h && !bookBusy) { PH = h; bookShow(); } });
 $('bwok').addEventListener('click', bookWrote); $('bword').addEventListener('keydown', e => { if (e.key === 'Enter') bookWrote(); });
-function designPreviews() { // a tiny page on every button, with a plain picture in it
-  const pic = mk('canvas'); pic.width = 300; pic.height = 375; const p = pic.getContext('2d'); skyWash(p, 300, 375, ['#ffb88c', '#de6262']); dot(p, 205, 110, 45, '#fff2b3'); p.fillStyle = '#5b2a50'; p.beginPath(); p.moveTo(0, 300); p.lineTo(100, 190); p.lineTo(180, 270); p.lineTo(240, 225); p.lineTo(300, 290); p.lineTo(300, 375); p.lineTo(0, 375); p.fill();
-  const keep = [bookStyle, PH]; PH = 1350;
-  [...$('bstyles').children].forEach((btn, i) => { const B = BOOKS[i], c = btn.firstChild, g = c.getContext('2d'); bookStyle = i; g.setTransform(c.width / PW, 0, 0, c.height / PH, 0, 0); bookBack(g, B, PW, PH, 3);
-    if (B.name === 'Folk night') folkArt(g, PW, PH, 2);
-    bookCard(g, B, pic, 210, 290, 660, 780, 7); if (B.front) { g.save(); B.front(g, PW, PH, 2); g.restore(); } if (B.name === 'Folk night') folkFront(g, PW, PH, 2); if (B.name === 'Newspaper') bookMast(g); bookExtra(g, B, 2); bookStickers(g, B, PW, PH, 2); });
-  [bookStyle, PH] = keep;
-}
-BOOKS.forEach((B, i) => { const b = mk('button'), c = mk('canvas'); c.width = 144; c.height = 180; b.append(c, mk('span', '', B.name)); b.setAttribute('aria-pressed', i === 0); b.addEventListener('click', () => { if (bookBusy) return; bookStyle = i; for (const x of $('bstyles').children) x.setAttribute('aria-pressed', x === b); bookShow(); }); $('bstyles').append(b); });
 $('badd').addEventListener('click', () => $('fbook').click());
 $('fbook').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) bookAdd(fs); });
 $('bsong').addEventListener('click', () => $('fbsong').click());
@@ -5441,11 +5509,114 @@ async function makeRecap() {
   const R = recapNow(), list = [...book].sort((a, b) => a.at - b.at);
   await bookVideo(R.build ? R.build(list, bookTitle()) : recapReel(), `mojimoji-${R.id}`);
 }
-RECAPS.forEach(R => { const x = mk('button', '', R.name); x.dataset.id = R.id; x.addEventListener('click', () => { if (bookBusy) return; recapId = R.id; bookShow(); }); $('btpl').append(x); });
 $('breel').addEventListener('click', () => { if (!bookBusy && book.length) bookVideo(pagesReel(), 'mojimoji-scrapbook'); });
 $('bstop').addEventListener('click', () => { bookStop = true; });
 $('bsave').addEventListener('click', bookHand);
-$('bback').addEventListener('click', () => { if (bookBusy) { bookStop = true; return; } show('start'); });
+$('bback').addEventListener('click', () => { if (bookBusy) { bookStop = true; return; } $('bout').pause(); if (bookStep === 'make') { bookStep = 'pick'; bookShow(); toTop(); } else show('start'); });
+
+// =====================================================================
+// home, and picking a style: everything you can choose shows what it looks like
+// =====================================================================
+const demoBook = n => Array.from({ length: n }, (_, i) => ({ img: demoPics()[i % 12].c, at: Date.UTC(2026, i % 12, 10), name: `demo ${i}` }));
+
+// ---- a recap style, playing ----
+const SAMPLE = {}; let mine = null; // the previews with sample photos, and the one with yours
+function buildRecap(id, list, title) {
+  const R = RECAPS.find(r => r.id === id), beat = BEAT; BEAT = 0;
+  const items = R.build ? R.build(list, title) : recapReel(list, title); BEAT = beat;
+  return { items, total: items.reduce((a, x) => a + x.len, 0) };
+}
+const sampleRecap = id => SAMPLE[id] ||= buildRecap(id, demoBook(id === 'hundred' ? 100 : id === 'globe' ? 30 : id === 'scrap' ? 8 : 12), 'my 2026');
+function myRecap() { // what you are about to make, with your own photos (videos show one still moment)
+  const key = `${recapId}|${book.length}|${bookTitle()}|${bookStyle}`;
+  if (mine?.key !== key) mine = { key, ...buildRecap(recapId, [...book].sort((a, b) => a.at - b.at), bookTitle()) };
+  return mine;
+}
+function drawRecap(c, P, T) {
+  const g = c.getContext('2d'), k = c.width / RW; let t = T % P.total, it;
+  for (it of P.items) { if (t < it.len) break; t -= it.len; }
+  g.setTransform(k, 0, 0, k, 0, (c.height - RH * k) / 2); it.draw(g, Math.min(t, it.len), new Map()); g.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+// ---- a page design ----
+function drawDesign(c, i, list = demoBook(4)) { // one page in this design
+  const keep = [book, bookStyle, PH]; book = list; bookStyle = i; PH = 1350;
+  try {
+    const plan = bookPlan(), page = plan.find(p => !p.cover && p.list.length > 1) || plan[plan.length - 1], full = mk('canvas'); full.width = PW; full.height = PH;
+    bookPage(full, page, 1); c.getContext('2d').drawImage(full, 0, 0, c.width, c.height);
+  } finally { [book, bookStyle, PH] = keep; }
+}
+
+// ---- the four pictures on the first screen ----
+const RECAP_SHOW = ['pile', 'popups', 'digicam', 'globe', 'collage'], BOOK_SHOW = [1, 14, 3, 25, 0];
+const bookPages = []; let madeNow = false; // at most one little picture is made in each turn of the clock
+function drawStrip(c, k, T) { // a frame from a trend's little moving picture
+  let p = SPR[k]; if (!p) { if (madeNow) return false; madeNow = true; try { p = SPR[k] = drawSprite(k); } catch (e) { console.warn('example', k, e); return false; } }
+  const n = Math.floor(T * 6) % SN;
+  c.getContext('2d').drawImage(p, (n % 4) * SW, (n >> 2) * SH, SW, SH, 0, 0, c.width, c.height); return true;
+}
+function drawReel(c, T) { // words hitting on the beat over a moving picture
+  const g = c.getContext('2d'), W = c.width, H = c.height, beat = 0.55, n = Math.floor(T / beat), u = T / beat - n, WORDS = ['main', 'character', 'energy'], pic = demoPics()[[11, 1, 6, 9][Math.floor(n / 3) % 4]].c;
+  fill(g, pic, 0, 0, W, H, 1.04 + 0.1 * Math.exp(-u * 5)); const flash = n % 3 === 2; if (flash) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff5fb0'; g.fillRect(0, 0, W, H); g.restore(); }
+  g.save(); g.translate(W / 2, H / 2); const z = 1 + 0.3 * Math.exp(-u * 9); g.scale(z, z); g.font = `400 ${n % 3 === 1 ? 70 : 104}px Anton, "Arial Narrow", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.fillText(WORDS[n % 3].toUpperCase(), 0, 0, W - 40); g.restore();
+}
+function drawBirthday(c, T) {
+  const g = c.getContext('2d'), W = c.width, H = c.height, P = demoPics(), n = Math.floor(T / 2.4) % 3; g.fillStyle = ['#f6c7b6', '#cfe0c3', '#d9cdee'][n]; g.fillRect(0, 0, W, H);
+  const r = mulberry32(5); for (let i = 0; i < 40; i++) { const x = r() * W, y = (r() * H + T * (20 + r() * 30)) % H; g.save(); g.translate(x, y); g.rotate(r() * TAU + T); g.fillStyle = ['#bd3a1e', '#2f6f86', '#e0a12c', '#fffaf0'][i % 4]; g.fillRect(-5, -2.5, 10, 5); g.restore(); }
+  g.save(); g.translate(W / 2, H * 0.43); g.rotate([-0.05, 0.04, -0.02][n]); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 18; g.fillStyle = '#fffcf6'; g.fillRect(-120, -150, 240, 300); g.shadowColor = 'transparent'; fill(g, P[[3, 0, 9][n]].c, -106, -136, 212, 234); g.restore();
+  g.save(); g.font = `52px ${HW}`; g.textAlign = 'center'; g.fillStyle = '#201b15'; g.fillText('happy birthday!', W / 2, H * 0.89, W - 24); g.restore();
+}
+function drawHome(T) {
+  drawReel($('hreel'), T);
+  drawRecap($('hrecap'), sampleRecap(RECAP_SHOW[Math.floor(T / 4) % RECAP_SHOW.length]), T);
+  const n = Math.floor(T / 2) % BOOK_SHOW.length; if (!bookPages[n]) { const c = bookPages[n] = mk('canvas'); c.width = 360; c.height = 450; drawDesign(c, BOOK_SHOW[n]); }
+  $('hbook').getContext('2d').drawImage(bookPages[n], 0, 0);
+  drawBirthday($('hfriend'), T);
+}
+
+// ---- one clock moves whatever is on screen ----
+let homeT = 0, turn = 0, stylesDrawn = 0; // how many page designs have their picture
+const onScreen = c => { const r = c.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; };
+function homeTick() {
+  if (vw !== 'start' && vw !== 'friend' && vw !== 'book') { clearInterval(homeT); homeT = 0; return; }
+  if (document.hidden || bookBusy || !demoDone) return;
+  madeNow = false;
+  const T = stillQ.matches ? 1.3 : performance.now() / 1000;
+  if (vw === 'start') return drawHome(T);
+  if (vw === 'friend') { for (const b of $('flook').children) drawStrip(b.firstChild, b.dataset.f, T); return; }
+  if (bookStep === 'make') { if (bookMode === 'recap' && !$('bhero').hidden) drawRecap($('bprev'), book.length ? myRecap() : sampleRecap(recapId), T); return; }
+  if (bookMode !== 'recap') { const all = $('bstyles').children; for (let k = 0; k < 3 && stylesDrawn < all.length; k++, stylesDrawn++) drawDesign(all[stylesDrawn].firstChild, stylesDrawn); return; }
+  const seen = [...$('btpl').children].filter(b => onScreen(b.firstChild)); // a few each time, so the phone stays quick
+  for (let k = 0; k < Math.min(4, seen.length); k++) { const b = seen[turn++ % seen.length]; drawRecap(b.firstChild, sampleRecap(b.dataset.id), T); }
+}
+function moveHome() {
+  if (!homeT) homeT = setInterval(homeTick, 90);
+}
+
+// ---- opening the recap or the scrapbook, and choosing a style ----
+const toTop = () => { $('sbook').closest('.start').scrollTop = 0; };
+function openBook(mode) {
+  bookMode = mode; bookStep = 'pick'; show('book'); bookShow(); toTop();
+  Promise.all([needHand(), loadDemo(), document.fonts?.load('700 40px "Archivo Narrow"')]).then(() => { if (vw !== 'book' || bookBusy) return; stylesDrawn = 0; bookShow(); }).catch(() => {});
+}
+function pickedStyle() { bookStep = 'make'; bookShow(); toTop(); }
+$('drecap').addEventListener('click', () => openBook('recap'));
+$('dbook').addEventListener('click', () => openBook('pages'));
+$('dideas').addEventListener('click', () => { show('ideas'); $('today').focus(); });
+RECAPS.forEach(R => {
+  const b = mk('button'), c = mk('canvas'); c.width = 270; c.height = 480; b.dataset.id = R.id; b.append(c, mk('b', '', R.name), mk('small', '', `${R.min} or more photos`));
+  b.addEventListener('click', () => { if (bookBusy) return; recapId = R.id; pickedStyle(); }); $('btpl').append(b);
+});
+BOOKS.forEach((B, i) => {
+  const b = mk('button'), c = mk('canvas'); c.width = 270; c.height = 338; b.append(c, mk('b', '', B.name));
+  b.addEventListener('click', () => { if (bookBusy) return; bookStyle = i; pickedStyle(); }); $('bstyles').append(b);
+});
+
+// the trends, sorted by what you need to have
+for (const [name, keys] of [['Words on your video', ['wordflash', 'brat', 'hardedit', 'paper', 'negative', 'typewriter', 'xmastree']], ['With your photos', ['scrap', 'switch', 'nest', 'months', 'wrapped', 'year']], ['With your video', ['dream', 'reveal', 'window', 'songgag', 'slowmo']]]) {
+  $('gtiles').append(mk('h3', '', name)); for (const k of keys) $('gtiles').append($('gtiles').querySelector(`[data-t="${k}"]`));
+}
+loadDemo(); needHand();
 
 // =====================================================================
 // sound: the song, the video's own sound, or both

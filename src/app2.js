@@ -146,7 +146,7 @@ function drawTL(t) {
   tctx.fillStyle = 'rgba(128,128,128,.28)';
   if (t0 < 0) tctx.fillRect(0, 0, -t0 * px, h);
   if (dur && t0 + span > dur) tctx.fillRect((dur - t0) * px, 0, w, h);
-  if (shots.length > 1) { tctx.fillStyle = '#8ace00'; for (const s of shots) { const x = (s.out - t0) * px; if (s.out > 0 && x >= 0 && x <= w) tctx.fillRect(x - dpr, h - 24 * dpr, 2 * dpr, 16 * dpr); } }
+  if (shots.length > 1) { tctx.fillStyle = '#d4512f'; for (const s of shots) { const x = (s.out - t0) * px; if (s.out > 0 && x >= 0 && x <= w) tctx.fillRect(x - dpr, h - 24 * dpr, 2 * dpr, 16 * dpr); } }
   tctx.fillStyle = mute; tctx.font = `${13 * dpr}px Roboto, sans-serif`; tctx.textBaseline = 'bottom';
   for (let s = Math.ceil(t0); s <= t0 + span; s++) { if (s < 0) continue; const x = (s - t0) * px; tctx.fillRect(x, h - 6 * dpr, 1 * dpr, 6 * dpr); tctx.fillText(fmt(s, 0), x + 3 * dpr, h - 1 * dpr); }
   tctx.textBaseline = 'top'; tctx.font = `500 ${14 * dpr}px Roboto, sans-serif`;
@@ -154,10 +154,10 @@ function drawTL(t) {
     const st = S.times[i]; if (st == null) return;
     const x = (st - S.songStart - t0) * px; if (x < -80 * dpr || x > w + 40 * dpr) return;
     const on = i === selI, rowY = (i % 2 ? 26 : 4) * dpr, label = wd.w.length > 10 ? wd.w.slice(0, 9) + '…' : wd.w, lw = tctx.measureText(label).width + 10 * dpr;
-    tctx.fillStyle = on ? '#8ace00' : ink; tctx.fillRect(x, rowY, 2 * dpr, h - rowY - 18 * dpr); tctx.fillRect(x, rowY, lw, 20 * dpr);
+    tctx.fillStyle = on ? '#d4512f' : ink; tctx.fillRect(x, rowY, 2 * dpr, h - rowY - 18 * dpr); tctx.fillRect(x, rowY, lw, 20 * dpr);
     tctx.fillStyle = on ? '#0d0e0a' : card; tctx.fillText(label, x + 5 * dpr, rowY + 3 * dpr);
   });
-  tctx.fillStyle = '#ff3d9a'; tctx.fillRect(w / 2 - 1 * dpr, 0, 2 * dpr, h);
+  tctx.fillStyle = '#d4512f'; tctx.fillRect(w / 2 - 1 * dpr, 0, 2 * dpr, h);
 }
 let drag = null;
 tl.addEventListener('pointerdown', e => {
@@ -275,7 +275,7 @@ function pickStyle(k) {
 }
 function pickTrend(k) { // another trend with the same clip, song and words
   if (S.recipe === k) return; if (P.playing) pause();
-  applyRecipe(k); recipeCuts(); if (RECIPES[k].style && words.length && S.capFrom === 'typed' && S.times.every(t => t == null)) spreadAll(true);
+  applyRecipe(k); setDoor(); recipeCuts(); if (RECIPES[k].style && words.length && S.capFrom === 'typed' && S.times.every(t => t == null)) spreadAll(true);
   persist(); refreshTrend();
   if (k === 'songgag' && !songFile) status('This trend needs a song.', 'Add a song', () => $('fsong').click()); else if (RECIPES[k].words && !words.length) status('This trend needs your words.', 'Add words', () => setTab('cap'));
 }
@@ -390,6 +390,7 @@ function undo() {
 $('undo').addEventListener('click', undo);
 $('fresh').addEventListener('click', async () => {
   if (making) { skipNow?.(); return; }
+  if (vw === 'set') { show(setFrom); return; }
   if (vw === 'edit' || vw === 'save') { if (!await ask('Start a new reel? This one will be cleared from the screen.', 'Start new')) return; stopSave = true; }
   $('songwords').value = ''; typing = false; selL = -1; tab = ''; clearMedia(); clearSong(); S = startOver('vlog'); parse(); show('start');
 });

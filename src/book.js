@@ -216,22 +216,31 @@ async function bookAdd(files) {
 }
 function bookClear() { for (const x of book) if (x.url) URL.revokeObjectURL(x.url); book = []; bookFiles = null; bookShow(); }
 
-// ---- the screen ----
+// ---- the screen: first pick a style, then add your photos ----
+let bookStep = 'pick';
 function bookShow() {
-  const n = book.length, pages = bookMode === 'pages', grid = $('bgrid'); bookFiles = null;
-  for (const b of $('bmode').children) b.setAttribute('aria-pressed', b.dataset.m === bookMode);
-  $('bhelp').textContent = pages ? 'Add up to 100 photos and videos. A page with a video moves. Tap a photo on a page to write on it.' : 'Pick a template, then add photos and videos. They play oldest first. Add your song and the cuts follow its beat.';
-  $('badd').textContent = n ? 'Add more' : 'Add photos and videos';
-  $('bnote').textContent = n ? `${n} added.` : '';
-  $('bmore').hidden = !n; $('bsong').hidden = pages; $('bshuffle').hidden = !pages; $('breel').hidden = !pages;
-  $('bsong').textContent = recapSong ? `Song: ${recapSong.name.slice(0, 22)}` : 'Add a song (or keep your video sound)';
-  $('bmake').textContent = pages ? 'Save all pages' : 'Make my recap video';
-  $('bmake').disabled = !pages && n < recapNow().min;
-  $('bsize').hidden = !pages; $('btpl').hidden = $('binfo').hidden = pages; $('bstyles').hidden = !pages && recapId !== 'scrap'; if (!pages) { recapInfo(); for (const x of $('btpl').children) x.setAttribute('aria-pressed', x.dataset.id === recapId); }
-   for (const b of $('bsize').children) b.setAttribute('aria-pressed', +b.dataset.h === PH);
-  grid.after($('bwrite')); $('bsave').hidden = true; $('bwrite').hidden = true; grid.textContent = ''; if (!n) return;
-  if (pages) bookPlan().forEach((p, i) => {
-    const d = mk('div'), c = mk('canvas'), save = mk('button', 'bsv', p.list.some(k => book[k].vid) ? `Save page ${i + 1} (video)` : `Save page ${i + 1}`); c.width = 270; c.height = Math.round(270 * PH / PW); bookPage(c, p, i);
+  const n = book.length, pages = bookMode === 'pages', make = bookStep === 'make', R = recapNow(), grid = $('bgrid'); bookFiles = null; mine = null;
+  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages;
+  $('bname').textContent = make ? pages ? BOOKS[bookStyle].name : R.name : pages ? 'Scrapbook' : 'Year recap';
+  $('bask').textContent = pages ? 'Pick a design for your pages.' : 'Pick a style. Your photos play oldest first.';
+  [...$('btpl').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.id === recapId));
+  [...$('bstyles').children].forEach((x, i) => x.setAttribute('aria-pressed', i === bookStyle));
+  grid.after($('bwrite')); $('bwrite').hidden = true; grid.textContent = ''; $('bsave').hidden = true; $('bout').hidden = true;
+  if (!make) return;
+  const hero = $('bprev'), tall = pages ? 450 : 640; if (hero.height !== tall) hero.height = tall;
+  $('bhero').hidden = pages && n > 0; if (pages && !n && demoDone) drawDesign(hero, bookStyle);
+  const chips = pages ? ['Up to 100 photos', 'Videos move', 'Tap a photo to write on it'] : [`${R.min} or more photos`, `Best with ${R.best}`, `Song idea: ${R.song}`];
+  $('binfo').textContent = ''; for (const c of chips) $('binfo').append(mk('span', '', c));
+  $('badd').textContent = n ? 'Add more' : 'Add photos and videos'; $('badd').className = !n ? 'go' : pages ? 'wide' : '';
+  $('bsong').hidden = pages || !n; $('bsong').textContent = recapSong ? `♪ ${recapSong.name.replace(/\.\w+$/, '').slice(0, 18)}` : 'Add a song';
+  $('bmake').hidden = !n; $('bmake').disabled = !pages && n < R.min;
+  $('bmake').textContent = pages ? 'Save all pages' : n < R.min ? `Add ${R.min - n} more to make it` : 'Make my video';
+  $('bmore').hidden = !(pages && n);
+  $('bnote').textContent = n ? `${n} added.` : pages ? '' : 'Playing with sample photos.';
+  $('bthumbs').textContent = ''; if (!pages) for (const x of book.slice(0, 40)) { const c = mk('canvas'); c.width = 108; c.height = 136; drawCover(c.getContext('2d'), x.img, x.img.width, x.img.height, 0, 0, 108, 136); $('bthumbs').append(c); }
+  for (const b of $('bsize').children) b.setAttribute('aria-pressed', +b.dataset.h === PH);
+  if (pages && n) bookPlan().forEach((p, i) => {
+    const d = mk('div'), c = mk('canvas'), save = mk('button', 'bsv', p.list.some(k => book[k].vid) ? `Save page ${i + 1} (video)` : `Save page ${i + 1}`); c.width = 540; c.height = Math.round(540 * PH / PW); bookPage(c, p, i);
     c.addEventListener('click', e => { // which photo was tapped
       const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PW, y = (e.clientY - r.top) / r.height * PH, hit = [...p.hits].reverse().find(([, a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h);
       if (hit) bookWrite(hit[0], c, p, i);
@@ -277,10 +286,11 @@ async function bookHand() {
 }
 
 // ---- the video: your pages as a reel, or your year ----
+let bookShot = ''; // a picture from the middle of the last recording
 async function bookFilm(items, o = {}) { // items: { len, draw(g, t, videos), clips? }. Gives back the video file
   const mime = window.MediaRecorder && MIMES.find(m => MediaRecorder.isTypeSupported(m)), c = $('bcv');
   if (!mime || !c.captureStream) { status('This browser can\'t make videos. Try Chrome or Safari.'); return null; }
-  const was = bookBusy; bookBusy = true; bookStop = false; c.hidden = false; $('bstop').hidden = false; $('bsave').hidden = true; c.width = o.w || 720; c.height = o.h || 1280;
+  const was = bookBusy, hero = $('bhero').hidden; bookBusy = true; bookStop = false; c.hidden = false; $('bstop').hidden = false; $('bsave').hidden = true; $('bhero').hidden = true; $('bout').hidden = true; $('bout').pause(); c.width = o.w || 720; c.height = o.h || 1280;
   const g = c.getContext('2d'); ensureAC(); await ac.resume(); const out = ac.createMediaStreamDestination(); let song = null;
   const hush = ac.createConstantSource(); hush.offset.value = 0; hush.connect(out); hush.start(); // without any sound going in, some browsers cut the video short
   if (recapSong && bookMode === 'recap') try { song = ac.createBufferSource(); song.buffer = await ac.decodeAudioData(await recapSong.arrayBuffer()); song.loop = true; song.connect(out); song.connect(ac.destination); } catch (e) { song = null; status('That song can\'t be read here. Making it without.'); }
@@ -300,17 +310,19 @@ async function bookFilm(items, o = {}) { // items: { len, draw(g, t, videos), cl
         await v.play().catch(() => { v.muted = true; return v.play(); }); live.set(clip.key, v);
       } catch (e) { console.warn('recap clip', e); }
     }
+    if (i === items.length >> 1) { it.draw(g, it.len * 0.9, live); bookShot = c.toDataURL('image/jpeg', 0.8); }
     it.draw(g, 0, live); if (rec.state === 'paused') { rec.resume(); clock = performance.now(); } else clock ||= performance.now();
     for (let t = 0; t < it.len && !bookStop; t = (performance.now() - clock) / 1000) { it.draw(g, Math.max(0, t), live); await sleep(Math.max(5, Math.min(30, (it.len - t) * 1000))); }
     clock += it.len * 1000;
     for (const v of live.values()) { v.pause(); v.removeAttribute('src'); v.load(); } for (const x of srcs) x.disconnect();
   }
-  rec.stop(); await done; try { song?.stop(); } catch (e) {} hush.stop(); vs.getTracks().forEach(x => x.stop()); bookBusy = was; $('bstop').hidden = true; c.hidden = true;
+  rec.stop(); await done; try { song?.stop(); } catch (e) {} hush.stop(); vs.getTracks().forEach(x => x.stop()); bookBusy = was; $('bstop').hidden = true; c.hidden = true; $('bhero').hidden = hero;
   if (bookStop) { $('bnote').textContent = 'Stopped.'; return null; }
   return new File([new Blob(parts, { type: mime.split(';')[0] })], `${o.name || 'mojimoji-video'}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime.split(';')[0] });
 }
 async function bookVideo(items, name) {
   const f = await bookFilm(items, { name }); if (!f) return;
+  const v = $('bout'); URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(f); v.poster = bookShot; v.hidden = false; $('bhero').hidden = true;
   bookFiles = [f]; $('bnote').textContent = 'Your video is ready.'; $('bsave').hidden = false; $('bsave').textContent = 'Save the video'; $('bsave').scrollIntoView({ block: 'nearest' });
 }
 function pagesReel() {
@@ -318,8 +330,8 @@ function pagesReel() {
   return bookPlan().map((p, i) => { const page = mk('canvas'); page.width = 720; page.height = Math.round(720 * PH / PW); bookPage(page, p, i);
     return { len: 1.6, draw: (g, t) => { bookBack(g, B, 720, 1280, bookSeed); const z = 1 + 0.03 * t / 1.6 + 0.05 * Math.exp(-t / 0.09); g.save(); g.translate(360, 640); g.scale(z, z); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 30; const h = Math.min(1240, 680 * PH / PW), w = h * PW / PH; g.drawImage(page, -w / 2, -h / 2, w, h); g.restore(); } }; });
 }
-function recapReel() {
-  const B = BOOKS[bookStyle], list = [...book].sort((a, b) => a.at - b.at), months = new Set(list.map(x => new Date(x.at).toISOString().slice(0, 7))).size > 1;
+function recapReel(list = [...book].sort((a, b) => a.at - b.at), title = bookTitle()) {
+  const B = BOOKS[bookStyle], months = new Set(list.map(x => new Date(x.at).toISOString().slice(0, 7))).size > 1;
   const raw = list.reduce((a, x) => a + (x.vid ? 3 : 1.6), 0), k = Math.min(1, 86 / raw); // at most about a minute and a half
   const card = (text, small) => ({ len: 2, draw: (g, t) => { bookBack(g, B, 720, 1280, bookSeed); const z = 1 + 0.12 * Math.exp(-t / 0.15); g.save(); g.translate(360, 640); g.scale(z, z); bookWords(g, B, text, 0, -30, 120, 640); bookWords(g, B, small, 0, 80, 46, 620); g.restore(); bookStickers(g, B, 720, 1280, bookSeed); } });
   const items = list.map((x, i) => {
@@ -327,22 +339,11 @@ function recapReel() {
     return { len, clips: x.vid ? [{ key: 0, url: x.url, start: Math.max(0, x.dur / 2 - len / 2) }] : [],
       draw: (g, t, live) => { const v = live?.get(0); bookBack(g, B, 720, 1280, bookSeed + i); bookCard(g, B, v && v.readyState > 1 ? v : x.img, 20, 100, 680, 1030, bookSeed * 31 + i, x.vid ? 1 : 1 + 0.07 * t / len); if (label) bookWords(g, B, label, 360, 1190, 64, 640); bookStickers(g, B, 720, 1280, bookSeed + i); } };
   });
-  return [card(bookTitle(), 'a little recap'), ...items, card('that was it', 'see you next year')];
+  return [card(title, 'a little recap'), ...items, card('that was it', 'see you next year')];
 }
 
-$('dbook').addEventListener('click', () => { show('book'); bookShow(); Promise.all([needHand(), document.fonts?.load('700 40px "Archivo Narrow"')]).then(() => { if (vw === 'book' && !bookBusy) { bookShow(); designPreviews(); } }).catch(() => {}); });
-$('bmode').addEventListener('click', e => { const m = e.target.dataset.m; if (!m || bookBusy || m === bookMode) return; bookMode = m; bookShow(); });
 $('bsize').addEventListener('click', e => { const h = +e.target.dataset.h; if (h && !bookBusy) { PH = h; bookShow(); } });
 $('bwok').addEventListener('click', bookWrote); $('bword').addEventListener('keydown', e => { if (e.key === 'Enter') bookWrote(); });
-function designPreviews() { // a tiny page on every button, with a plain picture in it
-  const pic = mk('canvas'); pic.width = 300; pic.height = 375; const p = pic.getContext('2d'); skyWash(p, 300, 375, ['#ffb88c', '#de6262']); dot(p, 205, 110, 45, '#fff2b3'); p.fillStyle = '#5b2a50'; p.beginPath(); p.moveTo(0, 300); p.lineTo(100, 190); p.lineTo(180, 270); p.lineTo(240, 225); p.lineTo(300, 290); p.lineTo(300, 375); p.lineTo(0, 375); p.fill();
-  const keep = [bookStyle, PH]; PH = 1350;
-  [...$('bstyles').children].forEach((btn, i) => { const B = BOOKS[i], c = btn.firstChild, g = c.getContext('2d'); bookStyle = i; g.setTransform(c.width / PW, 0, 0, c.height / PH, 0, 0); bookBack(g, B, PW, PH, 3);
-    if (B.name === 'Folk night') folkArt(g, PW, PH, 2);
-    bookCard(g, B, pic, 210, 290, 660, 780, 7); if (B.front) { g.save(); B.front(g, PW, PH, 2); g.restore(); } if (B.name === 'Folk night') folkFront(g, PW, PH, 2); if (B.name === 'Newspaper') bookMast(g); bookExtra(g, B, 2); bookStickers(g, B, PW, PH, 2); });
-  [bookStyle, PH] = keep;
-}
-BOOKS.forEach((B, i) => { const b = mk('button'), c = mk('canvas'); c.width = 144; c.height = 180; b.append(c, mk('span', '', B.name)); b.setAttribute('aria-pressed', i === 0); b.addEventListener('click', () => { if (bookBusy) return; bookStyle = i; for (const x of $('bstyles').children) x.setAttribute('aria-pressed', x === b); bookShow(); }); $('bstyles').append(b); });
 $('badd').addEventListener('click', () => $('fbook').click());
 $('fbook').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) bookAdd(fs); });
 $('bsong').addEventListener('click', () => $('fbsong').click());
@@ -358,8 +359,7 @@ async function makeRecap() {
   const R = recapNow(), list = [...book].sort((a, b) => a.at - b.at);
   await bookVideo(R.build ? R.build(list, bookTitle()) : recapReel(), `mojimoji-${R.id}`);
 }
-RECAPS.forEach(R => { const x = mk('button', '', R.name); x.dataset.id = R.id; x.addEventListener('click', () => { if (bookBusy) return; recapId = R.id; bookShow(); }); $('btpl').append(x); });
 $('breel').addEventListener('click', () => { if (!bookBusy && book.length) bookVideo(pagesReel(), 'mojimoji-scrapbook'); });
 $('bstop').addEventListener('click', () => { bookStop = true; });
 $('bsave').addEventListener('click', bookHand);
-$('bback').addEventListener('click', () => { if (bookBusy) { bookStop = true; return; } show('start'); });
+$('bback').addEventListener('click', () => { if (bookBusy) { bookStop = true; return; } $('bout').pause(); if (bookStep === 'make') { bookStep = 'pick'; bookShow(); toTop(); } else show('start'); });

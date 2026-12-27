@@ -6,24 +6,26 @@ const TABS = ['trend', 'cap', 'style', 'meme', 'sound', 'look'], SIDE = ['vlog',
 const BEHIND_MORE = ['cap', 'style', 'look']; // a quick meme opens with memes and sound only
 let more = false;
 const wideQ = matchMedia('(min-width:760px),(min-width:560px) and (max-height:480px) and (orientation:landscape)'), phone = matchMedia('(pointer:coarse)').matches;
-let vw = 'start', tab = '';
+let vw = 'start', tab = '', setFrom = 'trends'; // setFrom: where the back arrow of the setup screen goes
 const isTrend = () => S.door === 'trend', allOpen = () => isTrend() || more || (words.length > 0 && !S.capOff);
 const tabsNow = () => (DOOR_TABS[S.door] || DOOR_TABS.vlog).filter(k => allOpen() || !BEHIND_MORE.includes(k));
 function show(v) {
   if (P.playing) pause();
+  if (v === 'set' && vw !== 'set') setFrom = vw === 'friend' || vw === 'ideas' ? vw : 'trends';
   vw = v; document.body.dataset.view = v; $('toast').hidden = true;
   $('shome').hidden = v !== 'start'; $('sideas').hidden = v !== 'ideas'; $('sfriend').hidden = v !== 'friend'; $('sbook').hidden = v !== 'book';
   for (const k of SIDE) $('p-' + k).hidden = k !== v;
   if (v !== 'save') { $('outv').pause(); $('outv').hidden = true; }
   setDoor(); setTab(v === 'edit' ? tab : ''); $('egtag').hidden = !(v === 'set' && !ready());
   if (v === 'start') demo.go();
-  if (v === 'start' || v === 'set') live();
+  if (v === 'start' || v === 'friend' || v === 'book') moveHome();
+  if (v === 'set') live();
   if (v === 'trends') { needSprites(); moveTiles(); }
   if (v === 'edit') { needSprites(); Promise.all([needWords(), needMine()]).then(() => { if (vw === 'edit') { renderMemes(); redraw(); } }); }
 }
 // the two doors have their own tools: nothing about trends shows up in a vlog, and no subtitles or memes in a trend
 function setDoor() {
-  const t = isTrend(); document.body.dataset.door = S.door; $('doorname').textContent = vw === 'start' || vw === 'quick' ? '' : t ? 'Trend' : 'Quick meme'; $('capname').textContent = t ? 'Words' : 'Captions';
+  const t = isTrend(); document.body.dataset.door = S.door; $('doorname').textContent = t && RECIPES[S.recipe] && vw !== 'set' ? RECIPES[S.recipe].label : t ? '' : 'mojimoji'; $('capname').textContent = t ? 'Words' : 'Captions';
   $(t ? 'capsome' : 'p-style').insertBefore($('placebox'), t ? $('lookhome') : $('placehome')); (t ? $('capsome') : $('p-style')).insertBefore($('wordlook'), t ? $('lookhome') : $('p-style').firstChild);
   $('placeh').textContent = t ? 'Where the words sit' : 'Place and size'; $('moreh').textContent = t ? 'More word tools' : 'More caption tools'; $('wordlookh').textContent = t ? 'How your words look' : 'How your captions look';
 }

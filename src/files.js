@@ -61,7 +61,7 @@ async function m4aBlob(buf) {
 }
 let sound = null; // made and waiting to be saved
 async function soundFrom(f) {
-  sound = null; $('qsave').hidden = true; busy('Getting the sound…', 0.4);
+  sound = null; $('qsave').hidden = true; busy('Getting the sound…', 0.4); status('Getting the sound…'); // the bar above is in the editor, this shows on the first screen
   try {
     ensureAC(); const buf = await ac.decodeAudioData(await f.arrayBuffer());
     let blob = null; try { blob = await m4aBlob(buf); } catch (e) { console.warn(e); }
