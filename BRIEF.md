@@ -50,6 +50,7 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 ## Step 1: first screen
 - "What are we making?" with four things to tap: **Reel** (the trends), **Year recap**, **Scrapbook**, **For a friend**. Each shows a moving example.
 - Under them two quiet rows: "Not sure what to post?" (ideas) and "Get the sound from a video".
+- At the very bottom a small "Report a bug" link to a Google Form. No email or name of the maker goes on the page.
 
 ## Step 2: meme from one line (no AI)
 - Type "me before viva". Pick the mood and card with the word finder in `meme.js`, draw with `moji()` and `CARDS`, and show 4 choices.
