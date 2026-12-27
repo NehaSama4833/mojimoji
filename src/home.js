@@ -26,13 +26,15 @@ function drawRecap(c, P, T, at = 0.5) { // at: which part shows when the box is 
 }
 
 // ---- a page design ----
-function drawDesign(c, i, list = demoBook(4)) { // one page in this design, taller if the box is
+function drawDesign(c, i, list = demoBook(4)) { // one page in this design, painted at the size it is shown: a full-size page takes far too long for a small picture
   const keep = [book, bookStyle, PH]; book = list; bookStyle = i; PH = clamp(Math.round(PW * c.height / c.width), 1350, 1920);
   try {
-    const page = bookPlan()[0], full = mk('canvas'); full.width = PW; full.height = PH;
-    bookPage(full, page, 0); drawCover(c.getContext('2d'), full, PW, PH, 0, 0, c.width, c.height);
+    const page = mk('canvas'); page.width = c.width; page.height = Math.round(c.width * PH / PW);
+    bookPage(page, bookPlan()[0], 0); c.getContext('2d').drawImage(page, 0, Math.round((c.height - page.height) / 2));
   } finally { [book, bookStyle, PH] = keep; }
 }
+let bookArt = false; // the fonts and sample photos are in, so the design pictures can be painted
+function designPic(i) { const c = $('bstyles').children[i].firstChild; if (!c.dataset.done) { drawDesign(c, i); c.dataset.done = 1; } return c; }
 
 // ---- the four pictures on the first screen ----
 const RECAP_SHOW = ['brutal', 'pile', 'digicam', 'globe', 'collage'], BOOK_SHOW = [1, 2, 4, 0, 5];
@@ -65,7 +67,7 @@ function drawHome(T) {
 }
 
 // ---- one clock moves whatever is on screen ----
-let homeT = 0, turn = 0, stylesDrawn = 0; // how many page designs have their picture
+let homeT = 0, turn = 0;
 const onScreen = c => { const r = c.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; };
 function homeTick() {
   if (vw !== 'start' && vw !== 'friend' && vw !== 'book') { clearInterval(homeT); homeT = 0; return; }
@@ -74,10 +76,19 @@ function homeTick() {
   const T = stillQ.matches ? 1.3 : performance.now() / 1000;
   if (vw === 'start') return drawHome(T);
   if (vw === 'friend') { for (const b of $('flook').children) drawRecap(b.firstChild, sampleFriend(b.dataset.f), T + 2.4); return; }
-  if (bookStep === 'make') { if (bookMode === 'pages') { const next = [...$('bstrip').children].filter(b => !b.dataset.drawn).slice(0, 2); for (const b of next) { const i = [...$('bstrip').children].indexOf(b); drawDesign(b.firstChild, i); b.dataset.drawn = 1; } } else if (!$('bhero').hidden) drawRecap($('bprev'), book.length ? myRecap() : bookMode === 'friend' ? sampleFriend(friendLook) : sampleRecap(recapId), T); return; }
-  if (bookMode !== 'recap') { const all = $('bstyles').children; for (let k = 0; k < 3 && stylesDrawn < all.length; k++, stylesDrawn++) drawDesign(all[stylesDrawn].firstChild, stylesDrawn); return; }
+  if (bookStep === 'make') { if (bookMode === 'pages' && bookArt) stripPics(); return; }
+  if (bookMode !== 'recap') { // one design picture at a time, the ones you can see first
+    if (!bookArt) return; const left = [...$('bstyles').children].map((b, i) => [b.firstChild, i]).filter(([c]) => !c.dataset.done);
+    if (left.length) designPic((left.find(([c]) => onScreen(c)) || left[0])[1]); return; }
   const seen = [...$('btpl').children].filter(b => onScreen(b.firstChild)); // a few each time, so the phone stays quick
   for (let k = 0; k < Math.min(4, seen.length); k++) { const b = seen[turn++ % seen.length]; drawRecap(b.firstChild, sampleRecap(b.dataset.id), T); }
+}
+function stripPics() { // the little designs under your pages are copies of the pictures in the list, at most one new one each time
+  let painted = false; const all = [...$('bstrip').children]; if (all.every(b => b.dataset.drawn)) return;
+  for (const i of all.map((b, i) => i).sort((a, b) => onScreen(all[b].firstChild) - onScreen(all[a].firstChild))) {
+    const b = all[i], fresh = !$('bstyles').children[i].firstChild.dataset.done; if (b.dataset.drawn || fresh && painted) continue; painted ||= fresh;
+    b.firstChild.getContext('2d').drawImage(designPic(i), 0, 0, b.firstChild.width, b.firstChild.height); b.dataset.drawn = 1;
+  }
 }
 function moveHome() {
   if (!homeT) homeT = setInterval(homeTick, 90);
@@ -87,7 +98,7 @@ function moveHome() {
 const toTop = () => { $('sbook').closest('.start').scrollTop = 0; };
 function openBook(mode) {
   usePile(false); bookMode = mode; bookStep = 'pick'; show('book'); bookShow(); toTop();
-  Promise.all([needScFonts(), loadDemo(), document.fonts?.load('700 40px "Archivo Narrow"')]).then(() => { if (vw !== 'book' || bookBusy) return; stylesDrawn = 0; bookShow(); }).catch(() => {});
+  Promise.all([needScFonts(), loadDemo(), document.fonts?.load('700 40px "Archivo Narrow"')]).then(() => { bookArt = true; if (vw !== 'book' || bookBusy) return; bookShow(); }).catch(() => {});
 }
 function pickedStyle() { bookStep = 'make'; bookShow(); toTop(); }
 // ---- for a friend ----

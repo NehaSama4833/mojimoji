@@ -88,15 +88,24 @@ function drawSprite(k, c, from = 0, to = SN) { // some or all of the frames
   withExample(k, 360, 640, X => { const span = Math.min(2.2, Math.max(1, X.dur - RECIPES[k].from - 0.05)); for (let n = from; n < to; n++) { renderAt(RECIPES[k].from + n / SN * span, null, null, 0, false); const s = cv.width * SH / SW; g.drawImage(cv, 0, (cv.height - s) * (RECIPES[k].crop ?? 0.42), cv.width, s, (n % 4) * SW, (n >> 2) * SH, SW, SH); } });
   return c;
 }
-let half = null; // the one being made: two frames at a time, so the list still scrolls
+let half = null; const stilled = new Set(); // the strip being made, and the trends that already have a still picture
 function needSprites() {
   if (!demoDone) { loadDemo().then(needSprites); return; }
-  if (sprT) return; const todo = Object.keys(RECIPES).filter(k => !SPR[k]);
+  if (sprT) return;
   const step = () => {
-    sprT = 0; if (!half && !todo.length) return; if (P.playing || exporting || making || cutting || document.hidden || !$('busy').hidden || (vw === 'set' && !ready())) { sprT = setTimeout(step, 700); return; } // the example plays on the same canvas
-    half ||= { k: todo.shift(), n: 0 };
-    try { half.c = drawSprite(half.k, half.c, half.n, half.n + 2); half.n += 2; if (half.n >= SN) { SPR[half.k] = half.c; half = null; } } catch (e) { console.warn('example', half.k, e); half = null; }
-    if (vw === 'edit' || (vw === 'set' && ready())) renderStill(); sprT = setTimeout(step, 16);
+    sprT = 0; const box = vw === 'trends' ? $('gal') : vw === 'edit' && tab === 'trend' ? $('trendtiles') : null; if (!box) return; // only worked on while the list is up: it makes a phone slow
+    if (P.playing || exporting || making || cutting || document.hidden || !$('busy').hidden) { sprT = setTimeout(step, 700); return; }
+    const todo = [...box.querySelectorAll('[data-t]')].filter(x => !SPR[x.dataset.t]); if (!todo.length) return;
+    const seen = todo.filter(x => { const r = x.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; });
+    const bare = seen.find(x => !stilled.has(x.dataset.t)), t0 = performance.now(); // first a still picture for each one you can see, then they start moving
+    try {
+      if (bare) { stilled.add(bare.dataset.t); const c = bare.firstChild; c.getContext('2d').drawImage(drawSprite(bare.dataset.t, null, 0, 1), 0, 0, SW, SH, 0, 0, c.width, c.height); }
+      else {
+        if (!half || SPR[half.k] || seen.length && !seen.some(x => x.dataset.t === half.k)) half = { k: (seen[0] || todo[0]).dataset.t, c: null, n: 0 };
+        const to = Math.min(SN, half.n + (vw === 'trends' ? 1 : 2)); half.c = drawSprite(half.k, half.c, half.n, to); half.n = to; if (to >= SN) { SPR[half.k] = half.c; half = null; }
+      }
+    } catch (e) { const k = bare ? bare.dataset.t : half.k; console.warn('example', k, e); SPR[k] = mk('canvas'); half = null; }
+    if (vw === 'edit') renderStill(); sprT = setTimeout(step, Math.max(30, performance.now() - t0)); // at least as long resting as working
   }; sprT = setTimeout(step, 24);
 }
 let moveT = 0;
@@ -107,14 +116,15 @@ function moveTiles() { // plays the strips of the trends that are on screen
   }, 100);
 }
 // the example that plays big while you set up a trend
-let liveOn = 0, liveLast = 0;
+let liveOn = 0, liveLast = 0, liveCost = 0, liveDrew = false;
 function live() {
   if (liveOn) return; loadDemo();
   const loop = now => {
-    liveOn = 0; if (vw !== 'set' || ready() || document.hidden) return; liveOn = requestAnimationFrame(loop); if (now - liveLast < 45 || !demoDone) return; liveLast = now;
+    liveOn = 0; if (vw !== 'set' || ready() || document.hidden) return; liveOn = requestAnimationFrame(loop); if (liveDrew) { liveCost = now - liveLast; liveDrew = false; } // how long the last picture really took
+    if (now - liveLast < clamp(liveCost * 2.5, 45, 320) || !demoDone) return; liveLast = now; liveDrew = true; // a slow phone gets fewer pictures, so taps still answer
     const T = now / 1000, k = S.recipe, R = RECIPES[k]; if (stillQ.matches && live.done === k + vw) return; live.done = k + vw;
-    if (k === 'slowmo') { if (cv.width !== 540 || cv.height !== 960) { cv.width = 540; cv.height = 960; } slowArt(ctx, 540, 960, stillQ.matches ? 0.9 : T); fitCanvas(); return; }
-    try { withExample(k, 540, 960, X => { const L = Math.max(1.2, Math.min(X.dur - 0.05, 6)); renderAt(stillQ.matches ? Math.min(L, R.from + 0.9) : T % L, null, null, 0, false); }); } catch (e) { console.warn('example', k, e); }
+    if (k === 'slowmo') { if (cv.width !== 360 || cv.height !== 640) { cv.width = 360; cv.height = 640; } slowArt(ctx, 360, 640, stillQ.matches ? 0.9 : T); fitCanvas(); return; }
+    try { withExample(k, 360, 640, X => { const L = Math.max(1.2, Math.min(X.dur - 0.05, 6)); renderAt(stillQ.matches ? Math.min(L, R.from + 0.9) : T % L, null, null, 0, false); }); } catch (e) { console.warn('example', k, e); }
   }; liveOn = requestAnimationFrame(loop);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && vw === 'set') live(); });

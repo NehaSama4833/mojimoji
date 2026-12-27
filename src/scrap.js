@@ -116,14 +116,14 @@ const SC_ART = {
 };
 const scCut = new Map();
 function scStick(g, name, x, y, size, rot = 0, col) { // pinned and clipped things have no white rim
-  const px = Math.round(size), rim = name !== 'clip' && name !== 'pin' && name !== 'stamp', key = `${name}|${px}|${col || ''}`; let c = scCut.get(key);
+  const px = Math.round(size / 12) * 12, rim = name !== 'clip' && name !== 'pin' && name !== 'stamp', key = `${name}|${px}|${col || ''}`; let c = scCut.get(key);
   if (!c) {
     const S = Math.round(px * 1.3), art = mk('canvas'); art.width = art.height = S; const a = art.getContext('2d'); a.translate(S / 2, S / 2); a.lineJoin = a.lineCap = 'round'; SC_ART[name](a, px / 2, col);
     if (rim) {
       const sil = mk('canvas'); sil.width = sil.height = S; const s = sil.getContext('2d'); s.drawImage(art, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#fffdf6'; s.fillRect(0, 0, S, S);
-      c = mk('canvas'); c.width = c.height = S; const k = c.getContext('2d'), w = Math.max(3, px * 0.055); for (let i = 0; i < 20; i++) k.drawImage(sil, Math.cos(i * TAU / 20) * w, Math.sin(i * TAU / 20) * w); k.drawImage(art, 0, 0);
+      c = mk('canvas'); c.width = c.height = S; const k = c.getContext('2d'), w = Math.max(3, px * 0.055); for (let i = 0; i < 12; i++) k.drawImage(sil, Math.cos(i * TAU / 12) * w, Math.sin(i * TAU / 12) * w); k.drawImage(art, 0, 0);
     } else c = art;
-    if (scCut.size > 120) scCut.clear(); scCut.set(key, c);
+    if (scCut.size > 200) scCut.clear(); scCut.set(key, c);
   }
   g.save(); g.translate(x, y); g.rotate(rot); scShadow(g, size * 1.1, 0.8); g.drawImage(c, -c.width / 2, -c.height / 2); g.restore();
 }
@@ -221,17 +221,18 @@ function scArrange(slots, shapes, AW, AH, pick) { // the layout that crops these
   return good[pick % good.length];
 }
 function scFree(boxes, top, want) { // the emptiest spots left on the page, for stickers to go
-  const C = 45, nx = Math.ceil(PW / C), ny = Math.ceil(PH / C), used = [];
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = (i + 0.5) * C, y = (j + 0.5) * C; if (y < top || boxes.some(([bx, by, bw, bh]) => x > bx && x < bx + bw && y > by && y < by + bh)) used.push([x, y]); }
+  const C = 45, nx = Math.ceil(PW / C), ny = Math.ceil(PH / C), spots = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { // how far each spot is from the edges, the title and the photos, worked out once
+    const x = (i + 0.5) * C, y = (j + 0.5) * C; if (y < top) continue; let d = Math.min(Math.min(x, PW - x, y, PH - y) * 1.9 + 34, y - top + C / 2);
+    for (const [bx, by, bw, bh] of boxes) d = Math.min(d, Math.hypot(Math.max(bx - x, 0, x - bx - bw), Math.max(by - y, 0, y - by - bh)) + C / 2);
+    spots.push({ x, y, d });
+  }
   const found = [];
   for (let k = 0; k < want; k++) {
     let best = null;
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const x = (i + 0.5) * C, y = (j + 0.5) * C; if (y < top) continue;
-      let d = Math.min(x, PW - x, y, PH - y) * 1.9 + 34;
-      for (const [ux, uy] of used) { const q = Math.hypot(ux - x, uy - y); if (q < d) d = q; }
-      for (const f of found) d = Math.min(d, (Math.hypot(f.x - x, f.y - y) - f.r) * 0.6);
-      if (!best || d > best.r) best = { x, y, r: d };
+    for (const q of spots) {
+      let d = q.d; for (const f of found) d = Math.min(d, (Math.hypot(f.x - q.x, f.y - q.y) - f.r) * 0.6);
+      if (!best || d > best.r) best = { x: q.x, y: q.y, r: d };
     }
     if (!best || best.r < 46) break;
     found.push(best);

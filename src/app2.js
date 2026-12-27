@@ -284,10 +284,11 @@ function setLook(k) { const m = LOOKS[k].motion; Object.assign(S, { look: k, mZo
 // small pictures of your own video in each style and look
 let thumbT = 0;
 const wordTab = () => tab === 'style' || (tab === 'cap' && isTrend() && words.length > 0 && !RECIPES[S.recipe].style);
-function thumbs() { clearTimeout(thumbT); if (vw === 'edit' && (wordTab() || tab === 'look')) thumbT = setTimeout(drawThumbs, 140); }
-function drawThumbs() {
+function thumbs() { clearTimeout(thumbT); if (vw === 'edit' && (wordTab() || tab === 'look')) thumbT = setTimeout(() => drawThumbs(), 140); }
+function drawThumbs(from = 0) { // a few at a time: all of them at once freezes a phone for half a second
   if (vw !== 'edit' || P.playing || exporting || making || cutting || !ready() || !shots.length || !(wordTab() || tab === 'look')) return;
-  if (vOK && (vA.readyState < 2 || vA.seeking)) { thumbT = setTimeout(drawThumbs, 200); return; }
+  if (vOK && (vA.readyState < 2 || vA.seeking)) { thumbT = setTimeout(() => drawThumbs(from), 200); return; }
+  let i = from; const t0 = performance.now(), list = [...$(wordTab() ? 'wordtiles' : 'looktiles').children], more = () => i < list.length && (i === from || performance.now() - t0 < 30);
   const real = S, rw = words, rn = nLines, still = { ...S, reactMemes: false, memeLevel: 'off', memeAdd: [], title: '', bar: 'none', vt: [], orig: [], linePos: [], posAll: null };
   const toTile = (c, mid) => {
     const g = c.getContext('2d'), a = c.width / c.height; let sw = cv.width, sh = sw / a; if (sh > cv.height) { sh = cv.height; sw = sh * a; }
@@ -297,17 +298,18 @@ function drawThumbs() {
     if (wordTab()) {
       const mine = lineIdx(0).slice(0, 3).map(i => rw[i].w), ws = mine.length > 1 && mine.join('').length < 20 ? mine : ['your', 'words', 'here'], now = P.t + real.songStart;
       words = ws.map(w => ({ w, line: 0 })); nLines = 1;
-      for (const b of $('wordtiles').children) {
-        const k = b.dataset.v, first = k === 'wordflash';
+      for (; more(); i++) {
+        const b = list[i], k = b.dataset.v, first = k === 'wordflash';
         S = { ...still, style: k, trend: 'none', pos: 'center', size: SUBS[k] || k === 'none' || k === 'karaoke' || k === 'typewriter' ? 10.5 : 8, kChunk: 'line', times: ws.map((_, i) => now - (first ? 0.4 : 1.1) + i * (first ? 1 : 0.35)), vd: ws.map(() => 3) };
         frozenFor = ''; ghostReset = true; renderAt(P.t, vOK ? vA : null, null, 0, false); toTile(b.firstChild, cv.height / 2);
       }
     } else if (GL) {
       words = []; nLines = 0;
-      for (const b of $('looktiles').children) { const k = b.dataset.v; S = { ...still, style: 'none', look: k, strength: 1, sparkles: false, stamp: false, times: [], vd: [] }; ghostReset = true; renderAt(P.t, vOK ? vA : null, null, 0, false); toTile(b.firstChild, cv.height * 0.42); }
+      for (; more(); i++) { const b = list[i], k = b.dataset.v; S = { ...still, style: 'none', look: k, strength: 1, sparkles: false, stamp: false, times: [], vd: [] }; ghostReset = true; renderAt(P.t, vOK ? vA : null, null, 0, false); toTile(b.firstChild, cv.height * 0.42); }
     }
-  } catch (e) { console.warn('previews', e); }
+  } catch (e) { console.warn('previews', e); i = list.length; }
   S = real; words = rw; nLines = rn; frozenFor = ''; resetTrendState(); renderStill();
+  if (i < list.length && (wordTab() || GL)) thumbT = setTimeout(() => drawThumbs(i), 40);
 }
 
 // =====================================================================
