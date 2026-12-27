@@ -32,6 +32,7 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 | `pick.js` | adding several photos and videos, plain steps, the speed curve, matching words to a song |
 | `art.js` | our own drawings for the collage designs; font in public/fonts (Parisienne, OFL) |
 | `themes.js` | twelve more scrapbook designs |
+| `recap.js` | the year recap templates |
 | `book.js` | scrapbook pages for Instagram (12 designs, up to 80 photos) and the year recap video |
 | `film.js` | "Film it now": shots per trend, countdown, recording, the camera-app way and joining |
 | `draw.js` | Our own character `moji(g, mood, t)`, joke cards `CARDS`, scenes and effects `FXS` |

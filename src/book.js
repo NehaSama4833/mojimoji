@@ -2,7 +2,7 @@
 // scrapbook pages for Instagram (up to 80 photos), and a year recap video from photos and videos
 // =====================================================================
 let PH = 1350; // 1350: an Instagram post. 1920: a story
-const BOOK_MAX = 80, PW = 1080;
+const BOOK_MAX = 100, PW = 1080;
 // bg: what the page is made of. frame: how each photo sits on it
 const BOOKS = [
   { name: 'Folk night', bg: 'folk', c: ['#a8322b', '#d9c48f'], frame: 'bare', ink: '#141010', font: HW, st: [], per: 5 },
@@ -208,7 +208,7 @@ async function bookAdd(files) {
         const url = URL.createObjectURL(f), v = await openClip(url), d = isFinite(v.duration) ? v.duration : 0; await seekTo(v, d / 2);
         const c = mk('canvas'); c.width = 800; c.height = Math.round(800 * v.videoHeight / v.videoWidth) || 800; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
         v.removeAttribute('src'); v.load(); book.push({ vid: true, url, dur: d, img: c, at: f.lastModified, name: f.name });
-      } else book.push({ img: await smallPic(f, 1000), at: f.lastModified, name: f.name });
+      } else book.push({ img: await smallPic(f, 900), at: f.lastModified, name: f.name });
     } catch (e) { console.warn('book add', e); bad++; }
   }
   bookBusy = false;
@@ -220,13 +220,15 @@ function bookClear() { for (const x of book) if (x.url) URL.revokeObjectURL(x.ur
 function bookShow() {
   const n = book.length, pages = bookMode === 'pages', grid = $('bgrid'); bookFiles = null;
   for (const b of $('bmode').children) b.setAttribute('aria-pressed', b.dataset.m === bookMode);
-  $('bhelp').textContent = pages ? 'Add up to 80 photos and videos. A page with a video moves. Tap a photo on a page to write on it.' : 'Add up to 80 photos and videos. You get one video of your year, oldest first. 3 seconds from the middle of each video.';
+  $('bhelp').textContent = pages ? 'Add up to 100 photos and videos. A page with a video moves. Tap a photo on a page to write on it.' : 'Pick a template, then add photos and videos. They play oldest first. Add your song and the cuts follow its beat.';
   $('badd').textContent = n ? 'Add more' : 'Add photos and videos';
   $('bnote').textContent = n ? `${n} added.` : '';
   $('bmore').hidden = !n; $('bsong').hidden = pages; $('bshuffle').hidden = !pages; $('breel').hidden = !pages;
   $('bsong').textContent = recapSong ? `Song: ${recapSong.name.slice(0, 22)}` : 'Add a song (or keep your video sound)';
   $('bmake').textContent = pages ? 'Save all pages' : 'Make my recap video';
-  $('bsize').hidden = !pages; for (const b of $('bsize').children) b.setAttribute('aria-pressed', +b.dataset.h === PH);
+  $('bmake').disabled = !pages && n < recapNow().min;
+  $('bsize').hidden = !pages; $('btpl').hidden = $('binfo').hidden = pages; $('bstyles').hidden = !pages && recapId !== 'scrap'; if (!pages) { recapInfo(); for (const x of $('btpl').children) x.setAttribute('aria-pressed', x.dataset.id === recapId); }
+   for (const b of $('bsize').children) b.setAttribute('aria-pressed', +b.dataset.h === PH);
   grid.after($('bwrite')); $('bsave').hidden = true; $('bwrite').hidden = true; grid.textContent = ''; if (!n) return;
   if (pages) bookPlan().forEach((p, i) => {
     const d = mk('div'), c = mk('canvas'), save = mk('button', 'bsv', p.list.some(k => book[k].vid) ? `Save page ${i + 1} (video)` : `Save page ${i + 1}`); c.width = 270; c.height = Math.round(270 * PH / PW); bookPage(c, p, i);
@@ -287,6 +289,7 @@ async function bookFilm(items, o = {}) { // items: { len, draw(g, t, videos), cl
   const parts = []; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const done = new Promise(r => { rec.onstop = r; });
   rec.start(500); rec.pause(); song?.start();
   c.scrollIntoView({ block: 'nearest' });
+  let clock = 0;
   for (let i = 0; i < items.length && !bookStop; i++) {
     const it = items[i], live = new Map(), srcs = []; $('bnote').textContent = items.length > 1 ? `Recording ${i + 1} of ${items.length}. Keep this screen open.` : 'Recording. Keep this screen open.';
     if (it.clips?.length) {
@@ -297,8 +300,9 @@ async function bookFilm(items, o = {}) { // items: { len, draw(g, t, videos), cl
         await v.play().catch(() => { v.muted = true; return v.play(); }); live.set(clip.key, v);
       } catch (e) { console.warn('recap clip', e); }
     }
-    it.draw(g, 0, live); if (rec.state === 'paused') rec.resume(); const t0 = performance.now();
-    for (let t = 0; t < it.len && !bookStop; t = (performance.now() - t0) / 1000) { it.draw(g, t, live); await sleep(30); }
+    it.draw(g, 0, live); if (rec.state === 'paused') { rec.resume(); clock = performance.now(); } else clock ||= performance.now();
+    for (let t = 0; t < it.len && !bookStop; t = (performance.now() - clock) / 1000) { it.draw(g, Math.max(0, t), live); await sleep(Math.max(5, Math.min(30, (it.len - t) * 1000))); }
+    clock += it.len * 1000;
     for (const v of live.values()) { v.pause(); v.removeAttribute('src'); v.load(); } for (const x of srcs) x.disconnect();
   }
   rec.stop(); await done; try { song?.stop(); } catch (e) {} hush.stop(); vs.getTracks().forEach(x => x.stop()); bookBusy = was; $('bstop').hidden = true; c.hidden = true;
@@ -346,7 +350,15 @@ $('fbsong').addEventListener('change', e => { recapSong = e.target.files[0] || r
 $('btitle').addEventListener('change', () => { if (!bookBusy) bookShow(); });
 $('bshuffle').addEventListener('click', () => { if (!bookBusy) { bookSeed++; bookShow(); } });
 $('bclear').addEventListener('click', () => { if (!bookBusy) bookClear(); });
-$('bmake').addEventListener('click', async () => { if (bookBusy || !book.length) return; if (bookMode === 'pages') { bookBusy = true; await bookReady(); bookBusy = false; } else await bookVideo(recapReel(), 'mojimoji-recap'); });
+$('bmake').addEventListener('click', async () => { if (bookBusy || !book.length) return; if (bookMode === 'pages') { bookBusy = true; await bookReady(); bookBusy = false; } else await makeRecap(); });
+async function makeRecap() {
+  BEAT = 0; bookBusy = true;
+  if (recapSong) try { ensureAC(); await ac.resume(); BEAT = findBeat(await ac.decodeAudioData(await recapSong.arrayBuffer())); } catch (e) {}
+  await needHand(); bookBusy = false;
+  const R = recapNow(), list = [...book].sort((a, b) => a.at - b.at);
+  await bookVideo(R.build ? R.build(list, bookTitle()) : recapReel(), `mojimoji-${R.id}`);
+}
+RECAPS.forEach(R => { const x = mk('button', '', R.name); x.dataset.id = R.id; x.addEventListener('click', () => { if (bookBusy) return; recapId = R.id; bookShow(); }); $('btpl').append(x); });
 $('breel').addEventListener('click', () => { if (!bookBusy && book.length) bookVideo(pagesReel(), 'mojimoji-scrapbook'); });
 $('bstop').addEventListener('click', () => { bookStop = true; });
 $('bsave').addEventListener('click', bookHand);
