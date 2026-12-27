@@ -213,7 +213,7 @@ async function mineBox(mode) {
 function needMine() {
   return mineP ||= (async () => {
     try { for (const m of (await dbDone((await mineBox('readonly')).getAll())).sort((a, b) => a.at - b.at)) { try { MY.set(m.id, { ...m, frames: await Promise.all((m.frames || []).map(b => createImageBitmap(b))) }); } catch (e) {} } } catch (e) { console.warn('own memes', e); }
-    await needScenes(); myVer++; return true;
+    myVer++; return true;
   })();
 }
 const toBlob = c => new Promise(r => c.toBlob(b => b && b.type === 'image/webp' ? r(b) : c.toBlob(r, 'image/png'), 'image/webp', 0.9));

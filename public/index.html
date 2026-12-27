@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>mojimoji</title>
-<meta name="claude:search" content="A phone-friendly reel maker for people who want a funny reel. Quick meme: listens to your video, also in Hinglish, and puts memes and sounds on your words, with captions and 13 subtitle styles if you want them. Trends: pick a trend such as pink word flash, scrapbook or before and after, then add a clip, photos, a song and words. Saves a video ready to post on Instagram Reels or YouTube Shorts. Lime green and black. For people who do not edit.">
-<meta name="description" content="Make a reel without editing. Quick meme puts memes and sounds on what you say. Trends turns your clips, photos and songs into a trend. Everything runs on your device.">
+<meta name="claude:search" content="A phone-friendly reel maker for people who do not edit. Trends: pick a trend such as pink word flash, scrapbook or before and after, then add a clip, photos, a song and words. Scrapbook pages for Instagram, a year recap video, and birthday and farewell reels. Lime green and black.">
+<meta name="description" content="Make a reel without editing. Trends turns your clips, photos and songs into a trend. Scrapbook makes pages for Instagram and a recap of your year. Everything runs on your device.">
 <meta name="theme-color" content="#8ace00">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +70,7 @@ body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,
 .idea h2{font-size:24px}.idea small{font-size:14px;font-weight:500}.idea ol{padding-left:22px}.idea .big{margin-top:auto}
 #sline .big{background:#fff;color:var(--black)}#sline .big.go{background:var(--black);color:#fff}
 #shome,#squick,#sline,#sideas,#sfriend,#sbook{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-#dbook{background:var(--black);color:#fff}#bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#bmore[hidden],#bcv[hidden]{display:none}
+#dbook{background:var(--black);color:#fff}#qsound{background:#fff;color:var(--black)}#qsave{background:var(--black);color:#fff}#bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#bmore[hidden],#bcv[hidden]{display:none}
 #bmode{grid-template-columns:repeat(2,minmax(0,1fr))}#sbook .big{background:#fff;color:var(--black)}#sbook .big.go{background:var(--black);color:#fff}#btitle{background:#fff;color:var(--black);font-size:18px;min-height:56px;border:2px solid var(--black)}
 #bstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:392px;overflow-y:auto;overscroll-behavior:contain}#bstyles button{background:#fff;color:var(--black);font-size:14px;height:auto;min-height:48px;line-height:1.2;padding:5px 4px;border-radius:14px;display:grid;gap:4px;align-content:start}#bstyles canvas{display:block;width:100%;border-radius:9px}#bstyles button[aria-pressed=true]{background:var(--black);color:#fff}
 #bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bgrid{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:14px!important}#bgrid>div:not(#bwrite){display:grid;gap:6px;width:100%;max-width:360px}#bgrid canvas{display:block;width:100%;border-radius:10px;cursor:pointer}#bgrid .bsv{background:#fff;color:var(--black);min-height:44px}
@@ -102,9 +102,10 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <button class="big go" id="tgo">Give me 3 reel ideas</button>
   <p id="thint" data-ai>Claude reads only this line. Uses your Claude limit.</p>
   <button class="door two" id="dtrend"><canvas id="demo2" width="360" height="640" role="img" aria-label="Examples of trends: big pink words, a scrapbook and a before and after"></canvas><span><b>Trends</b><i>Pick a trend, then drop in your clip, photos or a song.</i><u>See the trends</u></span></button>
-  <button class="door" id="dmeme"><canvas id="demo" width="540" height="960" role="img" aria-label="Example: a little speech bubble talks while words and emojis pop up"></canvas><span><b>Quick meme</b><i>Type one line, or add your video.</i><u>Make a meme</u></span></button>
-  <button class="door three" id="dfriend"><canvas id="demo3" width="360" height="360" role="img" aria-label="A little speech bubble with a birthday cake"></canvas><span><b>For a friend</b><i>Birthday, farewell or fest. Name and photos, done.</i></span></button>
+  <button class="door three" id="dfriend"><canvas id="demo3" width="360" height="360" role="img" aria-label="A little speech bubble with a birthday cake"></canvas><span><b>For a friend</b><i>Birthday or farewell. Name and photos, done.</i></span></button>
   <button class="big" id="dbook">📒 Scrapbook and year recap</button>
+  <button class="big" id="qsound">Get the sound from a video</button>
+  <button class="big go" id="qsave" hidden>Save the sound</button>
   </div>
   <div id="sbook" hidden>
   <h1>Scrapbook</h1>
@@ -130,15 +131,6 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <input type="file" id="fbook" accept="image/*,video/*" multiple hidden><input type="file" id="fbsong" accept="audio/*,video/*" hidden>
   <button class="big" id="bback">Back</button>
   </div>
-  <div id="squick" hidden>
-  <h1>Quick meme</h1>
-  <button class="big go" id="qline"><svg class="i"><use href="#i-pen"/></svg>From one line</button>
-  <button class="big go" id="qvideo"><svg class="i"><use href="#i-meme"/></svg>On my video</button>
-  <p>Type a line like “me before viva”, or pick a video where you talk.</p>
-  <button class="big" id="qsound">Get the sound from a video</button>
-  <button class="big go" id="qsave" hidden>Save the sound</button>
-  <button class="big" id="qback">Back</button>
-  </div>
   <div id="sideas" hidden>
   <h1>Post one of these</h1>
   <p id="iline"></p>
@@ -155,16 +147,6 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <button class="big go" id="fgo">Add photos</button>
   <p>The words are filled in for you. You can change them on the next screen.</p>
   <button class="big" id="fback">Back</button>
-  </div>
-  <div id="sline" hidden>
-  <h1>From one line</h1>
-  <input type="text" id="line" class="inp" maxlength="60" placeholder="me before viva" aria-label="Your line" autocomplete="off" enterkeyhint="go">
-  <button class="big go" id="lgo">Show 4 memes</button>
-  <button class="big" id="lown">Use my own meme picture</button>
-  <p id="lhint" hidden>Tap the one you like.</p>
-  <div id="lgrid"></div>
-  <div id="lsave" hidden><button class="big go" id="lpicture">Save picture</button><button class="big go" id="lsticker">Save sticker</button><button class="big go" id="lvideo">Save 3 second video</button></div>
-  <button class="big" id="lback">Back</button>
   </div>
   <p id="again" hidden></p>
   <p>It all happens on your device. Your videos and photos are never uploaded.</p>
@@ -2752,8 +2734,7 @@ const tabsNow = () => (DOOR_TABS[S.door] || DOOR_TABS.vlog).filter(k => allOpen(
 function show(v) {
   if (P.playing) pause();
   vw = v; document.body.dataset.view = v; $('toast').hidden = true;
-  $('shome').hidden = v !== 'start'; $('squick').hidden = v !== 'quick'; $('sline').hidden = v !== 'line'; $('sideas').hidden = v !== 'ideas'; $('sfriend').hidden = v !== 'friend'; $('sbook').hidden = v !== 'book';
-  if (v === 'line') lineStart();
+  $('shome').hidden = v !== 'start'; $('sideas').hidden = v !== 'ideas'; $('sfriend').hidden = v !== 'friend'; $('sbook').hidden = v !== 'book';
   for (const k of SIDE) $('p-' + k).hidden = k !== v;
   if (v !== 'save') { $('outv').pause(); $('outv').hidden = true; }
   setDoor(); setTab(v === 'edit' ? tab : ''); $('egtag').hidden = !(v === 'set' && !ready());
@@ -2867,9 +2848,6 @@ async function loadPics(fs) {
   return out;
 }
 // ---- the two doors ----
-$('dmeme').addEventListener('click', () => show('quick'));
-$('qback').addEventListener('click', () => show('start'));
-$('qvideo').addEventListener('click', () => { S = startOver('vlog'); parse(); $('fvlog').click(); });
 $('dtrend').addEventListener('click', () => { S = startOver('trend'); clearMedia(); clearSong(); parse(); show('trends'); });
 $('galback').addEventListener('click', () => show('start'));
 const startOver = door => (more = false, blankS({ door, style: door === 'vlog' ? 'karaoke' : 'none', lang: S.lang, tapLag: S.tapLag, snap: S.snap, script: S.script }));
@@ -2970,7 +2948,7 @@ addEventListener('dragleave', e => { if (!e.relatedTarget) dropMark(false); });
 addEventListener('drop', e => {
   if (!hasFiles(e)) return; e.preventDefault(); dropMark(false); if (making || !$('busy').hidden) return;
   const fs = [...e.dataTransfer.files], seen = fs.filter(f => isVid(f) || isImg(f)), song = fs.find(f => !seen.includes(f) && (/^audio\//.test(f.type) || /\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name)));
-  if (vw === 'start' || vw === 'quick') { if (seen.some(isVid)) { S = startOver('vlog'); parse(); addMedia(seen); } else status(seen.length ? 'A quick meme needs a video. For photos, go to Trends.' : 'Pick Trends or Quick meme first.'); }
+  if (vw === 'start') status('Pick Trends or Scrapbook first, then drop your files.');
   else if (vw === 'vlog') { if (seen.length) addMedia(seen); }
   else if (vw === 'trends') status('Pick a trend first, then drop your files.');
   else if (vw === 'set' || vw === 'edit') { if (song) takeSong(song); if (seen.length && vw === 'set') addMedia(seen); else if (seen.length) status('Press New to start with another video.'); else if (!song) status('This file can\'t be used here.'); }
@@ -4017,7 +3995,7 @@ async function mineBox(mode) {
 function needMine() {
   return mineP ||= (async () => {
     try { for (const m of (await dbDone((await mineBox('readonly')).getAll())).sort((a, b) => a.at - b.at)) { try { MY.set(m.id, { ...m, frames: await Promise.all((m.frames || []).map(b => createImageBitmap(b))) }); } catch (e) {} } } catch (e) { console.warn('own memes', e); }
-    await needScenes(); myVer++; return true;
+    myVer++; return true;
   })();
 }
 const toBlob = c => new Promise(r => c.toBlob(b => b && b.type === 'image/webp' ? r(b) : c.toBlob(r, 'image/png'), 'image/webp', 0.9));
@@ -4247,167 +4225,6 @@ $('memeback').addEventListener('click', () => { S.memeOff = []; persist(); rende
 // tap or drag a meme on the video
 function memeUnderFinger(p) { if (P.playing || tab !== 'meme') return null; const pad = cv.height * 0.015; for (let i = memeBoxes.length - 1; i >= 0; i--) { const m = memeBoxes[i], b = m.box; if (p.x >= b[0] - pad && p.x <= b[2] + pad && p.y >= b[1] - pad && p.y <= b[3] + pad) return m; } return null; }
 function dragMeme(id, x, y) { const a = S.memeAdd.find(q => q.id === id); if (!a) return; a.px = r3(clamp(x / cv.width, 0.02, 0.98)); a.py = r3(clamp(y / cv.height, 0.02, 0.98)); renderStill(); }
-
-// =====================================================================
-// meme from one line: "me before viva" -> 4 choices -> picture, sticker or short video. No AI
-// =====================================================================
-// words -> three faces, a thing to hold, a card, a stamp and a sound. The first line that matches wins
-const HINTS = [
-  ['viva exam exams test paper pariksha interview presentation quiz', 'sweat dead think', '📝', 'load', 'HELP', 'drum'],
-  ['result results marks fail failed backlog kt cgpa', 'cry dead palm', '😭', 'news', 'RIP', 'womp'],
-  ['assignment deadline submission project homework padhai study syllabus', 'dead sweat palm', '📚', 'error', 'KAL SE', 'wrong'],
-  ['salary paisa paise money broke rent udhaar fees shopping', 'cry rich think', '💸', 'error', 'GARIB', 'womp'],
-  ['sleep neend alarm sleepy soja nap', 'sleepy dead palm', '😴', 'battery', '5 MIN', 'cricket'],
-  ['monday morning class lecture office college late', 'palm sleepy sweat', '⏰', 'battery', 'NAHI', 'wrong'],
-  ['food hungry bhook bhukh pizza maggi mess khana biryani chai momos', 'love happy shock', '🍕', 'ach', 'YUM', 'ding'],
-  ['crush love date pyaar pyar ex', 'love sweat cry', '❤️', 'news', 'OH NO', 'harp'],
-  ['friend friends dost yaar party birthday holiday weekend chutti fest trip farewell', 'party laugh cool', '🎉', 'ach', 'LEGEND', 'tada'],
-  ['angry gussa traffic fight', 'angry palm sus', '😡', 'error', 'BAS', 'boom'],
-  ['rain rains raining baarish barish', 'happy love sleepy', '🌧️', 'news', 'WAH', 'harp'],
-  ['phone wifi net internet battery charger network', 'dead angry cry', '📱', 'battery', 'RIP', 'womp'],
-  ['mom mum mummy dad papa boss sir maam teacher prof parents', 'sus sweat shock', '👀', 'news', 'PAKDE GAYE', 'scratch'],
-  ['gym diet workout running', 'sweat dead cool', '🏋️', 'ach', 'KAL SE', 'drum']
-].map(([w, m, e, card, stamp, snd]) => ({ w: new Set(w.split(' ')), m: m.split(' '), e, card, stamp, snd }));
-const SMALL = new Set('a an the me my i we you is am are was be to of in on at for and or but with when before after during se ka ki ke ko mein hai hu hoon main mera meri the'.split(' '));
-function moodsFor(line) {
-  const ws = plain(line.replace(PICT, ' ')).split(/\s+/).filter(Boolean), typed = line.match(PICT)?.[0];
-  const hit = HINTS.find(h => ws.some(w => h.w.has(w)));
-  if (hit) return typed ? { ...hit, e: typed } : hit;
-  let e = typed; // no line of the table: ask the word list, a word that says a lot first
-  if (!e) { const found = ws.filter(w => !SMALL.has(w) && !TOO_COMMON.has(w)).map(lookWord).filter(x => x && x.ok); e = (found.find(x => x.strong) || found[0])?.e[0]; }
-  const mood = forEmoji(MOOD_FOR, e), rest = ['shock', 'sus', 'laugh', 'think', 'cool', 'palm']; let n = 0; for (const c of line) n = (n * 31 + c.codePointAt(0)) >>> 0;
-  const m = [...new Set([mood, ...rest.map((x, i) => rest[(n + i) % rest.length])].filter(Boolean))].slice(0, 3);
-  return { m, e: e || '👀', card: ['news', 'ach', 'load'][n % 3], stamp: ['SAME', 'TRUE', 'BRUH'][n % 3], snd: 'boing' };
-}
-// the four choices. Each is drawn on a square 1000 wide
-const LINE_BG = [PINK, VIO, SUN, INK];
-// old-movie scenes for the line: first the ones whose words are in it, then the ones that suit its mood
-const MOOD_SCENE = { dead: ['tears', 'drama'], cry: ['crying', 'tears'], sweat: ['hurt', 'drama', 'awkward'], think: ['quiet', 'stare', 'judging'], palm: ['judging', 'stare'], sus: ['sideeye', 'peek', 'awkward'], shock: ['hurt', 'stare', 'blast'], angry: ['glare', 'blast'], love: ['tears', 'cute', 'quiet'], happy: ['hello', 'dance'], party: ['dance', 'hello'], laugh: ['smug', 'dance', 'eating'], cool: ['smug', 'stare'], sleepy: ['quiet', 'waiting'], rich: ['smug', 'dance'] };
-function scenesFor(line, hint) {
-  const all = [...MY.values()].filter(m => m.stock); if (!all.length) return [];
-  const t = ` ${plain(line)} `, hit = all.filter(m => [m.when, ...(m.also || [])].some(w => t.includes(` ${plain(w)} `)));
-  const mood = hint.m.flatMap(x => MOOD_SCENE[x] || []).map(n => all.find(m => m.id === `scene-${n}`)).filter(Boolean);
-  let n = 0; for (const c of line) n = (n * 31 + c.codePointAt(0)) >>> 0;
-  return [...new Set([...hit, ...mood, ...all.map((_, i) => all[(n + i) % all.length])])].slice(0, 4);
-}
-function sceneArt(g, c, t) { // the classic meme: your line on white, the scene under it
-  const M = c.scene, at = M.frames.length > 1 ? Math.max(0, M.ends.findIndex(e => e > t % M.len)) : 0, img = M.frames[at];
-  g.save(); g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 1000);
-  let fs = 84, rows; for (;; fs -= 4) { g.font = `700 ${fs}px "Archivo Narrow", "Arial Narrow", sans-serif`; rows = ['']; for (const w of c.line.split(' ')) { const r = rows[rows.length - 1], x = r ? `${r} ${w}` : w; if (r && g.measureText(x).width > 920) rows.push(w); else rows[rows.length - 1] = x; } if (fs <= 36 || (rows.length <= 3 && rows.every(r => g.measureText(r).width <= 920))) break; }
-  const top = Math.max(200, rows.length * fs * 1.1 + 70);
-  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; rows.forEach((r, i) => g.fillText(r, 500, top / 2 + (i - (rows.length - 1) / 2) * fs * 1.1, 940));
-  drawCover(g, img, img.width, img.height, 0, top, 1000, 1000 - top); g.restore();
-}
-function lineArt(g, c, t, k) { // k: canvas pixels for one unit, for the shadows
-  if (c.scene) { sceneArt(g, c, t); return; }
-  const face = (mood, x, y, s, e, text) => { g.save(); g.translate(x, y); g.scale(s, s); moji(g, mood, t, e, text); g.restore(); };
-  const card = (name, x, y, text, s = 1) => { g.save(); g.translate(x, y); g.scale(s, s); CARDS[name].draw(g, 1.2, 60, { text, k, W: 1000, H: 1000 }); g.restore(); };
-  const H = c.hint;
-  if (c.n === 0) face(H.m[0], 500, 440, 2.1, '', c.line);
-  else if (c.n === 1) { face(H.m[1 % H.m.length], 500, 590, 1.9, H.e); card('pov', 500, 170, c.line); }
-  else if (c.n === 2) { face(H.m[2 % H.m.length], 500, 330, 1.7); card(H.card, 500, H.card === 'error' ? 730 : 760, c.line); }
-  else { face(H.m[0], 500, 540, 1.9); card('pov', 500, 165, c.line); card('stamp', 560, 830, H.stamp, 0.85); }
-}
-function linePicture(c, t, w, h) { // with its background; taller than wide: the square sits in the middle
-  const cvs = mk('canvas'); cvs.width = w; cvs.height = h; drawLine(cvs, c, t); return cvs;
-}
-function drawLine(cvs, c, t) {
-  const g = cvs.getContext('2d'), w = cvs.width, h = cvs.height, k = w / 1000;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = c.scene ? INK : LINE_BG[c.n]; g.fillRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, (h - w) / 2); lineArt(g, c, t, k);
-}
-function lineSticker(c) { // no background: draw it with room around, cut to what was drawn, and fit that into 512 x 512
-  const big = mk('canvas'); big.width = big.height = 1400; const g = big.getContext('2d', { willReadFrequently: true }); g.translate(200, 200); lineArt(g, c, 1.2, 1);
-  const d = g.getImageData(0, 0, 1400, 1400).data; let x0 = 1400, y0 = 1400, x1 = 0, y1 = 0;
-  for (let y = 0; y < 1400; y++) for (let x = 0; x < 1400; x++) if (d[(y * 1400 + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, s = 496 / Math.max(bw, bh), out = mk('canvas'); out.width = out.height = 512;
-  out.getContext('2d').drawImage(big, x0, y0, bw, bh, (512 - bw * s) / 2, (512 - bh * s) / 2, bw * s, bh * s); return out;
-}
-const pngOf = c => new Promise((yes, no) => c.toBlob(b => b ? yes(b) : no(new Error('no picture')), 'image/png'));
-
-// ---- the 3 second video ----
-function lineSound(name, sr) { // 3 seconds with the sound near the start
-  const out = new Float32Array(sr * 3), b = sndBuffer(name, sr); if (b) { const d = b.getChannelData(0), at = Math.round(sr * 0.1); for (let i = 0; i < d.length && at + i < out.length; i++) out[at + i] = d[i] * (SND_GAIN[name] ?? 0.55); } return out;
-}
-async function lineMp4(c) {
-  if (!window.VideoEncoder || !window.AudioEncoder || !window.Mp4Muxer) return null;
-  const W = 720, H = 1280, fps = 30; let vcfg = null, acfg = null, amux = '';
-  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42001f']) { const cfg = { codec, width: W, height: H, bitrate: 4e6, framerate: fps, avc: { format: 'avc' } }; if ((await VideoEncoder.isConfigSupported(cfg)).supported) { vcfg = cfg; break; } }
-  for (const [codec, mux, sr] of [['mp4a.40.2', 'aac', 48000], ['mp4a.40.2', 'aac', 44100], ['opus', 'opus', 48000]]) { const cfg = { codec, sampleRate: sr, numberOfChannels: 2, bitrate: 128000 }; if ((await AudioEncoder.isConfigSupported(cfg)).supported) { acfg = cfg; amux = mux; break; } }
-  if (!vcfg || !acfg) return null;
-  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: fps }, audio: { codec: amux, sampleRate: acfg.sampleRate, numberOfChannels: 2 }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
-  let bad = null;
-  const aenc = new AudioEncoder({ output: (x, m) => muxer.addAudioChunk(x, m), error: e => { bad = e; } }); aenc.configure(acfg);
-  const sr = acfg.sampleRate, pcm = lineSound(c.hint.snd, sr);
-  for (let o = 0; o < pcm.length; o += 1024) { const part = pcm.subarray(o, o + 1024), n = part.length, d = new Float32Array(n * 2); d.set(part, 0); d.set(part, n); const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(o / sr * 1e6), data: d }); aenc.encode(ad); ad.close(); }
-  await aenc.flush(); aenc.close();
-  const venc = new VideoEncoder({ output: (x, m) => muxer.addVideoChunk(x, m), error: e => { bad = e; } }); venc.configure(vcfg);
-  const cvs = linePicture(c, 0, W, H);
-  for (let i = 0; i < fps * 3 && !bad; i++) { drawLine(cvs, c, i / fps); const f = new VideoFrame(cvs, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); venc.encode(f, { keyFrame: i % fps === 0 }); f.close(); while (venc.encodeQueueSize > 8) await sleep(5); }
-  await venc.flush(); venc.close(); if (bad) throw bad;
-  muxer.finalize(); return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), ext: 'mp4' };
-}
-async function lineRecord(c) { // where mp4 can't be made: record the canvas while it plays
-  const mime = window.MediaRecorder && MIMES.find(m => MediaRecorder.isTypeSupported(m)), cvs = linePicture(c, 0, 720, 1280);
-  if (!mime || !cvs.captureStream) throw new Error('no video');
-  ensureAC(); await ac.resume(); const vs = cvs.captureStream(30), out = ac.createMediaStreamDestination(), rec = new MediaRecorder(new MediaStream([...vs.getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: mime, videoBitsPerSecond: 4e6 });
-  const parts = []; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const done = new Promise(r => { rec.onstop = r; });
-  rec.start(); startSound(ac, c.hint.snd, out, ac.currentTime + 0.1, ac.destination); const t0 = performance.now();
-  for (let t = 0; t < 3; t = (performance.now() - t0) / 1000) { drawLine(cvs, c, t); await sleep(33); }
-  rec.stop(); await done; vs.getTracks().forEach(x => x.stop());
-  return { blob: new Blob(parts, { type: mime.split(';')[0] }), ext: mime.includes('mp4') ? 'mp4' : 'webm' };
-}
-
-// ---- the screen ----
-let ownScene = null, lineList = [], linePick = -1, lineVideo = null, lineTimer = 0, lineBusy = false;
-const lineCanvases = () => [...$('lgrid').querySelectorAll('canvas')];
-function lineTick() { // the faces move a little
-  if (vw !== 'line' || !lineList.length) { clearInterval(lineTimer); lineTimer = 0; return; }
-  if (!document.hidden && !lineBusy) lineCanvases().forEach((cvs, i) => drawLine(cvs, lineList[i], performance.now() / 1000 % 60 + 1));
-}
-function lineStart() { if (lineList.length && !lineTimer && !stillQ.matches) lineTimer = setInterval(lineTick, 90); }
-async function makeLine() {
-  const line = $('line').value.trim().replace(/\s+/g, ' '); if (!line) { status('Type one line first.'); $('line').focus(); return; }
-  if (lineBusy) return; lineBusy = true; $('line').blur(); $('lgo').disabled = true;
-  await Promise.all([needWords(), document.fonts?.load('400 64px Anton').catch(() => {}), document.fonts?.load('700 40px "Archivo Narrow"').catch(() => {}), needScenes()]);
-  const hint = moodsFor(line), sc = scenesFor(line, hint); if (ownScene) sc.splice(0, 0, ownScene); lineList = [0, 1, 2, 3].map(n => ({ n, line, hint, scene: sc[n] })); linePick = -1; lineVideo = null;
-  const box = $('lgrid'); box.textContent = '';
-  lineList.forEach((c, i) => { const b = mk('button'), cvs = mk('canvas'); cvs.width = cvs.height = 360; b.setAttribute('aria-label', `Choice ${i + 1}: ${line}`); b.setAttribute('aria-pressed', 'false'); b.append(cvs); b.addEventListener('click', () => pickLine(i)); box.append(b); drawLine(cvs, c, 1.2); });
-  $('lhint').hidden = false; $('lsave').hidden = true; lineBusy = false; $('lgo').disabled = false; lineStart();
-}
-function pickLine(i) {
-  if (lineBusy) return; linePick = i; lineVideo = null; $('lvideo').textContent = 'Save 3 second video';
-  [...$('lgrid').children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
-  $('lsave').hidden = false; tryOut(lineList[i].hint.snd); $('lsave').scrollIntoView({ block: 'nearest', behavior: stillQ.matches ? 'auto' : 'smooth' });
-}
-async function saveStill(sticker) {
-  if (lineBusy || linePick < 0) return; const c = lineList[linePick];
-  try { await handOver(await pngOf(sticker ? lineSticker(c) : linePicture(c, 1.2, 1080, 1080)), sticker ? 'mojimoji-sticker.png' : 'mojimoji-meme.png'); }
-  catch (e) { console.warn(e); status('That didn\'t work. Try again.'); }
-}
-async function saveLineVideo() {
-  if (lineBusy || linePick < 0) return;
-  if (lineVideo) { await handOver(lineVideo.blob, `mojimoji-meme.${lineVideo.ext}`); return; }
-  lineBusy = true; ensureAC(); const b = $('lvideo'); b.textContent = 'Making the video…';
-  const c = lineList[linePick];
-  try {
-    let got = null; try { got = await lineMp4(c); } catch (e) { console.warn('mp4 failed, recording instead', e); }
-    lineVideo = got || await lineRecord(c); b.textContent = 'Tap to save the video'; // a second tap, so that the phone allows the share screen
-  } catch (e) { console.warn(e); b.textContent = 'Save 3 second video'; status('The video couldn\'t be made here. Save the picture instead.'); }
-  lineBusy = false;
-}
-$('lgo').addEventListener('click', makeLine);
-$('lown').addEventListener('click', () => $('flown').click());
-$('flown').addEventListener('change', async e => { // your own meme picture, GIF or clip goes first
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { ownScene = await makeMine(f, false); } catch (err) { console.warn('own meme', err); status('That file can\'t be opened here.'); }
-  busy(null); if (ownScene && $('line').value.trim()) await makeLine(); else if (ownScene) status('Got it. Now type your line.');
-});
-$('line').addEventListener('keydown', e => { if (e.key === 'Enter') makeLine(); });
-$('lpicture').addEventListener('click', () => saveStill(false));
-$('lsticker').addEventListener('click', () => saveStill(true));
-$('lvideo').addEventListener('click', saveLineVideo);
-$('qline').addEventListener('click', () => { show('line'); if (!lineList.length) $('line').focus(); });
-$('lback').addEventListener('click', () => show('quick'));
 
 
 // =====================================================================
@@ -4952,23 +4769,6 @@ async function soundFrom(f) {
 $('qsound').addEventListener('click', () => { ensureAC(); $('fsound').click(); });
 $('fsound').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) soundFrom(f); });
 $('qsave').addEventListener('click', () => { if (sound) handOver(sound.blob, sound.name); });
-
-// =====================================================================
-// old-movie scenes: short GIFs in public/scenes, listed in scenes.json, that pop on their words
-// only films that are in the public domain, and without their sound (restorations often add music that isn't)
-// =====================================================================
-let scenesAsked = null;
-function needScenes() {
-  return scenesAsked ||= (async () => {
-    let list = []; try { const r = await fetch('scenes/scenes.json'); if (r.ok) list = await r.json(); } catch (e) {} // no pack here: the app works without it
-    for (const s of list) {
-      try {
-        const r = await fetch(`scenes/${s.file}`); if (!r.ok) continue; const b = await r.blob(), id = `scene-${s.file.replace(/\.\w+$/, '')}`;
-        MY.set(id, { id, name: s.name, at: 0, when: s.words[0], also: s.words.slice(1), stock: true, size: 1.4, orig: null, ...await makeMine(new File([b], s.file, { type: b.type }), false) }); myVer++;
-      } catch (e) { console.warn('scene', s.file, e); }
-    }
-  })();
-}
 
 // =====================================================================
 // setting up a trend: several photos and videos added a few at a time, plain steps for the confusing ones,
@@ -5892,57 +5692,14 @@ async function handOver(blob, name, url) {
 }
 
 // =====================================================================
-// first screen: a little speech bubble that talks
+// first screen
 // =====================================================================
-function keptNote() { // your last vlog and your last trend are kept in this browser (without the video itself)
-  const v = loadSaved('vlog'), t = loadSaved('trend'), a = v && v.made && v.forName ? `Your last quick meme is kept. Add “${v.forName}” again to go on with it.` : '', b = t && t.made && t.forName && RECIPES[t.recipe] ? `Your last trend is kept. Pick “${RECIPES[t.recipe].label}” and add “${t.forName}” again.` : '';
-  $('again').textContent = [a, b].filter(Boolean).join(' '); $('again').hidden = !a && !b;
+function keptNote() { // your last trend is kept in this browser (without the video itself)
+  const t = loadSaved('trend'), b = t && t.made && t.forName && RECIPES[t.recipe] ? `Your last trend is kept. Pick “${RECIPES[t.recipe].label}” and add “${t.forName}” again.` : '';
+  $('again').textContent = b; $('again').hidden = !b;
 }
-const demo = (() => {
-  const c = $('demo'), g = c.getContext('2d'), W = 360, H = 640, LOOP = 7.6, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SAY = [[0.3, .24, 'so i tried this'], [2.0, .3, 'wait what'], [3.7, .22, 'it edits for me'], [5.6, .28, 'no way']].map(([t, d, s]) => s.split(' ').map((w, i) => ({ w: w.toUpperCase(), t: t + i * d })));
-  const bump = (t, a, d) => { const u = t - a; return u < 0 || u > d ? 0 : Math.min(1, u / 0.09, (d - u) / 0.22); };
-  const ell = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.283); g.fill(); };
-  function draw(t) {
-    let li = -1, k = -1; SAY.forEach((l, i) => l.forEach((x, j) => { if (x.t <= t) { li = i; k = j; } }));
-    const line = SAY[Math.max(0, li)], said = li >= 0 && t < line[line.length - 1].t + 0.95, since = li >= 0 ? t - line[k].t : 9;
-    const talk = said && since < 0.26 ? Math.abs(Math.sin(since * 22)) : 0, z1 = bump(t, 2.3, 1.15), z2 = bump(t, 5.88, 1.3), z = 1 + 0.42 * z1 + 0.3 * z2, sh = 3 * (z1 + z2);
-    const wow = Math.max(z1, z2), up = bump(t, 3.7, 1.5);
-    g.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
-    g.fillStyle = '#ff3d9a'; g.fillRect(0, 0, W, H);
-    g.save(); g.translate(W / 2 + sh * Math.sin(t * 61), 285 + sh * Math.cos(t * 53)); g.scale(z, z); g.translate(-W / 2, -285);
-    g.fillStyle = '#ff7cbc'; ell(48, 96, 120, 120); g.fillStyle = '#ffd400'; ell(316, 408, 150, 150); g.fillStyle = '#7c5cff'; g.fillRect(-120, 560, 600, 240);
-    // the bubble
-    g.save(); g.translate(180, 292 + 5 * Math.sin(t * 3) - 5 * talk); g.rotate(0.035 * Math.sin(t * 2.1)); g.scale(1 + 0.02 * talk, 1 - 0.02 * talk);
-    g.lineWidth = 9; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = '#0d0e0a'; g.fillStyle = '#8ace00';
-    g.beginPath(); g.moveTo(-70, -92); g.lineTo(70, -92); g.quadraticCurveTo(116, -92, 116, -46); g.lineTo(116, 40); g.quadraticCurveTo(116, 86, 70, 86); g.lineTo(-22, 86); g.lineTo(-74, 132); g.lineTo(-66, 86); g.quadraticCurveTo(-116, 86, -116, 40); g.lineTo(-116, -46); g.quadraticCurveTo(-116, -92, -70, -92); g.closePath(); g.fill(); g.stroke();
-    const blink = t % 2.9 < 0.11 ? 0.12 : 1, ey = 17 + 6 * wow;
-    g.fillStyle = '#0d0e0a'; ell(-42, -26, 14, ey * blink); ell(42, -26, 14, ey * blink);
-    if (blink === 1) { g.fillStyle = '#fff'; ell(-37, -33, 4.5, 4.5); ell(47, -33, 4.5, 4.5); }
-    g.lineWidth = 7; g.beginPath(); g.moveTo(-60, -58 - 12 * Math.max(wow, up)); g.lineTo(-28, -60 - 12 * wow); g.moveTo(28, -60 - 12 * wow); g.lineTo(60, -58 - 12 * wow); g.stroke();
-    const mh = 4 + 17 * talk + 20 * wow; g.fillStyle = '#0d0e0a'; g.beginPath(); g.ellipse(0, 34, 26 - 9 * wow, mh, 0, 0, 6.283); g.fill(); if (mh > 10) { g.fillStyle = '#ff3d9a'; ell(0, 34 + mh * 0.5, 14 - 4 * wow, mh * 0.36); }
-    g.restore(); g.restore();
-    // emoji
-    const rnd = mulberry32(li + 5); g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const [a, e] of [[2.3, '❓'], [5.88, '😱']]) for (let i = 0; i < 6; i++) {
-      const u = t - a - rnd() * 0.2, an = -Math.PI / 2 + (rnd() - 0.5) * 2.3, sp = 170 + rnd() * 190, s = 30 + rnd() * 18; if (u < 0 || u > 1.15) continue;
-      g.globalAlpha = Math.min(1, u / 0.07, (1.15 - u) / 0.25); g.font = `${s}px ${EMOJI_FONT}`; g.fillText(e, 180 + Math.cos(an) * sp * u, 210 + Math.sin(an) * sp * u + 230 * u * u); g.globalAlpha = 1;
-    }
-    // captions
-    if (said) {
-      g.font = '700 44px "Archivo Narrow","Arial Narrow",sans-serif'; g.textAlign = 'left'; g.lineJoin = 'round'; g.lineWidth = 9;
-      const sw = 12, rows = [[]]; let x = 0; for (const o of line) { const w = g.measureText(o.w).width; if (x && x + w > 310) { rows.push([]); x = 0; } rows[rows.length - 1].push({ o, w, x }); x += w + sw; }
-      rows.forEach((r, ri) => { const w = r[r.length - 1].x + r[r.length - 1].w; for (const q of r) {
-        const on = q.o === line[k], s = on ? 1.04 + 0.16 * Math.exp(-since / 0.12) : 1, cx = 180 - w / 2 + q.x + q.w / 2, cy = 500 + ri * 50;
-        g.save(); g.translate(cx, cy); g.scale(s, s); g.strokeStyle = '#0d0e0a'; g.strokeText(q.o.w, -q.w / 2, 0); g.fillStyle = on ? '#ffd400' : '#fff'; g.fillText(q.o.w, -q.w / 2, 0); g.restore(); } });
-    }
-  }
-  let on = 0;
-  const loop = now => { if (vw !== 'start' || document.hidden) { on = 0; return; } draw(now / 1000 % LOOP); on = requestAnimationFrame(loop); };
-  const go = () => { keptNote(); if (still) draw(2.62); else if (!on) on = requestAnimationFrame(loop); };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && vw === 'start') go(); });
-  return { go };
-})();
+// the last trend you made is mentioned on the first screen
+const demo = { go: keptNote };
 
 // =====================================================================
 // keyboard + start

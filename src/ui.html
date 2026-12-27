@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>mojimoji</title>
-<meta name="claude:search" content="A phone-friendly reel maker for people who want a funny reel. Quick meme: listens to your video, also in Hinglish, and puts memes and sounds on your words, with captions and 13 subtitle styles if you want them. Trends: pick a trend such as pink word flash, scrapbook or before and after, then add a clip, photos, a song and words. Saves a video ready to post on Instagram Reels or YouTube Shorts. Lime green and black. For people who do not edit.">
-<meta name="description" content="Make a reel without editing. Quick meme puts memes and sounds on what you say. Trends turns your clips, photos and songs into a trend. Everything runs on your device.">
+<meta name="claude:search" content="A phone-friendly reel maker for people who do not edit. Trends: pick a trend such as pink word flash, scrapbook or before and after, then add a clip, photos, a song and words. Scrapbook pages for Instagram, a year recap video, and birthday and farewell reels. Lime green and black.">
+<meta name="description" content="Make a reel without editing. Trends turns your clips, photos and songs into a trend. Scrapbook makes pages for Instagram and a recap of your year. Everything runs on your device.">
 <meta name="theme-color" content="#8ace00">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +70,7 @@ body[data-view=start] .app,body[data-view=quick] .app,body[data-view=line] .app,
 .idea h2{font-size:24px}.idea small{font-size:14px;font-weight:500}.idea ol{padding-left:22px}.idea .big{margin-top:auto}
 #sline .big{background:#fff;color:var(--black)}#sline .big.go{background:var(--black);color:#fff}
 #shome,#squick,#sline,#sideas,#sfriend,#sbook{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-#dbook{background:var(--black);color:#fff}#bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#bmore[hidden],#bcv[hidden]{display:none}
+#dbook{background:var(--black);color:#fff}#qsound{background:#fff;color:var(--black)}#qsave{background:var(--black);color:#fff}#bmore{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#bmore[hidden],#bcv[hidden]{display:none}
 #bmode{grid-template-columns:repeat(2,minmax(0,1fr))}#sbook .big{background:#fff;color:var(--black)}#sbook .big.go{background:var(--black);color:#fff}#btitle{background:#fff;color:var(--black);font-size:18px;min-height:56px;border:2px solid var(--black)}
 #bstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:392px;overflow-y:auto;overscroll-behavior:contain}#bstyles button{background:#fff;color:var(--black);font-size:14px;height:auto;min-height:48px;line-height:1.2;padding:5px 4px;border-radius:14px;display:grid;gap:4px;align-content:start}#bstyles canvas{display:block;width:100%;border-radius:9px}#bstyles button[aria-pressed=true]{background:var(--black);color:#fff}
 #bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bgrid{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:14px!important}#bgrid>div:not(#bwrite){display:grid;gap:6px;width:100%;max-width:360px}#bgrid canvas{display:block;width:100%;border-radius:10px;cursor:pointer}#bgrid .bsv{background:#fff;color:var(--black);min-height:44px}
@@ -102,9 +102,10 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <button class="big go" id="tgo">Give me 3 reel ideas</button>
   <p id="thint" data-ai>Claude reads only this line. Uses your Claude limit.</p>
   <button class="door two" id="dtrend"><canvas id="demo2" width="360" height="640" role="img" aria-label="Examples of trends: big pink words, a scrapbook and a before and after"></canvas><span><b>Trends</b><i>Pick a trend, then drop in your clip, photos or a song.</i><u>See the trends</u></span></button>
-  <button class="door" id="dmeme"><canvas id="demo" width="540" height="960" role="img" aria-label="Example: a little speech bubble talks while words and emojis pop up"></canvas><span><b>Quick meme</b><i>Type one line, or add your video.</i><u>Make a meme</u></span></button>
-  <button class="door three" id="dfriend"><canvas id="demo3" width="360" height="360" role="img" aria-label="A little speech bubble with a birthday cake"></canvas><span><b>For a friend</b><i>Birthday, farewell or fest. Name and photos, done.</i></span></button>
+  <button class="door three" id="dfriend"><canvas id="demo3" width="360" height="360" role="img" aria-label="A little speech bubble with a birthday cake"></canvas><span><b>For a friend</b><i>Birthday or farewell. Name and photos, done.</i></span></button>
   <button class="big" id="dbook">📒 Scrapbook and year recap</button>
+  <button class="big" id="qsound">Get the sound from a video</button>
+  <button class="big go" id="qsave" hidden>Save the sound</button>
   </div>
   <div id="sbook" hidden>
   <h1>Scrapbook</h1>
@@ -130,15 +131,6 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <input type="file" id="fbook" accept="image/*,video/*" multiple hidden><input type="file" id="fbsong" accept="audio/*,video/*" hidden>
   <button class="big" id="bback">Back</button>
   </div>
-  <div id="squick" hidden>
-  <h1>Quick meme</h1>
-  <button class="big go" id="qline"><svg class="i"><use href="#i-pen"/></svg>From one line</button>
-  <button class="big go" id="qvideo"><svg class="i"><use href="#i-meme"/></svg>On my video</button>
-  <p>Type a line like “me before viva”, or pick a video where you talk.</p>
-  <button class="big" id="qsound">Get the sound from a video</button>
-  <button class="big go" id="qsave" hidden>Save the sound</button>
-  <button class="big" id="qback">Back</button>
-  </div>
   <div id="sideas" hidden>
   <h1>Post one of these</h1>
   <p id="iline"></p>
@@ -155,16 +147,6 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
   <button class="big go" id="fgo">Add photos</button>
   <p>The words are filled in for you. You can change them on the next screen.</p>
   <button class="big" id="fback">Back</button>
-  </div>
-  <div id="sline" hidden>
-  <h1>From one line</h1>
-  <input type="text" id="line" class="inp" maxlength="60" placeholder="me before viva" aria-label="Your line" autocomplete="off" enterkeyhint="go">
-  <button class="big go" id="lgo">Show 4 memes</button>
-  <button class="big" id="lown">Use my own meme picture</button>
-  <p id="lhint" hidden>Tap the one you like.</p>
-  <div id="lgrid"></div>
-  <div id="lsave" hidden><button class="big go" id="lpicture">Save picture</button><button class="big go" id="lsticker">Save sticker</button><button class="big go" id="lvideo">Save 3 second video</button></div>
-  <button class="big" id="lback">Back</button>
   </div>
   <p id="again" hidden></p>
   <p>It all happens on your device. Your videos and photos are never uploaded.</p>

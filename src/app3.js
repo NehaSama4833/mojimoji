@@ -382,57 +382,14 @@ async function handOver(blob, name, url) {
 }
 
 // =====================================================================
-// first screen: a little speech bubble that talks
+// first screen
 // =====================================================================
-function keptNote() { // your last vlog and your last trend are kept in this browser (without the video itself)
-  const v = loadSaved('vlog'), t = loadSaved('trend'), a = v && v.made && v.forName ? `Your last quick meme is kept. Add “${v.forName}” again to go on with it.` : '', b = t && t.made && t.forName && RECIPES[t.recipe] ? `Your last trend is kept. Pick “${RECIPES[t.recipe].label}” and add “${t.forName}” again.` : '';
-  $('again').textContent = [a, b].filter(Boolean).join(' '); $('again').hidden = !a && !b;
+function keptNote() { // your last trend is kept in this browser (without the video itself)
+  const t = loadSaved('trend'), b = t && t.made && t.forName && RECIPES[t.recipe] ? `Your last trend is kept. Pick “${RECIPES[t.recipe].label}” and add “${t.forName}” again.` : '';
+  $('again').textContent = b; $('again').hidden = !b;
 }
-const demo = (() => {
-  const c = $('demo'), g = c.getContext('2d'), W = 360, H = 640, LOOP = 7.6, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SAY = [[0.3, .24, 'so i tried this'], [2.0, .3, 'wait what'], [3.7, .22, 'it edits for me'], [5.6, .28, 'no way']].map(([t, d, s]) => s.split(' ').map((w, i) => ({ w: w.toUpperCase(), t: t + i * d })));
-  const bump = (t, a, d) => { const u = t - a; return u < 0 || u > d ? 0 : Math.min(1, u / 0.09, (d - u) / 0.22); };
-  const ell = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.283); g.fill(); };
-  function draw(t) {
-    let li = -1, k = -1; SAY.forEach((l, i) => l.forEach((x, j) => { if (x.t <= t) { li = i; k = j; } }));
-    const line = SAY[Math.max(0, li)], said = li >= 0 && t < line[line.length - 1].t + 0.95, since = li >= 0 ? t - line[k].t : 9;
-    const talk = said && since < 0.26 ? Math.abs(Math.sin(since * 22)) : 0, z1 = bump(t, 2.3, 1.15), z2 = bump(t, 5.88, 1.3), z = 1 + 0.42 * z1 + 0.3 * z2, sh = 3 * (z1 + z2);
-    const wow = Math.max(z1, z2), up = bump(t, 3.7, 1.5);
-    g.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
-    g.fillStyle = '#ff3d9a'; g.fillRect(0, 0, W, H);
-    g.save(); g.translate(W / 2 + sh * Math.sin(t * 61), 285 + sh * Math.cos(t * 53)); g.scale(z, z); g.translate(-W / 2, -285);
-    g.fillStyle = '#ff7cbc'; ell(48, 96, 120, 120); g.fillStyle = '#ffd400'; ell(316, 408, 150, 150); g.fillStyle = '#7c5cff'; g.fillRect(-120, 560, 600, 240);
-    // the bubble
-    g.save(); g.translate(180, 292 + 5 * Math.sin(t * 3) - 5 * talk); g.rotate(0.035 * Math.sin(t * 2.1)); g.scale(1 + 0.02 * talk, 1 - 0.02 * talk);
-    g.lineWidth = 9; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = '#0d0e0a'; g.fillStyle = '#8ace00';
-    g.beginPath(); g.moveTo(-70, -92); g.lineTo(70, -92); g.quadraticCurveTo(116, -92, 116, -46); g.lineTo(116, 40); g.quadraticCurveTo(116, 86, 70, 86); g.lineTo(-22, 86); g.lineTo(-74, 132); g.lineTo(-66, 86); g.quadraticCurveTo(-116, 86, -116, 40); g.lineTo(-116, -46); g.quadraticCurveTo(-116, -92, -70, -92); g.closePath(); g.fill(); g.stroke();
-    const blink = t % 2.9 < 0.11 ? 0.12 : 1, ey = 17 + 6 * wow;
-    g.fillStyle = '#0d0e0a'; ell(-42, -26, 14, ey * blink); ell(42, -26, 14, ey * blink);
-    if (blink === 1) { g.fillStyle = '#fff'; ell(-37, -33, 4.5, 4.5); ell(47, -33, 4.5, 4.5); }
-    g.lineWidth = 7; g.beginPath(); g.moveTo(-60, -58 - 12 * Math.max(wow, up)); g.lineTo(-28, -60 - 12 * wow); g.moveTo(28, -60 - 12 * wow); g.lineTo(60, -58 - 12 * wow); g.stroke();
-    const mh = 4 + 17 * talk + 20 * wow; g.fillStyle = '#0d0e0a'; g.beginPath(); g.ellipse(0, 34, 26 - 9 * wow, mh, 0, 0, 6.283); g.fill(); if (mh > 10) { g.fillStyle = '#ff3d9a'; ell(0, 34 + mh * 0.5, 14 - 4 * wow, mh * 0.36); }
-    g.restore(); g.restore();
-    // emoji
-    const rnd = mulberry32(li + 5); g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const [a, e] of [[2.3, '❓'], [5.88, '😱']]) for (let i = 0; i < 6; i++) {
-      const u = t - a - rnd() * 0.2, an = -Math.PI / 2 + (rnd() - 0.5) * 2.3, sp = 170 + rnd() * 190, s = 30 + rnd() * 18; if (u < 0 || u > 1.15) continue;
-      g.globalAlpha = Math.min(1, u / 0.07, (1.15 - u) / 0.25); g.font = `${s}px ${EMOJI_FONT}`; g.fillText(e, 180 + Math.cos(an) * sp * u, 210 + Math.sin(an) * sp * u + 230 * u * u); g.globalAlpha = 1;
-    }
-    // captions
-    if (said) {
-      g.font = '700 44px "Archivo Narrow","Arial Narrow",sans-serif'; g.textAlign = 'left'; g.lineJoin = 'round'; g.lineWidth = 9;
-      const sw = 12, rows = [[]]; let x = 0; for (const o of line) { const w = g.measureText(o.w).width; if (x && x + w > 310) { rows.push([]); x = 0; } rows[rows.length - 1].push({ o, w, x }); x += w + sw; }
-      rows.forEach((r, ri) => { const w = r[r.length - 1].x + r[r.length - 1].w; for (const q of r) {
-        const on = q.o === line[k], s = on ? 1.04 + 0.16 * Math.exp(-since / 0.12) : 1, cx = 180 - w / 2 + q.x + q.w / 2, cy = 500 + ri * 50;
-        g.save(); g.translate(cx, cy); g.scale(s, s); g.strokeStyle = '#0d0e0a'; g.strokeText(q.o.w, -q.w / 2, 0); g.fillStyle = on ? '#ffd400' : '#fff'; g.fillText(q.o.w, -q.w / 2, 0); g.restore(); } });
-    }
-  }
-  let on = 0;
-  const loop = now => { if (vw !== 'start' || document.hidden) { on = 0; return; } draw(now / 1000 % LOOP); on = requestAnimationFrame(loop); };
-  const go = () => { keptNote(); if (still) draw(2.62); else if (!on) on = requestAnimationFrame(loop); };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && vw === 'start') go(); });
-  return { go };
-})();
+// the last trend you made is mentioned on the first screen
+const demo = { go: keptNote };
 
 // =====================================================================
 // keyboard + start

@@ -12,8 +12,7 @@ const tabsNow = () => (DOOR_TABS[S.door] || DOOR_TABS.vlog).filter(k => allOpen(
 function show(v) {
   if (P.playing) pause();
   vw = v; document.body.dataset.view = v; $('toast').hidden = true;
-  $('shome').hidden = v !== 'start'; $('squick').hidden = v !== 'quick'; $('sline').hidden = v !== 'line'; $('sideas').hidden = v !== 'ideas'; $('sfriend').hidden = v !== 'friend'; $('sbook').hidden = v !== 'book';
-  if (v === 'line') lineStart();
+  $('shome').hidden = v !== 'start'; $('sideas').hidden = v !== 'ideas'; $('sfriend').hidden = v !== 'friend'; $('sbook').hidden = v !== 'book';
   for (const k of SIDE) $('p-' + k).hidden = k !== v;
   if (v !== 'save') { $('outv').pause(); $('outv').hidden = true; }
   setDoor(); setTab(v === 'edit' ? tab : ''); $('egtag').hidden = !(v === 'set' && !ready());
@@ -127,9 +126,6 @@ async function loadPics(fs) {
   return out;
 }
 // ---- the two doors ----
-$('dmeme').addEventListener('click', () => show('quick'));
-$('qback').addEventListener('click', () => show('start'));
-$('qvideo').addEventListener('click', () => { S = startOver('vlog'); parse(); $('fvlog').click(); });
 $('dtrend').addEventListener('click', () => { S = startOver('trend'); clearMedia(); clearSong(); parse(); show('trends'); });
 $('galback').addEventListener('click', () => show('start'));
 const startOver = door => (more = false, blankS({ door, style: door === 'vlog' ? 'karaoke' : 'none', lang: S.lang, tapLag: S.tapLag, snap: S.snap, script: S.script }));
@@ -230,7 +226,7 @@ addEventListener('dragleave', e => { if (!e.relatedTarget) dropMark(false); });
 addEventListener('drop', e => {
   if (!hasFiles(e)) return; e.preventDefault(); dropMark(false); if (making || !$('busy').hidden) return;
   const fs = [...e.dataTransfer.files], seen = fs.filter(f => isVid(f) || isImg(f)), song = fs.find(f => !seen.includes(f) && (/^audio\//.test(f.type) || /\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name)));
-  if (vw === 'start' || vw === 'quick') { if (seen.some(isVid)) { S = startOver('vlog'); parse(); addMedia(seen); } else status(seen.length ? 'A quick meme needs a video. For photos, go to Trends.' : 'Pick Trends or Quick meme first.'); }
+  if (vw === 'start') status('Pick Trends or Scrapbook first, then drop your files.');
   else if (vw === 'vlog') { if (seen.length) addMedia(seen); }
   else if (vw === 'trends') status('Pick a trend first, then drop your files.');
   else if (vw === 'set' || vw === 'edit') { if (song) takeSong(song); if (seen.length && vw === 'set') addMedia(seen); else if (seen.length) status('Press New to start with another video.'); else if (!song) status('This file can\'t be used here.'); }

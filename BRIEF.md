@@ -1,10 +1,10 @@
 # mojimoji: what to build next
 
-mojimoji helps people make a funny reel or meme without knowing how to edit. It is not an editing app. It runs in the browser, in plain JavaScript with no framework, and videos and photos never leave the device.
+mojimoji helps people make a good reel or scrapbook without knowing how to edit. It is not an editing app. It runs in the browser, in plain JavaScript with no framework, and videos and photos never leave the device.
 
 ## Rules
 - The first screen must stay simple. One question and a few big buttons. Test every screen at 360 px wide.
-- Trends stay apart from memes and captions.
+- No meme features on screen. Removed on 2026-12-27; do not bring them back unless asked.
 - Simple words on screen. Buttons at least 44 px tall, text at least 13 px, light and dark.
 - No AI credit lines, "generated with" lines or co-authors in commits, files or history.
 - Do one step at a time. Stop after each step so it can be tried before the next one.
@@ -25,10 +25,8 @@ mojimoji helps people make a funny reel or meme without knowing how to edit. It 
 | `gallery.js` | `RECIPES`: the 15 trends and their moving examples |
 | `speed.js` | The speed curve for slow motion |
 | `meme.js` | Finds a meme for a word, own memes, the meme picker |
-| `line.js` | Meme from one line: word table, the 4 choices, picture, sticker, 3 second video |
 | `ideas.js` | "What happened today?": the hand-written ideas, their topic words, asking Claude |
 | `friends.js` | "For a friend": the three days and their ready Hinglish words |
-| `scenes.js` | old-movie scene pack: GIFs listed in public/scenes/scenes.json |
 | `files.js` | joining several videos, and saving the sound out of a video |
 | `looks.js` | Brat words on the video, scrapbook dressing, the flash edit |
 | `pick.js` | adding several photos and videos, plain steps, the speed curve, matching words to a song |
