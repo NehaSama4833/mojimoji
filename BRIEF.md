@@ -74,7 +74,7 @@ mojimoji helps people make a good reel or scrapbook without knowing how to edit.
 ## iPhone (Safari)
 - No canvas `filter`: give every filter a stand-in (`tone` in recap.js).
 - A video shows no picture until it is played: open it with `loadFrames` in engine.js.
-- Sound starts only from a tap, and the silent switch mutes it unless `loudPlease` runs.
+- Sound starts only from a tap. The silent switch mutes the Web Audio mixer, so playing must not go through it: `wireSound` is only for recording the preview and for a quieter song where `audio.volume` does nothing.
 
 ## Still to test
 - The captions with a real Hinglish voice, and everything on a real phone. So far it was tested with computer voices and simulated phones.

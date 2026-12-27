@@ -286,7 +286,7 @@ async function exportFrames(progress) {
 async function exportLive(progress) {
   const mime = window.MediaRecorder && MIMES.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
   if (!mime || !cv.captureStream) throw new Error('This browser can\'t save videos. Open this page in Chrome or Safari.');
-  ensureAC();
+  wireSound();
   const vs = cv.captureStream(FPS);
   const tracks = [...vs.getVideoTracks()];
   if (msd) tracks.push(...msd.stream.getAudioTracks());
