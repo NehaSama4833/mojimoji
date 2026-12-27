@@ -27,11 +27,12 @@ function ticker(g, words, y, h, t, bg, ink, dir = 1) {
   g.save(); g.fillStyle = bg; g.fillRect(0, y, RW, h); g.font = `400 ${h * 0.55}px ${HEAD}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = ink;
   const s = `${words} ✱ `, w = g.measureText(s).width || 400; for (let x = -((t * 140 * dir) % w + w) % w; x < RW; x += w) g.fillText(s, x, y + h / 2 + 3); g.restore();
 }
-function poster(g, o, top, name) {
+function poster(g, o, top, name, H = RH) {
+  const ph = Math.max(260, H - 580);
   const bg = POPS[(o.i + 1) % POPS.length]; flat(g, bg);
   ticker(g, `${top} ✱ ${name.toUpperCase()}`, 0, 110, o.t + o.i * 3, BLACK, bg);
-  hardBox(g, 50, 160, 600, 700, BLACK); const z = 1.02 + 0.08 * Math.exp(-o.tk / 0.08); fill(g, o.im, 62, 172, 576, 676, z);
-  g.font = `400 58px ${HEAD}`; const F = fitLines(g, px => `400 ${px}px ${HEAD}`, o.text.toUpperCase(), 540, 5, o.size || (o.i ? 52 : 68), 30), lh = F.px * 1.16, h = F.L.length * lh + 70, y = 1200 - h, pop = o.k ? 1 : 1 + 0.07 * Math.exp(-o.t / 0.09);
+  hardBox(g, 50, 160, 600, ph, BLACK); const z = 1.02 + 0.08 * Math.exp(-o.tk / 0.08); fill(g, o.im, 62, 172, 576, ph - 24, z);
+  g.font = `400 58px ${HEAD}`; const F = fitLines(g, px => `400 ${px}px ${HEAD}`, o.text.toUpperCase(), 540, 5, o.size || (o.i ? 52 : 68), 30), lh = F.px * 1.16, h = F.L.length * lh + 70, y = H - 80 - h, pop = o.k ? 1 : 1 + 0.07 * Math.exp(-o.t / 0.09);
   g.save(); g.translate(360, y + h / 2); g.scale(pop, pop); g.rotate((o.i % 2 ? 1 : -1) * 0.012); hardBox(g, -320, -h / 2, 620, h, '#fff'); g.fillStyle = BLACK; g.font = `400 ${F.px}px ${HEAD}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   F.L.forEach((l, j) => g.fillText(l, -10, -h / 2 + 35 + lh * (j + 0.5), 570)); g.restore();
   g.save(); g.translate(625, 185); g.rotate(o.t * 0.8); starShape(g, 0, 0, 82, 52, 10, BLACK); starShape(g, 0, 0, 68, 44, 10, '#fff'); g.restore(); text(g, String(o.i + 1).padStart(2, '0'), 625, 187, 34, HEAD, BLACK, 90, 400);

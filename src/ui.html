@@ -83,9 +83,12 @@
     <div class="looks" id="bstyles" role="group" aria-label="Page design"></div>
   </div>
   <div id="bdo" hidden>
+    <div class="show">
     <div id="bhero"><canvas id="bprev" width="360" height="640" role="img" aria-label="Preview of this style"></canvas></div>
     <canvas id="bcv" hidden></canvas>
     <video id="bout" controls playsinline hidden></video>
+    </div>
+    <div class="side">
     <p id="bnote" role="status"></p>
     <div class="chips" id="binfo"></div>
     <div id="bthumbs" aria-label="What you added"></div>
@@ -104,6 +107,7 @@
       <button class="go" id="bmake">Make my video</button>
       <button class="go" id="bsave" hidden>Save</button>
       <button id="bstop" hidden>Stop</button>
+    </div>
     </div>
   </div>
   <input type="file" id="fbook" accept="image/*,video/*" multiple hidden><input type="file" id="fbsong" accept="audio/*,video/*" hidden>

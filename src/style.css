@@ -105,6 +105,7 @@ body[data-view=start] .app,body[data-view=ideas] .app,body[data-view=friend] .ap
 .dock .go,.dock #bstop,.dock button.wide{grid-column:1/-1}
 .dock:has(#bsave:not([hidden])) #bmake{display:none}
 .dock:has(#bstop:not([hidden]))>:not(#bstop){display:none}
+.show,.side{display:contents}
 
 /* ---------- all the trends ---------- */
 .gal{height:100vh;height:100dvh;overflow:auto;display:none}
@@ -125,6 +126,51 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
 .looks{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dock{margin:0;padding-left:0;padding-right:0;border:0}
 .top{border:0}
+}
+
+/* a computer screen: use all of it */
+@media(min-width:960px) and (min-height:600px){
+.start .in{max-width:1720px;padding:0 48px 32px}
+#shome{width:min(100%,max(860px,calc((100dvh - 330px)*3 + 72px)));justify-self:center;height:calc(100dvh - 32px);display:flex;flex-direction:column;justify-content:center}
+#shome>*{flex:none}
+#shome h1{padding:0;font-size:clamp(46px,4vw,72px)}
+#shome .makes{flex:1 1 0;min-height:0;max-height:700px;grid-template-rows:minmax(0,1fr);gap:24px}
+.make{grid-template-rows:minmax(0,1fr) auto auto}
+.make canvas{height:100%;min-height:0;aspect-ratio:auto;contain:size}
+.make b{font-size:21px;padding:0 14px}.make span{font-size:15px;padding:0 14px}
+
+#sbook,#sfriend,#sideas{max-width:none}
+#sideas>:not(#ideas):not(.top){width:100%;max-width:720px;justify-self:center}
+#ideas{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:22px}
+
+/* for a friend: what you type on the left, the three looks big on the right */
+#sfriend{grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:56px}
+#sfriend>.top{grid-area:1/1/2/-1}
+#fday{grid-area:2/1}#fname{grid-area:3/1}#sfriend>details{grid-area:4/1}#sfriend>.dock{grid-area:5/1;position:static;padding-top:0}
+#sfriend>.kicker{grid-area:2/2;align-self:center}
+#flook{grid-area:3/2/-1/3;gap:24px;align-content:start;max-width:calc((100dvh - 260px)*1.69 + 48px)}
+
+/* styles to pick: as many across as fit */
+#bpick .looks{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:28px 24px}
+
+/* making it: the video big on the left, the rest beside it */
+#bdo{grid-template-columns:auto minmax(0,520px);justify-content:center;column-gap:72px;align-items:start;width:100%}
+.show,.side{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}
+.show{position:sticky;top:80px;min-width:calc((100dvh - 130px)*.5625)}.side{align-self:center}
+#bprev,#bcv,#bout{height:calc(100dvh - 130px);max-height:none}
+.side .dock{position:static;padding:0;background:none}
+#bthumbs{flex-wrap:wrap;justify-content:center;margin:0;padding:2px}
+/* scrapbook pages: side by side */
+#bdo:has(#bmore:not([hidden])){grid-template-columns:minmax(0,1fr);max-width:none}
+#bdo:has(#bmore:not([hidden])) .show{display:none}
+#bdo:has(#bmore:not([hidden])) .side>*{width:100%;max-width:560px;justify-self:center}
+#bdo:has(#bmore:not([hidden])) .side>#bmore{max-width:none}
+#bmore>*{width:100%;max-width:560px;justify-self:center}
+#bmore>#bgrid{max-width:none;grid-template-columns:repeat(auto-fit,minmax(300px,380px));justify-content:center;align-items:start;justify-items:center}
+#bdo:has(#bmore:not([hidden])) .side>.dock{position:sticky;bottom:0;max-width:none;grid-template-columns:repeat(2,minmax(0,276px));justify-content:center;padding:14px 0 20px;background:var(--paper);border-top:var(--edge)}
+
+.gal .in,.gal .top{max-width:1720px}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 22px}
 }
 
 /* ---------- the editor ---------- */

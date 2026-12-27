@@ -3,7 +3,7 @@
 mojimoji helps people make a good reel or scrapbook without knowing how to edit. It is not an editing app. It runs in the browser, in plain JavaScript with no framework, and videos and photos never leave the device.
 
 ## Rules
-- The first screen must stay simple. One question and a few big buttons. Test every screen at 360 px wide.
+- The first screen must stay simple. One question and a few big buttons. Test every screen at 360 px wide, and on a computer screen (1900 x 920), where it should fill the window, not sit in a narrow middle column.
 - One job on each screen: pick a style (every choice shows what it looks like), add your things, save.
 - Look: brutalist. Black borders, hard offset shadows, flat blocks of colour, big uppercase headings. Archivo Black for headings, Space Grotesk for the rest (both in public/fonts, OFL). Colours are the variables at the top of `style.css`.
 - No meme features on screen. Removed on 2026-12-27; do not bring them back unless asked.

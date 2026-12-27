@@ -93,7 +93,7 @@ function needSprites() {
   if (!demoDone) { loadDemo().then(needSprites); return; }
   if (sprT) return; const todo = Object.keys(RECIPES).filter(k => !SPR[k]);
   const step = () => {
-    sprT = 0; if (!half && !todo.length) return; if (P.playing || exporting || making || cutting || document.hidden || !$('busy').hidden) { sprT = setTimeout(step, 700); return; }
+    sprT = 0; if (!half && !todo.length) return; if (P.playing || exporting || making || cutting || document.hidden || !$('busy').hidden || (vw === 'set' && !ready())) { sprT = setTimeout(step, 700); return; } // the example plays on the same canvas
     half ||= { k: todo.shift(), n: 0 };
     try { half.c = drawSprite(half.k, half.c, half.n, half.n + 2); half.n += 2; if (half.n >= SN) { SPR[half.k] = half.c; half = null; } } catch (e) { console.warn('example', half.k, e); half = null; }
     if (vw === 'edit' || (vw === 'set' && ready())) renderStill(); sprT = setTimeout(step, 16);

@@ -26,11 +26,11 @@ function drawRecap(c, P, T, at = 0.5) { // at: which part shows when the box is 
 }
 
 // ---- a page design ----
-function drawDesign(c, i, list = demoBook(4)) { // one page in this design
-  const keep = [book, bookStyle, PH]; book = list; bookStyle = i; PH = 1350;
+function drawDesign(c, i, list = demoBook(4)) { // one page in this design, taller if the box is
+  const keep = [book, bookStyle, PH]; book = list; bookStyle = i; PH = clamp(Math.round(PW * c.height / c.width), 1350, 1920);
   try {
     const plan = bookPlan(), page = plan.find(p => !p.cover && p.list.length > 1) || plan[plan.length - 1], full = mk('canvas'); full.width = PW; full.height = PH;
-    bookPage(full, page, 1); c.getContext('2d').drawImage(full, 0, 0, c.width, c.height);
+    bookPage(full, page, 1); drawCover(c.getContext('2d'), full, PW, PH, 0, 0, c.width, c.height);
   } finally { [book, bookStyle, PH] = keep; }
 }
 
@@ -47,12 +47,21 @@ function drawReel(c, T) { // words hitting on the beat over a moving picture
   fill(g, pic, 0, 0, W, H, 1.04 + 0.1 * Math.exp(-u * 5)); const flash = n % 3 === 2; if (flash) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff5fb0'; g.fillRect(0, 0, W, H); g.restore(); }
   g.save(); g.translate(W / 2, H / 2); const z = 1 + 0.3 * Math.exp(-u * 9); g.scale(z, z); g.font = `400 ${n % 3 === 1 ? 70 : 104}px Anton, "Arial Narrow", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.fillText(WORDS[n % 3].toUpperCase(), 0, 0, W - 40); g.restore();
 }
+function cardPoster(c, T, top, name, texts) { // the brutalist poster, laid out for whatever height the card has
+  const g = c.getContext('2d'), k = c.width / RW, n = Math.floor(T / 2), u = T - n * 2;
+  g.setTransform(k, 0, 0, k, 0, 0); poster(g, { i: n % 5, k: 0, t: u, tk: u, text: texts[n % texts.length], im: demoPics()[(n * 5 + 2) % 12].c }, top, name, c.height / k); g.setTransform(1, 0, 0, 1, 0, 0);
+}
+// the cards change shape with the window: draw at the shape they really are, so nothing is cut off
+function fitShape(c) { const w = c.clientWidth, h = w && Math.round(c.width * c.clientHeight / w); if (h && Math.abs(c.height - h) > 2) c.height = h; return c; }
 function drawHome(T) {
-  drawReel($('hreel'), T);
-  const R = RECAP_SHOW[Math.floor(T / 4) % RECAP_SHOW.length]; drawRecap($('hrecap'), sampleRecap(R), T, R === 'brutal' ? 0.72 : 0.5);
-  const n = Math.floor(T / 2) % BOOK_SHOW.length; if (!bookPages[n]) { const c = bookPages[n] = mk('canvas'); c.width = 360; c.height = 450; drawDesign(c, BOOK_SHOW[n]); }
-  $('hbook').getContext('2d').drawImage(bookPages[n], 0, 0);
-  const F = [['poster', 0.6], ['letter', 0.4], ['chat', 0.75]][Math.floor(T / 5) % 3]; drawRecap($('hfriend'), sampleFriend(F[0], 'bestie'), T, F[1]);
+  const [reel, recap, pages, friend] = ['hreel', 'hrecap', 'hbook', 'hfriend'].map(id => fitShape($(id)));
+  drawReel(reel, T);
+  const fits = recap.height < recap.width * 1.4 ? ['brutal', 'digicam', 'globe', 'collage'] : RECAP_SHOW, R = fits[Math.floor(T / 4) % fits.length]; // a short card leaves out the styles whose title would be cut
+  if (R === 'brutal') cardPoster(recap, T, 'MY 2026', 'recap', ['March', 'June', 'October']); else drawRecap(recap, sampleRecap(R), T);
+  const n = Math.floor(T / 2) % BOOK_SHOW.length; if (bookPages[n]?.height !== pages.height) { const c = bookPages[n] = mk('canvas'); c.width = pages.width; c.height = pages.height; drawDesign(c, BOOK_SHOW[n]); }
+  pages.getContext('2d').drawImage(bookPages[n], 0, 0);
+  const F = ['poster', 'letter', 'chat'][Math.floor(T / 5) % 3];
+  if (F === 'poster') cardPoster(friend, T, 'HAPPY BIRTHDAY', 'BESTIE', FRIEND.birthday.slice(1)); else drawRecap(friend, sampleFriend(F, 'bestie'), T, F === 'letter' ? 0.4 : 0.75);
 }
 
 // ---- one clock moves whatever is on screen ----

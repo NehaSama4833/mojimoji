@@ -119,6 +119,7 @@ body[data-view=start] .app,body[data-view=ideas] .app,body[data-view=friend] .ap
 .dock .go,.dock #bstop,.dock button.wide{grid-column:1/-1}
 .dock:has(#bsave:not([hidden])) #bmake{display:none}
 .dock:has(#bstop:not([hidden]))>:not(#bstop){display:none}
+.show,.side{display:contents}
 
 /* ---------- all the trends ---------- */
 .gal{height:100vh;height:100dvh;overflow:auto;display:none}
@@ -139,6 +140,51 @@ body.drop::after{content:'Drop it here';position:fixed;inset:10px;z-index:60;dis
 .looks{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dock{margin:0;padding-left:0;padding-right:0;border:0}
 .top{border:0}
+}
+
+/* a computer screen: use all of it */
+@media(min-width:960px) and (min-height:600px){
+.start .in{max-width:1720px;padding:0 48px 32px}
+#shome{width:min(100%,max(860px,calc((100dvh - 330px)*3 + 72px)));justify-self:center;height:calc(100dvh - 32px);display:flex;flex-direction:column;justify-content:center}
+#shome>*{flex:none}
+#shome h1{padding:0;font-size:clamp(46px,4vw,72px)}
+#shome .makes{flex:1 1 0;min-height:0;max-height:700px;grid-template-rows:minmax(0,1fr);gap:24px}
+.make{grid-template-rows:minmax(0,1fr) auto auto}
+.make canvas{height:100%;min-height:0;aspect-ratio:auto;contain:size}
+.make b{font-size:21px;padding:0 14px}.make span{font-size:15px;padding:0 14px}
+
+#sbook,#sfriend,#sideas{max-width:none}
+#sideas>:not(#ideas):not(.top){width:100%;max-width:720px;justify-self:center}
+#ideas{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:22px}
+
+/* for a friend: what you type on the left, the three looks big on the right */
+#sfriend{grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:56px}
+#sfriend>.top{grid-area:1/1/2/-1}
+#fday{grid-area:2/1}#fname{grid-area:3/1}#sfriend>details{grid-area:4/1}#sfriend>.dock{grid-area:5/1;position:static;padding-top:0}
+#sfriend>.kicker{grid-area:2/2;align-self:center}
+#flook{grid-area:3/2/-1/3;gap:24px;align-content:start;max-width:calc((100dvh - 260px)*1.69 + 48px)}
+
+/* styles to pick: as many across as fit */
+#bpick .looks{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:28px 24px}
+
+/* making it: the video big on the left, the rest beside it */
+#bdo{grid-template-columns:auto minmax(0,520px);justify-content:center;column-gap:72px;align-items:start;width:100%}
+.show,.side{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}
+.show{position:sticky;top:80px;min-width:calc((100dvh - 130px)*.5625)}.side{align-self:center}
+#bprev,#bcv,#bout{height:calc(100dvh - 130px);max-height:none}
+.side .dock{position:static;padding:0;background:none}
+#bthumbs{flex-wrap:wrap;justify-content:center;margin:0;padding:2px}
+/* scrapbook pages: side by side */
+#bdo:has(#bmore:not([hidden])){grid-template-columns:minmax(0,1fr);max-width:none}
+#bdo:has(#bmore:not([hidden])) .show{display:none}
+#bdo:has(#bmore:not([hidden])) .side>*{width:100%;max-width:560px;justify-self:center}
+#bdo:has(#bmore:not([hidden])) .side>#bmore{max-width:none}
+#bmore>*{width:100%;max-width:560px;justify-self:center}
+#bmore>#bgrid{max-width:none;grid-template-columns:repeat(auto-fit,minmax(300px,380px));justify-content:center;align-items:start;justify-items:center}
+#bdo:has(#bmore:not([hidden])) .side>.dock{position:sticky;bottom:0;max-width:none;grid-template-columns:repeat(2,minmax(0,276px));justify-content:center;padding:14px 0 20px;background:var(--paper);border-top:var(--edge)}
+
+.gal .in,.gal .top{max-width:1720px}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 22px}
 }
 
 /* ---------- the editor ---------- */
@@ -371,9 +417,12 @@ dialog .row{justify-content:flex-end}
     <div class="looks" id="bstyles" role="group" aria-label="Page design"></div>
   </div>
   <div id="bdo" hidden>
+    <div class="show">
     <div id="bhero"><canvas id="bprev" width="360" height="640" role="img" aria-label="Preview of this style"></canvas></div>
     <canvas id="bcv" hidden></canvas>
     <video id="bout" controls playsinline hidden></video>
+    </div>
+    <div class="side">
     <p id="bnote" role="status"></p>
     <div class="chips" id="binfo"></div>
     <div id="bthumbs" aria-label="What you added"></div>
@@ -392,6 +441,7 @@ dialog .row{justify-content:flex-end}
       <button class="go" id="bmake">Make my video</button>
       <button class="go" id="bsave" hidden>Save</button>
       <button id="bstop" hidden>Stop</button>
+    </div>
     </div>
   </div>
   <input type="file" id="fbook" accept="image/*,video/*" multiple hidden><input type="file" id="fbsong" accept="audio/*,video/*" hidden>
@@ -3437,7 +3487,7 @@ function needSprites() {
   if (!demoDone) { loadDemo().then(needSprites); return; }
   if (sprT) return; const todo = Object.keys(RECIPES).filter(k => !SPR[k]);
   const step = () => {
-    sprT = 0; if (!half && !todo.length) return; if (P.playing || exporting || making || cutting || document.hidden || !$('busy').hidden) { sprT = setTimeout(step, 700); return; }
+    sprT = 0; if (!half && !todo.length) return; if (P.playing || exporting || making || cutting || document.hidden || !$('busy').hidden || (vw === 'set' && !ready())) { sprT = setTimeout(step, 700); return; } // the example plays on the same canvas
     half ||= { k: todo.shift(), n: 0 };
     try { half.c = drawSprite(half.k, half.c, half.n, half.n + 2); half.n += 2; if (half.n >= SN) { SPR[half.k] = half.c; half = null; } } catch (e) { console.warn('example', half.k, e); half = null; }
     if (vw === 'edit' || (vw === 'set' && ready())) renderStill(); sprT = setTimeout(step, 16);
@@ -5130,11 +5180,12 @@ function ticker(g, words, y, h, t, bg, ink, dir = 1) {
   g.save(); g.fillStyle = bg; g.fillRect(0, y, RW, h); g.font = `400 ${h * 0.55}px ${HEAD}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = ink;
   const s = `${words} ✱ `, w = g.measureText(s).width || 400; for (let x = -((t * 140 * dir) % w + w) % w; x < RW; x += w) g.fillText(s, x, y + h / 2 + 3); g.restore();
 }
-function poster(g, o, top, name) {
+function poster(g, o, top, name, H = RH) {
+  const ph = Math.max(260, H - 580);
   const bg = POPS[(o.i + 1) % POPS.length]; flat(g, bg);
   ticker(g, `${top} ✱ ${name.toUpperCase()}`, 0, 110, o.t + o.i * 3, BLACK, bg);
-  hardBox(g, 50, 160, 600, 700, BLACK); const z = 1.02 + 0.08 * Math.exp(-o.tk / 0.08); fill(g, o.im, 62, 172, 576, 676, z);
-  g.font = `400 58px ${HEAD}`; const F = fitLines(g, px => `400 ${px}px ${HEAD}`, o.text.toUpperCase(), 540, 5, o.size || (o.i ? 52 : 68), 30), lh = F.px * 1.16, h = F.L.length * lh + 70, y = 1200 - h, pop = o.k ? 1 : 1 + 0.07 * Math.exp(-o.t / 0.09);
+  hardBox(g, 50, 160, 600, ph, BLACK); const z = 1.02 + 0.08 * Math.exp(-o.tk / 0.08); fill(g, o.im, 62, 172, 576, ph - 24, z);
+  g.font = `400 58px ${HEAD}`; const F = fitLines(g, px => `400 ${px}px ${HEAD}`, o.text.toUpperCase(), 540, 5, o.size || (o.i ? 52 : 68), 30), lh = F.px * 1.16, h = F.L.length * lh + 70, y = H - 80 - h, pop = o.k ? 1 : 1 + 0.07 * Math.exp(-o.t / 0.09);
   g.save(); g.translate(360, y + h / 2); g.scale(pop, pop); g.rotate((o.i % 2 ? 1 : -1) * 0.012); hardBox(g, -320, -h / 2, 620, h, '#fff'); g.fillStyle = BLACK; g.font = `400 ${F.px}px ${HEAD}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   F.L.forEach((l, j) => g.fillText(l, -10, -h / 2 + 35 + lh * (j + 0.5), 570)); g.restore();
   g.save(); g.translate(625, 185); g.rotate(o.t * 0.8); starShape(g, 0, 0, 82, 52, 10, BLACK); starShape(g, 0, 0, 68, 44, 10, '#fff'); g.restore(); text(g, String(o.i + 1).padStart(2, '0'), 625, 187, 34, HEAD, BLACK, 90, 400);
@@ -5608,11 +5659,11 @@ function drawRecap(c, P, T, at = 0.5) { // at: which part shows when the box is 
 }
 
 // ---- a page design ----
-function drawDesign(c, i, list = demoBook(4)) { // one page in this design
-  const keep = [book, bookStyle, PH]; book = list; bookStyle = i; PH = 1350;
+function drawDesign(c, i, list = demoBook(4)) { // one page in this design, taller if the box is
+  const keep = [book, bookStyle, PH]; book = list; bookStyle = i; PH = clamp(Math.round(PW * c.height / c.width), 1350, 1920);
   try {
     const plan = bookPlan(), page = plan.find(p => !p.cover && p.list.length > 1) || plan[plan.length - 1], full = mk('canvas'); full.width = PW; full.height = PH;
-    bookPage(full, page, 1); c.getContext('2d').drawImage(full, 0, 0, c.width, c.height);
+    bookPage(full, page, 1); drawCover(c.getContext('2d'), full, PW, PH, 0, 0, c.width, c.height);
   } finally { [book, bookStyle, PH] = keep; }
 }
 
@@ -5629,12 +5680,21 @@ function drawReel(c, T) { // words hitting on the beat over a moving picture
   fill(g, pic, 0, 0, W, H, 1.04 + 0.1 * Math.exp(-u * 5)); const flash = n % 3 === 2; if (flash) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff5fb0'; g.fillRect(0, 0, W, H); g.restore(); }
   g.save(); g.translate(W / 2, H / 2); const z = 1 + 0.3 * Math.exp(-u * 9); g.scale(z, z); g.font = `400 ${n % 3 === 1 ? 70 : 104}px Anton, "Arial Narrow", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.fillText(WORDS[n % 3].toUpperCase(), 0, 0, W - 40); g.restore();
 }
+function cardPoster(c, T, top, name, texts) { // the brutalist poster, laid out for whatever height the card has
+  const g = c.getContext('2d'), k = c.width / RW, n = Math.floor(T / 2), u = T - n * 2;
+  g.setTransform(k, 0, 0, k, 0, 0); poster(g, { i: n % 5, k: 0, t: u, tk: u, text: texts[n % texts.length], im: demoPics()[(n * 5 + 2) % 12].c }, top, name, c.height / k); g.setTransform(1, 0, 0, 1, 0, 0);
+}
+// the cards change shape with the window: draw at the shape they really are, so nothing is cut off
+function fitShape(c) { const w = c.clientWidth, h = w && Math.round(c.width * c.clientHeight / w); if (h && Math.abs(c.height - h) > 2) c.height = h; return c; }
 function drawHome(T) {
-  drawReel($('hreel'), T);
-  const R = RECAP_SHOW[Math.floor(T / 4) % RECAP_SHOW.length]; drawRecap($('hrecap'), sampleRecap(R), T, R === 'brutal' ? 0.72 : 0.5);
-  const n = Math.floor(T / 2) % BOOK_SHOW.length; if (!bookPages[n]) { const c = bookPages[n] = mk('canvas'); c.width = 360; c.height = 450; drawDesign(c, BOOK_SHOW[n]); }
-  $('hbook').getContext('2d').drawImage(bookPages[n], 0, 0);
-  const F = [['poster', 0.6], ['letter', 0.4], ['chat', 0.75]][Math.floor(T / 5) % 3]; drawRecap($('hfriend'), sampleFriend(F[0], 'bestie'), T, F[1]);
+  const [reel, recap, pages, friend] = ['hreel', 'hrecap', 'hbook', 'hfriend'].map(id => fitShape($(id)));
+  drawReel(reel, T);
+  const fits = recap.height < recap.width * 1.4 ? ['brutal', 'digicam', 'globe', 'collage'] : RECAP_SHOW, R = fits[Math.floor(T / 4) % fits.length]; // a short card leaves out the styles whose title would be cut
+  if (R === 'brutal') cardPoster(recap, T, 'MY 2026', 'recap', ['March', 'June', 'October']); else drawRecap(recap, sampleRecap(R), T);
+  const n = Math.floor(T / 2) % BOOK_SHOW.length; if (bookPages[n]?.height !== pages.height) { const c = bookPages[n] = mk('canvas'); c.width = pages.width; c.height = pages.height; drawDesign(c, BOOK_SHOW[n]); }
+  pages.getContext('2d').drawImage(bookPages[n], 0, 0);
+  const F = ['poster', 'letter', 'chat'][Math.floor(T / 5) % 3];
+  if (F === 'poster') cardPoster(friend, T, 'HAPPY BIRTHDAY', 'BESTIE', FRIEND.birthday.slice(1)); else drawRecap(friend, sampleFriend(F, 'bestie'), T, F === 'letter' ? 0.4 : 0.75);
 }
 
 // ---- one clock moves whatever is on screen ----
