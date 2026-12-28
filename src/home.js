@@ -26,7 +26,7 @@ function drawRecap(c, P, T, at = 0.5) { // at: which part shows when the box is 
 }
 
 // ---- a page design ----
-function drawDesign(c, i, list = demoBook(4)) { // one page in this design, painted at the size it is shown: a full-size page takes far too long for a small picture
+function drawDesign(c, i, list = demoBook(BOOKS[i].pages ? 7 : 4)) { // one page in this design, painted at the size it is shown: a full-size page takes far too long for a small picture
   const keep = [book, bookStyle, PH]; book = list; bookStyle = i; PH = clamp(Math.round(PW * c.height / c.width), 1350, 1920);
   try {
     const page = mk('canvas'); page.width = c.width; page.height = Math.round(c.width * PH / PW);
@@ -37,7 +37,7 @@ let bookArt = false; // the fonts and sample photos are in, so the design pictur
 function designPic(i) { const c = $('bstyles').children[i].firstChild; if (!c.dataset.done) { drawDesign(c, i); c.dataset.done = 1; } return c; }
 
 // ---- the four pictures on the first screen ----
-const RECAP_SHOW = ['brutal', 'pile', 'digicam', 'globe', 'collage'], BOOK_SHOW = [1, 2, 4, 0, 5];
+const RECAP_SHOW = ['brutal', 'pile', 'digicam', 'globe', 'collage'], BOOK_SHOW = [0, 2, 3, 5, 1, 6];
 const bookPages = []; let madeNow = false; // at most one little picture is made in each turn of the clock
 function drawStrip(c, k, T) { // a frame from a trend's little moving picture
   let p = SPR[k]; if (!p) { if (madeNow) return false; madeNow = true; try { p = SPR[k] = drawSprite(k); } catch (e) { console.warn('example', k, e); return false; } }

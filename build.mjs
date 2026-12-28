@@ -1,7 +1,7 @@
 // joins src/ into public/index.html:  node build.mjs      (add "serve" to also open it on http://localhost:8080)
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), R = f => fs.readFileSync(path.join(here, 'src', f), 'utf8');
-const FILES = ['engine', 'looks', 'speed', 'hinglish', 'spell', 'snd', 'draw', 'subs', 'app1', 'gallery', 'app2', 'meme', 'extra', 'ai', 'ideas', 'film', 'files', 'pick', 'art', 'scrap', 'themes', 'recap', 'cards', 'book', 'home', 'app3']; // the order matters
+const FILES = ['engine', 'looks', 'speed', 'hinglish', 'spell', 'snd', 'draw', 'subs', 'app1', 'gallery', 'app2', 'meme', 'extra', 'ai', 'ideas', 'film', 'files', 'pick', 'art', 'scrap', 'themes', 'dump', 'recap', 'cards', 'book', 'home', 'app3']; // the order matters
 const head = `
 <script>
 // when this page runs inside Claude, "Save" goes through Claude's own download

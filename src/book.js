@@ -46,12 +46,14 @@ const PACK = [
 ];
 function bookPlan() { // 20 pages is the most Instagram takes in one post. The first one carries the title
   const B = BOOKS[bookStyle], n = book.length, per = Math.max(B.per || 4, Math.ceil(n / 20));
+  if (B.pages) return dumpPlan(n);
   const first = Math.min(n, per), rest = n - first, P = Math.min(19, Math.ceil(rest / per));
   const counts = [first, ...Array.from({ length: P }, (_, i) => Math.floor(rest / P) + (i < rest % P ? 1 : 0))];
   let k = 0; return counts.map((c, i) => ({ title: !i, list: Array.from({ length: c }, () => k++) }));
 }
 // one page. live: videos that are playing, by the number of the photo. split: keep what lies on top apart, so a video can play under it
 function bookPage(cvs, page, i, live, split) {
+  if (BOOKS[bookStyle].pages) return dumpPage(cvs, page, i, live, split);
   const g = cvs.getContext('2d'), B = BOOKS[bookStyle], k = cvs.width / PW, seed = bookSeed * 101 + i * 7 + 1, r = mulberry32(seed * 13 + 5);
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(scPaper(B, bookSeed + i, cvs.width, cvs.height), 0, 0); g.setTransform(k, 0, 0, k, 0, 0);
   const over = split ? split.over.getContext('2d') : g; if (split) { over.setTransform(1, 0, 0, 1, 0, 0); over.clearRect(0, 0, split.over.width, split.over.height); over.setTransform(k, 0, 0, k, 0, 0); }
@@ -132,8 +134,8 @@ function bookClear() { for (const x of book) if (x.url) URL.revokeObjectURL(x.ur
 let bookStep = 'pick', bookPass = 0, otherPile = [], friendPile = false; // your photos and your friend's are never mixed
 function usePile(friend) { if (friend === friendPile) return; [book, otherPile] = [otherPile, book]; friendPile = friend; }
 function bookShow() {
-  const n = book.length, pages = bookMode === 'pages', friend = bookMode === 'friend', make = bookStep === 'make', R = friend ? { min: 1 } : recapNow(), grid = $('bgrid'), at = grid.scrollLeft, pass = ++bookPass; bookFiles = null; mine = null;
-  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages; $('btitle').hidden = friend || pages && !n;
+  const n = book.length, fixed = bookMode === 'pages' && BOOKS[bookStyle].pages, pages = bookMode === 'pages', friend = bookMode === 'friend', make = bookStep === 'make', R = friend ? { min: 1 } : recapNow(), grid = $('bgrid'), at = grid.scrollLeft, pass = ++bookPass; bookFiles = null; mine = null;
+  $('bpick').hidden = make; $('bdo').hidden = !make; $('btpl').hidden = pages; $('bstyles').hidden = !pages; $('btitle').hidden = friend || pages && !n || fixed; $('bshuffle').hidden = !!fixed;
   $('bname').textContent = friend ? `For ${friendName()}` : make ? pages ? BOOKS[bookStyle].name : R.name : pages ? 'Scrapbook' : 'Year recap';
   $('bask').textContent = pages ? 'Pick a design for your pages.' : 'Pick a style. Your photos play oldest first.';
   [...$('btpl').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.id === recapId));
@@ -142,7 +144,7 @@ function bookShow() {
   if (!make) return;
   const hero = $('bprev'), tall = pages ? 450 : 640; if (hero.height !== tall) hero.height = tall;
   $('bhero').hidden = pages && n > 0; if (pages && !n && demoDone) drawDesign(hero, bookStyle);
-  const chips = pages ? ['Up to 100 photos', 'Videos move', 'Tap a photo to write on it'] : friend ? [FRIEND_LOOKS.find(l => l.id === friendLook).name, `Song idea: ${FRIEND_SONG[friendDay]}`] : [`${R.min} or more photos`, `Best with ${R.best}`, `Song idea: ${R.song}`];
+  const chips = pages ? fixed ? [`${DUMP_SIZE} photos fill 6 pages`, 'Videos move', 'Tap words to change them'] : ['Up to 100 photos', 'Videos move', 'Tap a photo to write on it'] : friend ? [FRIEND_LOOKS.find(l => l.id === friendLook).name, `Song idea: ${FRIEND_SONG[friendDay]}`] : [`${R.min} or more photos`, `Best with ${R.best}`, `Song idea: ${R.song}`];
   if (pages && n) $('bsize').before($('btitle')); else $('bmore').before($('btitle'));
   $('binfo').textContent = ''; for (const c of pages && n ? [] : chips) $('binfo').append(mk('span', '', c));
   $('badd').textContent = n ? 'Add more' : 'Add photos and videos'; $('badd').className = !n ? 'go' : pages ? 'wide' : '';
@@ -150,14 +152,14 @@ function bookShow() {
   $('bmake').hidden = !n; $('bmake').disabled = !pages && n < R.min;
   $('bmake').textContent = pages ? 'Save all pages' : n < R.min ? `Add ${R.min - n} more to make it` : 'Make my video';
   $('bmore').hidden = !(pages && n);
-  $('bnote').textContent = n ? `${n} added.` : pages ? '' : 'Playing with sample photos.';
+  $('bnote').textContent = n ? `${n} added.${fixed && n < DUMP_SIZE ? ` ${DUMP_SIZE - n} more fill all 6 pages.` : ''}` : pages ? '' : 'Playing with sample photos.';
   $('bthumbs').textContent = ''; if (!pages) for (const x of book.slice(0, 40)) { const c = mk('canvas'); c.width = 108; c.height = 136; drawCover(c.getContext('2d'), x.img, x.img.width, x.img.height, 0, 0, 108, 136); $('bthumbs').append(c); }
   for (const b of $('bsize').children) b.setAttribute('aria-pressed', +b.dataset.h === PH);
   if (pages && n) {
     const plan = bookPlan(), later = [];
     plan.forEach((p, i) => {
       const d = mk('div'), c = mk('canvas'), save = mk('button', 'bsv', p.list.some(k => book[k].vid) ? `Save page ${i + 1} (video)` : `Save page ${i + 1}`); c.width = 540; c.height = Math.round(540 * PH / PW);
-      const paint = () => bookPage(c, p, i); if (i < 2) paint(); else later.push(paint);
+      save.hidden = !p.list.length; const paint = () => bookPage(c, p, i); if (i < 2) paint(); else later.push(paint);
       c.addEventListener('click', e => { // which photo was tapped
         const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * PW, y = (e.clientY - r.top) / r.height * PH, hit = p.hits && [...p.hits].reverse().find(([, a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h);
         if (hit) bookWrite(hit[0], c, p, i);
@@ -177,8 +179,8 @@ function stripShow() {
   const b = s.children[bookStyle]; s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; moveHome();
 }
 let writing = null;
-function bookWrite(n, c, p, i) { if (bookBusy) return; writing = { n, c, p, i }; $('bwrite').hidden = false; $('bword').value = book[n].cap || ''; $('bwfirst').hidden = !i; $('bwrite').scrollIntoView({ block: 'nearest' }); }
-function bookWrote() { if (!writing) return; const { n, c, p, i } = writing; book[n].cap = $('bword').value.trim(); bookPage(c, p, i); $('bwrite').hidden = true; bookFiles = null; $('bsave').hidden = true; writing = null; }
+function bookWrite(n, c, p, i) { if (bookBusy) return; writing = { n, c, p, i }; $('bwrite').hidden = false; const own = typeof n === 'string'; $('bword').value = (own ? dumpWords[n] : book[n].cap) ?? p.words?.[n] ?? ''; $('bwfirst').hidden = own || !i; $('bwgone').hidden = own; $('bwrite').scrollIntoView({ block: 'nearest' }); }
+function bookWrote() { if (!writing) return; const { n, c, p, i } = writing, s = $('bword').value.trim(); if (typeof n === 'string') dumpWords[n] = s; else book[n].cap = s; bookPage(c, p, i); $('bwrite').hidden = true; bookFiles = null; $('bsave').hidden = true; writing = null; }
 function bookMove(first) { // to the front, or off the pages (and back with Undo)
   if (!writing || bookBusy) return; const n = writing.n, [x] = book.splice(n, 1);
   if (first) { book.unshift(x); bookShow(); $('bgrid').scrollLeft = 0; return; }
@@ -187,7 +189,7 @@ function bookMove(first) { // to the front, or off the pages (and back with Undo
 async function pageFile(p, i) { // a picture, or a short video if something on the page moves
   const num = String(i + 1).padStart(2, '0');
   if (!p.list.some(k => book[k].vid)) return new File([await pageBlob(p, i)], `mojimoji-${num}.jpg`, { type: 'image/jpeg' });
-  const clips = p.list.filter(k => book[k].vid).slice(0, 4).map(k => ({ key: k, url: book[k].url, start: Math.max(0, book[k].dur / 2 - 2.5) })), c = mk('canvas'), over = mk('canvas'); c.width = over.width = PW; c.height = over.height = PH;
+  const clips = p.list.filter(k => book[k].vid).slice(0, 4).map(k => ({ key: k, url: book[k].url, start: Math.max(0, book[k].dur / 2 - 2.5) })), c = mk('canvas'), over = mk('canvas'); c.width = over.width = PW; c.height = over.height = PH; c.dataset.final = 1;
   await needScFonts(); bookPage(c, p, i, await bigPics(p), { over }); // the still parts are painted once
   const item = { len: 5, clips, draw: (g, t, live) => { g.drawImage(c, 0, 0); for (const v of p.videos) { const el = live?.get(v.n); if (el && el.readyState > 1) v.draw(g, el); } g.drawImage(over, 0, 0); } };
   return bookFilm([item], { w: PW, h: PH, name: `mojimoji-${num}` });
@@ -197,7 +199,7 @@ async function bigPics(p) { // the saved page is made from your photos at their 
   for (const n of p.list) if (book[n].file) try { big.set(n, await smallPic(book[n].file, 1700)); } catch (e) {}
   return big;
 }
-const pageBlob = async (p, i) => { const c = mk('canvas'); c.width = PW; c.height = PH; await needScFonts(); bookPage(c, p, i, await bigPics(p)); return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); };
+const pageBlob = async (p, i) => { const c = mk('canvas'); c.width = PW; c.height = PH; c.dataset.final = 1; await needScFonts(); bookPage(c, p, i, await bigPics(p)); return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); };
 function zip(files) { // many pictures in one file, for browsers that can't share them all at once
   const T = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
   const crc = d => { let c = -1; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
@@ -211,7 +213,7 @@ function zip(files) { // many pictures in one file, for browsers that can't shar
   return new Blob([...parts, ...dir, le([[0x06054b50, 4], [0, 4], [files.length, 2], [files.length, 2], [size, 4], [at, 4], [0, 2]])], { type: 'application/zip' });
 }
 async function bookReady() { // step 1: make the pages. Step 2 is its own tap, or phones refuse to open the share sheet
-  const plan = bookPlan(), files = [];
+  const plan = bookPlan().filter(p => p.list.length), files = [];
   for (let i = 0; i < plan.length; i++) { $('bnote').textContent = `Making page ${i + 1} of ${plan.length}…`; const f = await pageFile(plan[i], i); if (!f) return; files.push(f); await sleep(0); }
   bookFiles = files; $('bnote').textContent = `${files.length} pages are ready.`; $('bsave').hidden = false; $('bsave').textContent = 'Save them to my phone'; $('bsave').scrollIntoView({ block: 'nearest' });
 }
@@ -264,11 +266,11 @@ async function bookVideo(items, name) {
 }
 function pagesReel() {
   const B = BOOKS[bookStyle];
-  return bookPlan().map((p, i) => { const page = mk('canvas'); page.width = 720; page.height = Math.round(720 * PH / PW); bookPage(page, p, i);
-    return { len: 1.6, draw: (g, t) => { bookBack(g, B, 720, 1280, bookSeed); const z = 1 + 0.03 * t / 1.6 + 0.05 * Math.exp(-t / 0.09); g.save(); g.translate(360, 640); g.scale(z, z); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 30; const h = Math.min(1240, 680 * PH / PW), w = h * PW / PH; g.drawImage(page, -w / 2, -h / 2, w, h); g.restore(); } }; });
+  return bookPlan().filter(p => p.list.length).map((p, i) => { const page = mk('canvas'); page.dataset.final = 1; page.width = 720; page.height = B.pages ? 1280 : Math.round(720 * PH / PW); bookPage(page, p, i); // collage pages bring their own paper to the edges
+    return { len: 1.6, draw: (g, t) => { const z = 1 + 0.03 * t / 1.6 + 0.05 * Math.exp(-t / 0.09); if (!B.pages) bookBack(g, B, 720, 1280, bookSeed); g.save(); g.translate(360, 640); g.scale(z, z); if (B.pages) { g.drawImage(page, -360, -640); g.restore(); return; } g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 30; const h = Math.min(1240, 680 * PH / PW), w = h * PW / PH; g.drawImage(page, -w / 2, -h / 2, w, h); g.restore(); } }; });
 }
 function recapReel(list = [...book].sort((a, b) => a.at - b.at), title = bookTitle()) {
-  const B = BOOKS[bookStyle], months = new Set(list.map(x => new Date(x.at).toISOString().slice(0, 7))).size > 1;
+  const B = BOOKS[bookStyle].pages ? BOOKS.find(x => !x.pages) : BOOKS[bookStyle], months = new Set(list.map(x => new Date(x.at).toISOString().slice(0, 7))).size > 1;
   const raw = list.reduce((a, x) => a + (x.vid ? 3 : 1.6), 0), k = Math.min(1, 86 / raw); // at most about a minute and a half
   const card = (text, small) => ({ len: 2, draw: (g, t) => { bookBack(g, B, 720, 1280, bookSeed); const z = 1 + 0.12 * Math.exp(-t / 0.15); g.save(); g.translate(360, 640); g.scale(z, z); bookWords(g, B, text, 0, -30, 120, 640); bookWords(g, B, small, 0, 80, 46, 620); g.restore(); bookStickers(g, B, 720, 1280, bookSeed); } });
   const items = list.map((x, i) => {
